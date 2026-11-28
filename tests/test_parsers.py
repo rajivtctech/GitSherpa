@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from conftest import git
 
 from gitsherpa.git.parsers import (BRANCH_ARGS, STATUS_ARGS, EntryKind, log_args,
@@ -51,12 +53,15 @@ def test_mixed_changes_with_awkward_names(repo):
     git(repo, "add", "b.txt")  # added, staged
     (repo / "sp ace.txt").write_text("x")  # untracked, space in name
     (repo / "café ünï.txt").write_text("x")  # untracked, non-ASCII
-    (repo / "tab\tname.txt").write_text("x")  # untracked, tab in name
+    awkward = ["sp ace.txt", "café ünï.txt"]
+    if os.name != "nt":  # Windows forbids tabs in file names
+        (repo / "tab\tname.txt").write_text("x")
+        awkward.append("tab\tname.txt")
     st = status(repo)
     by = {e.path: e for e in st.entries}
     assert by["a.txt"].kind is EntryKind.ORDINARY and by["a.txt"].unstaged and not by["a.txt"].staged
     assert by["b.txt"].staged and by["b.txt"].x == "A"
-    for name in ("sp ace.txt", "café ünï.txt", "tab\tname.txt"):
+    for name in awkward:
         assert by[name].untracked, name
     assert not st.clean
 
