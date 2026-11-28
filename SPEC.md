@@ -1,14 +1,15 @@
-# GitSherpa — Specifications Sheet
+# Sherpa for Git (GitSherpa) — Specifications Sheet
 
 | | |
 |---|---|
 | **Document** | GITSHERPA-SPEC |
-| **Revision** | 0.1 — DRAFT, for agreement |
+| **Revision** | 1.0 — AGREED |
 | **Date** | 28 Nov 2026 |
 | **Author** | Rajiv Tyagi, T&C Technology |
-| **Status** | Awaiting agreement. No design or code begins until this revision is agreed. |
+| **Status** | Agreed 28 Nov 2026. Changes from here on are made by revising this sheet. |
+| **Public name** | **Sherpa for Git**. Repository, package and binary: `gitsherpa` (see O-1) |
 | **Licence** | GNU GPL v3.0 or later |
-| **Repository** | `github.com/rajivtctech/GitSherpa` (public; created after agreement) |
+| **Repository** | `github.com/rajivtctech/GitSherpa` (public) |
 
 ---
 
@@ -63,7 +64,7 @@ user most likely needs next, based on the repository's state.
 | 3 | **Make changes** | working tree, status | Changed / new / deleted files list · Diff viewer · Open in editor · Discard changes (guarded) |
 | 4 | **Pick what to save** | staging / index | Stage / unstage file · (L3+) stage hunk / line · Stage all |
 | 5 | **Save a snapshot** | commit | Message editor with guidance (summary line, body) · Commit · (L2+) amend last commit |
-| 6 | **Share & update** | remotes, fetch, pull, push | Fetch · Pull · Push · Set upstream · (L2+) manage remotes |
+| 6 | **Share & update** | remotes, fetch, pull, push | Fetch · Pull · Push · Set upstream · (L3+) manage remotes |
 | 7 | **Combine work** | merge, rebase, conflicts | Merge branch · (L3+) rebase · Guided conflict resolver |
 | 8 | **Look back & undo** | log, revert, reset, reflog | History graph · Inspect commit · Revert commit · Undo last GitSherpa action · (L3+) reset, reflog, cherry-pick |
 
@@ -96,13 +97,13 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 | ID | Requirement |
 |---|---|
 | H-1 | Every selectable UI element has a registered **help key**. Hovering over it or giving it keyboard focus shows its blurb in the Help Panel. Mouse is not required (accessibility). |
-| H-2 | Each help key has text for all four levels, held in data files (`help/<lang>/*.yaml`), not in code. |
+| H-2 | Each help key has text for every level at which its element is visible (an element first shown at L3 needs L3 and L4 text). The text is held in data files (`help/<lang>/*.toml`, read with the standard-library `tomllib`, so there is no extra dependency), not in code. |
 | H-3 | An L1 blurb follows a fixed template: **What this does** · **Think of it like…** (analogy) · **What will change** · **What won't change** · **How to undo**. |
 | H-4 | Before any action that changes anything, a **confirmation card** (shown according to the level, see §3) repeats the blurb, shows the exact command and offers *Do it* / *Cancel* / *Don't ask again for this action* (L3+ only). |
 | H-5 | A **glossary** (commit, branch, remote, HEAD, staging…) is linked from blurbs. Every term defined in plain language with a small diagram where useful. |
 | H-6 | **Guided prompts.** When the repository is in a notable state (merge conflict, detached HEAD, diverged from remote, nothing staged, no upstream), a banner explains the situation and lists the next steps at the current level. |
 | H-7 | **Error translation.** Common git error messages are matched and explained in plain language, with a suggested fix. The raw output is always available. |
-| H-8 | A unit test fails if any registered action or help key lacks text for any level. This enforces H-1 and H-2. |
+| H-8 | A unit test fails if any registered action or help key lacks text for any level at which it is visible, if any `[[term]]` glossary link fails to resolve, or if any selectable widget in the window has no help key. This enforces H-1 and H-2. |
 | H-9 | Help text is translatable. English ships first. The file layout allows other languages, Hindi included, later. |
 
 ## 6. Functional requirements
@@ -168,7 +169,7 @@ gitsherpa/
   actions/            ActionRegistry: one Action per operation (id, git argv builder, level, destructive?, help key, undo strategy)
   safety/             safety refs, undo stack
   ui/                 main window, workflow rail, step workspaces, help panel, confirmation card, command log, dialogs
-  help/en/*.yaml      help blurbs per key × level, glossary, error translations
+  help/en/*.toml      help blurbs per key × level, glossary, error translations
 tests/
 docs/                 User Guide, screenshots
 ```
@@ -176,6 +177,9 @@ docs/                 User Guide, screenshots
 Every operation is an **Action** in a single registry. The UI, the help panel, the
 confirmation card, the command log and the help-coverage test all read from that registry,
 so a new feature can't ship without its help text.
+
+The core actions (§6.1) are registered in M1. The advanced actions (§6.2) are registered in M5,
+together with their help text.
 
 ## 9. Deliverables
 
@@ -212,6 +216,14 @@ so a new feature can't ship without its help text.
 
 | # | Item | Status |
 |---|---|---|
-| O-1 | **Name vs. Git trademark.** The Git Trademark Policy (git-scm.com/about/trademark) requires written permission from Software Freedom Conservancy to use "Git" inside a new word ("GitSherpa") for a public product. Using "*Sherpa* for Git" is allowed without permission. Options: (a) email trademark@sfconservancy.org asking for permission for "GitSherpa"; (b) publish as **"Sherpa for Git"** with the repository and binary named `gitsherpa`; (c) choose another name. | **Decide before the public repository is created** |
-| O-2 | User-level names (Basecamp / Trekker / Climber / Summit). Keep, or use plain L1–L4 labels? | Proposed |
-| O-3 | Should Hindi help text be in scope for v1, or later? | Proposed: later |
+| O-1 | **Name vs. Git trademark.** The Git Trademark Policy (git-scm.com/about/trademark) requires written permission from Software Freedom Conservancy to use "Git" inside a new word ("GitSherpa") for a public product. Using "*Sherpa* for Git" is allowed without permission. Options: (a) email trademark@sfconservancy.org asking for permission for "GitSherpa"; (b) publish as **"Sherpa for Git"** with the repository and binary named `gitsherpa`; (c) choose another name. | **Resolved 28 Nov 2026: option (c).** Publish now as "Sherpa for Git" (`gitsherpa`). Request permission for "GitSherpa" from SFC, and rename if it is granted. |
+| O-2 | User-level names (Basecamp / Trekker / Climber / Summit). | Agreed: keep |
+| O-3 | Hindi help text. | Agreed: after v1 |
+| O-4 | Send the trademark permission request to trademark@sfconservancy.org. | Open, Rajiv |
+
+## 13. Revision history
+
+| Rev | Date | Change |
+|---|---|---|
+| 0.1 | 28 Nov 2026 | First draft |
+| 1.0 | 28 Nov 2026 | Agreed. O-1 resolved as (c). Help files in TOML. Help required only at levels where an element is visible. Remotes management moved to L3 in §4 to match §3 and F-23. |
