@@ -16,6 +16,14 @@ from gitsherpa.levels import Level, Step
 from gitsherpa.safety import BACKUP_PREFIX, backup_worktree, list_backups
 
 
+def read(path: Path) -> str | None:
+    """Read for polling: git may be between deleting and rewriting the file."""
+    try:
+        return path.read_text()
+    except FileNotFoundError:
+        return None
+
+
 def wait_until(qapp, cond, timeout=15.0, what="condition"):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -78,7 +86,7 @@ def test_suggested_step():
 # ---------------------------------------------------------------- safety
 
 def test_backup_with_head_keeps_uncommitted_work(repo):
-    (repo / "a.txt").write_text("precious edit\n")
+    (repo / "a.txt").write_text("precious edit\n", newline="\n")
     ref = backup_worktree(lambda a: run_git(a, repo), repo, "changes.discard", ["a.txt"])
     assert ref and ref.startswith(BACKUP_PREFIX)
     assert run_git(["show", f"{ref}:a.txt"], repo).out == "precious edit\n"
@@ -217,12 +225,12 @@ def test_beginner_first_commit_end_to_end(ui, qapp, tmp_path, monkeypatch):
 
 def test_discard_takes_backup_first(ui, qapp, repo):
     open_and_wait(qapp, ui, repo)
-    (repo / "a.txt").write_text("mistake\n")
+    (repo / "a.txt").write_text("mistake\n", newline="\n")
     refresh_and_wait(qapp, ui)
     page = ui.pages[Step.CHANGES]
     page.list.item(0).setSelected(True)
     page.discard()
-    wait_until(qapp, lambda: (repo / "a.txt").read_text() == "one\n", what="discard")
+    wait_until(qapp, lambda: read(repo / "a.txt") == "one\n", what="discard")
     assert ui.rec.cards == ["changes.discard"]  # destructive: confirmed even though...
     ref = ui.executor.last_backup
     assert ref and run_git(["show", f"{ref}:a.txt"], repo).out == "mistake\n"
@@ -236,7 +244,7 @@ def test_destructive_still_confirmed_at_climber(ui, qapp, repo):
     page = ui.pages[Step.CHANGES]
     page.list.item(0).setSelected(True)
     page.discard()
-    wait_until(qapp, lambda: (repo / "a.txt").read_text() == "one\n", what="discard")
+    wait_until(qapp, lambda: read(repo / "a.txt") == "one\n", what="discard")
     assert ui.rec.cards == ["changes.discard"]
 
 
