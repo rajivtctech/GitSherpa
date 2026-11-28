@@ -1,6 +1,55 @@
 # Git error explanations (SPEC H-7). First match wins: keep specific before general.
 # match = case-insensitive regular expression searched in git's stderr.
 
+[unrelated_histories]
+match = "refusing to merge unrelated histories"
+l1 = "Your project and the online project were started separately, so Git doesn't know how they fit together. This often happens when the GitHub project was created with a README file. GitSherpa can combine them for you."
+l2 = "Unrelated histories (local and remote started separately). Combine them with --allow-unrelated-histories."
+l3 = "Unrelated histories: retry with --allow-unrelated-histories."
+l4 = "Unrelated histories."
+
+[push_rejected]
+match = "\\[rejected\\]|updates were rejected|failed to push some refs|non-fast-forward|fetch first"
+l1 = "The online copy has new snapshots you don't have yet (perhaps from another computer or a teammate), so Git won't overwrite them. Get the updates first, then share again. GitSherpa can do both for you."
+l2 = "Push rejected (non-fast-forward): the remote has commits you don't. Pull, then push."
+l3 = "Rejected: non-fast-forward. Pull/rebase first."
+l4 = "Non-fast-forward."
+
+[divergent]
+match = "need to specify how to reconcile divergent branches|divergent branches"
+l1 = "Both you and the online copy have new snapshots, and Git needs to know how to combine them. GitSherpa normally chooses for you. Try \"Get updates\" again."
+l2 = "Divergent branches and no pull strategy set. GitSherpa uses merge unless pull.rebase is configured."
+l3 = "Divergent: set pull.rebase or pass --no-rebase/--rebase."
+l4 = "Divergent branches."
+
+[merge_conflict]
+match = "^conflict \\(|automatic merge failed|could not apply|could not revert|after resolving the conflicts"
+l1 = "Some of the same lines were changed in two places, and Git needs you to choose what to keep. The files involved are marked \"conflict\". You can cancel and go back to how things were (\"Cancel the merge\"), or resolve them in step 7."
+l2 = "Conflicts. Resolve them in step 7, or abort to return to the previous state."
+l3 = "Conflicts: resolve, or abort."
+l4 = "Conflict."
+
+[no_upstream]
+match = "has no upstream branch|no tracking information for the current branch"
+l1 = "This branch hasn't been put online yet, so there's nowhere to share it or get updates from. Use \"Publish this branch\" first."
+l2 = "No upstream set for this branch. Publish it (push -u) first."
+l3 = "No upstream: push -u."
+l4 = "No upstream."
+
+[no_remote]
+match = "no configured push destination|no remote repository specified|'origin' does not appear to be a git repository"
+l1 = "This project isn't linked to an online copy yet. Use \"Connect to an online copy\" and paste the address of an empty project you created (for example on GitHub)."
+l2 = "No remote configured. Add one (origin) first."
+l3 = "No remote configured."
+l4 = "No remote."
+
+[remote_exists]
+match = "remote origin already exists|remote .* already exists"
+l1 = "This project is already linked to an online copy called \"origin\"."
+l2 = "Remote 'origin' already exists."
+l3 = "Remote exists."
+l4 = "Remote exists."
+
 [identity]
 match = "please tell me who you are|unable to auto-detect email address|empty ident name"
 l1 = "Git needs to know your name and email before it can save a snapshot. They are written on every snapshot so others know who made it. GitSherpa will ask you for them now. You only do this once."

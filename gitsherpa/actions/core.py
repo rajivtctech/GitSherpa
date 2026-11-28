@@ -96,8 +96,23 @@ CORE_ACTIONS: list[Action] = [
     # 6 Share & update ------------------------------------------------------
     Action("sync.fetch", Step.SYNC, "Check for updates", L1,
            builder=lambda remote=None: ["fetch", "--prune", "--progress", *_opt(remote)]),
+    # Since git 2.33 a pull with no pull.rebase/pull.ff set fails once the two
+    # sides have diverged. The page passes "merge" (git's long-standing default)
+    # when the user hasn't chosen, so beginners never hit that wall.
     Action("sync.pull", Step.SYNC, "Get updates", L1, Effect.LOCAL, undo=Undo.REVERSIBLE,
-           builder=lambda: ["pull", "--progress"]),
+           builder=lambda strategy=None, remote=None, branch=None: [
+               "pull", "--progress",
+               *{"merge": ["--no-rebase"], "rebase": ["--rebase"]}.get(strategy, []),
+               *_opt(remote, branch)]),
+    Action("sync.pull_unrelated", Step.SYNC, "Combine with the online project", L1,
+           Effect.LOCAL, undo=Undo.REVERSIBLE,
+           builder=lambda remote=None, branch=None: [
+               "pull", "--progress", "--no-rebase", "--allow-unrelated-histories",
+               *_opt(remote, branch)]),
+    Action("remote.connect", Step.SYNC, "Connect to an online copy", L1, Effect.LOCAL,
+           undo=Undo.REVERSIBLE,
+           builder=lambda url, name="origin": ["remote", "add", name, url],
+           example={"url": "<url>"}),
     Action("sync.push", Step.SYNC, "Share my snapshots", L1, Effect.SHARED,
            undo=Undo.IRREVERSIBLE, builder=lambda: ["push", "--progress"]),
     Action("sync.publish", Step.SYNC, "Publish this branch", L1, Effect.SHARED,
@@ -135,6 +150,9 @@ CORE_ACTIONS: list[Action] = [
            undo=Undo.REVERSIBLE,
            builder=lambda commit: ["revert", "--no-edit", commit],
            example={"commit": "<commit>"}),
+
+    Action("history.revert_abort", Step.HISTORY, "Cancel reversing", L1, Effect.LOCAL,
+           undo=Undo.REVERSIBLE, builder=lambda: ["revert", "--abort"]),
 
     # Advanced drawer (core part, SPEC F-10) --------------------------------
     Action("stash.save", Step.ADVANCED, "Put changes aside", L2, Effect.LOCAL,

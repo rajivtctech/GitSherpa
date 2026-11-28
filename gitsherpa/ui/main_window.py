@@ -6,9 +6,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QFile, QSettings, Qt
 from PySide6.QtGui import QAction, QGuiApplication
-from PySide6.QtWidgets import (QComboBox, QFileDialog, QLabel, QListWidget, QListWidgetItem,
-                               QMainWindow, QMessageBox, QPlainTextEdit, QSplitter,
-                               QStackedWidget, QToolBar, QWidget)
+from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QListWidget,
+                               QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit,
+                               QPushButton, QSplitter, QStackedWidget, QToolBar, QVBoxLayout,
+                               QWidget)
 
 from .. import DISPLAY_NAME, __version__
 from ..actions.registry import Action, ActionRegistry, default_registry
@@ -18,6 +19,7 @@ from ..git.runner import MIN_GIT_VERSION, run_git
 from ..help.catalog import HelpCatalog, default_catalog
 from ..levels import RAIL_STEPS, STEP_LABELS, Level, Step
 from ..repo import RepoModel
+from ..safety import prune_backups
 from .confirm import ConfirmationCard
 from .dialogs import IdentityDialog
 from .executor import Executor
@@ -70,12 +72,14 @@ class MainWindow(QMainWindow):
         self.model.repo_changed.connect(self._on_repo_changed)
         self.model.status_changed.connect(self._on_status)
         self.model.branches_changed.connect(self._on_branches)
+        self.executor.undo_changed.connect(self._update_undo)
         app = QGuiApplication.instance()
         if app is not None:
             # Catch edits made in other programs when the user comes back (F-2).
             app.applicationStateChanged.connect(self._on_app_state)
         self._apply_level(self.level, initial=True)
         self._update_title()
+        self._update_undo()
         if check_git:
             self._check_git()
         if open_last:
@@ -118,9 +122,7 @@ class MainWindow(QMainWindow):
         self.level_combo.currentIndexChanged.connect(lambda i: self._apply_level(Level(i + 1)))
         tb.addWidget(self.level_combo)
         tb.addSeparator()
-        self.undo_action = add("Undo last action", "ui.undo",
-                               lambda: self.notify("Undo arrives in milestone M3. Backups taken "
-                                                   "before destructive actions are already kept."))
+        self.undo_action = add("Undo last action", "ui.undo", lambda: self.executor.undo_last())
         self.log_action = add("Command log", "ui.command_log", None, checkable=True)
         self.log_action.setChecked(True)
         self.settings_action = add("Settings", "ui.settings", lambda: self.edit_identity())
@@ -142,9 +144,16 @@ class MainWindow(QMainWindow):
         self.help = HelpPanel(self.catalog, self.registry, self)
         self.help.setMinimumWidth(320)
 
+        centre = QWidget(self)
+        cl = QVBoxLayout(centre)
+        cl.setContentsMargins(0, 0, 0, 0)
+        self.banner = self._build_banner()
+        cl.addWidget(self.banner)
+        cl.addWidget(self.stack, 1)
+
         top = QSplitter(Qt.Orientation.Horizontal, self)
         top.addWidget(self.rail)
-        top.addWidget(self.stack)
+        top.addWidget(centre)
         top.addWidget(self.help)
         top.setStretchFactor(1, 1)
         top.setSizes([240, 700, 380])
@@ -162,6 +171,55 @@ class MainWindow(QMainWindow):
         outer.addWidget(self.log_view)
         outer.setSizes([660, 150])
         self.setCentralWidget(outer)
+
+    def _build_banner(self) -> QWidget:
+        """Guided prompt for a half-finished merge or revert (SPEC H-6)."""
+        box = QFrame(self)
+        box.setObjectName("opBanner")
+        box.setStyleSheet("QFrame#opBanner { background: rgba(255,170,0,0.18); "
+                          "border: 1px solid #b26a00; border-radius: 4px; }")
+        lay = QHBoxLayout(box)
+        self.banner_text = QLabel(box)
+        self.banner_text.setWordWrap(True)
+        self.banner_abort = set_help(QPushButton("Cancel and go back", box), "ui.banner_abort")
+        self.banner_abort.clicked.connect(self._abort_operation)
+        lay.addWidget(self.banner_text, 1)
+        lay.addWidget(self.banner_abort)
+        box.hide()
+        return box
+
+    def _update_banner(self) -> None:
+        op = self.model.operation if self.model.is_open else None
+        st = self.model.status
+        if op not in ("merge", "revert"):
+            self.banner.hide()
+            return
+        n = len(st.conflicted) if st else 0
+        what = "combining work" if op == "merge" else "reversing a snapshot"
+        if self.level <= Level.TREKKER:
+            text = (f"<b>GitSherpa is in the middle of {what}.</b> "
+                    + (f"{n} file{'s' if n != 1 else ''} have clashing changes (marked "
+                       "\"conflict\"). " if n else "")
+                    + "You can cancel and go back to exactly how things were, or resolve the "
+                      "clashes. A guided resolver arrives in step 7 in a later release.")
+        else:
+            text = f"<b>{op} in progress</b>, {n} conflicted."
+        self.banner_text.setText(text)
+        self.banner.show()
+
+    def _abort_operation(self) -> None:
+        op = self.model.operation
+        if op == "merge":
+            self.executor.run("merge.abort")
+        elif op == "revert":
+            self.executor.run("history.revert_abort")
+
+    def _update_undo(self) -> None:
+        label = self.executor.undo_label
+        self.undo_action.setEnabled(bool(label))
+        self.undo_action.setText(f"Undo: {label}" if label and self.level >= Level.TREKKER
+                                 else "Undo last action")
+        self.undo_action.setToolTip(f"Undo \"{label}\"" if label else "Nothing to undo")
 
     def _rail_steps(self) -> list[Step]:
         steps = list(RAIL_STEPS)
@@ -261,6 +319,9 @@ class MainWindow(QMainWindow):
         self.help.set_level(level)
         self._build_pages()
         self._build_rail()
+        if hasattr(self, "executor"):
+            self._update_undo()
+            self._update_banner()
         if not initial:
             self.help.show_key(level.help_key)
 
@@ -276,7 +337,12 @@ class MainWindow(QMainWindow):
         return True
 
     def _on_repo_changed(self) -> None:
+        self.executor.clear_undo()
+        if self.model.is_open:
+            days = int(self.settings.value("backupDays", 30))
+            prune_backups(lambda a: run_git(a, self.model.path), self.model.path, days)
         self._update_title()
+        self._update_banner()
         for page in self.pages.values():
             page.update_state()
         project = self.pages.get(Step.GET_PROJECT)
@@ -287,6 +353,7 @@ class MainWindow(QMainWindow):
     def _on_status(self, status: Status) -> None:
         for page in self.pages.values():
             page.on_status(status)
+        self._update_banner()
         b = status.branch
         self.branch_action.setText(f"Branch: {b.head}" if b.head else "Branch: (none)")
         self._update_rail()

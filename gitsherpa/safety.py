@@ -13,6 +13,7 @@ affected files are copied into .git/gitsherpa/backup/<time>-<action>/ instead.
 
 from __future__ import annotations
 
+import re
 import shutil
 import time
 from collections.abc import Callable, Sequence
@@ -69,3 +70,26 @@ def list_backups(run: RunSync) -> list[tuple[str, str]]:
     """(ref, oid) pairs, newest first."""
     r = run(["for-each-ref", "--sort=-refname", "--format=%(refname) %(objectname)", BACKUP_PREFIX])
     return [tuple(line.split(" ", 1)) for line in r.out.splitlines() if line]  # type: ignore[misc]
+
+
+_STAMP_RE = re.compile(r"^(\d{8})-(\d{6})-")
+
+
+def prune_backups(run: RunSync, repo: Path, max_age_days: int = 30,
+                  now: float | None = None) -> int:
+    """Delete backups older than `max_age_days` (SPEC S-5). Returns how many were removed."""
+    cutoff = (now or time.time()) - max_age_days * 86400
+    removed = 0
+    for ref, _oid in list_backups(run):
+        m = _STAMP_RE.match(ref.removeprefix(BACKUP_PREFIX))
+        if m and time.mktime(time.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S")) < cutoff:
+            if run(["update-ref", "-d", ref]).ok:
+                removed += 1
+    folder = repo / ".git" / "gitsherpa" / "backup"
+    if folder.is_dir():
+        for d in folder.iterdir():
+            m = _STAMP_RE.match(d.name)
+            if m and time.mktime(time.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S")) < cutoff:
+                shutil.rmtree(d, ignore_errors=True)
+                removed += 1
+    return removed

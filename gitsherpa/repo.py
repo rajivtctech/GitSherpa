@@ -40,6 +40,7 @@ class RepoModel(QObject):
         super().__init__(parent)
         self.runner = runner
         self.path: Path | None = None
+        self.git_dir: Path | None = None
         self.status: Status | None = None
         self.branches: list[Branch] = []
         self._busy = False
@@ -64,6 +65,8 @@ class RepoModel(QObject):
             return False
         self.close(emit=False)
         self.path = top
+        gd = run_git(["rev-parse", "--absolute-git-dir"], top)
+        self.git_dir = Path(gd.out.strip()) if gd.ok else top / ".git"
         self.runner.repo = str(top)
         self.status = None
         self.branches = []
@@ -76,6 +79,7 @@ class RepoModel(QObject):
         if paths:
             self._watcher.removePaths(paths)
         self.path = None
+        self.git_dir = None
         self.runner.repo = None
         self.status = None
         self.branches = []
@@ -181,6 +185,30 @@ class RepoModel(QObject):
     @property
     def local_branches(self) -> list[Branch]:
         return [b for b in self.branches if not b.is_remote]
+
+    @property
+    def operation(self) -> str | None:
+        """A half-finished multi-step operation: "merge", "revert", "rebase" or None."""
+        if self.git_dir is None:
+            return None
+        g = self.git_dir
+        if (g / "rebase-merge").is_dir() or (g / "rebase-apply").is_dir():
+            return "rebase"
+        if (g / "MERGE_HEAD").is_file():
+            return "merge"
+        if (g / "REVERT_HEAD").is_file():
+            return "revert"
+        return None
+
+    def remotes(self) -> dict[str, str]:
+        """Remote name -> fetch URL."""
+        r = run_git(["remote", "-v"], self.path, git=self.runner.git)
+        out: dict[str, str] = {}
+        for line in r.out.splitlines():
+            parts = line.split()
+            if len(parts) >= 3 and parts[2] == "(fetch)":
+                out[parts[0]] = parts[1]
+        return out
 
     def config_get(self, key: str) -> str | None:
         r = run_git(["config", "--get", key], self.path, git=self.runner.git)

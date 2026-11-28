@@ -323,3 +323,35 @@ l1 = "\"All my projects\" saves your name and email once for everything on this 
 l2 = "Global (~/.gitconfig) or this repository only (.git/config)."
 l3 = "--global or --local."
 l4 = "Scope"
+
+# ─────────────────────────────── Added in M3 ───────────────────────────────────
+
+["ui.banner_abort"]
+l1 = "Cancels the half-finished operation and puts every file back exactly as it was before it started. Nothing you had saved is lost."
+l2 = "Abort the merge or revert in progress and return to the previous state."
+l3 = "merge --abort / revert --abort."
+l4 = "Abort"
+
+["ui.history_list"]
+l1 = "Every snapshot saved in this project, newest at the top. The coloured lines show how branches split off and joined back. Labels show branch names (▶ marks where you are) and 🏷 tags. Click a snapshot to look inside it."
+l2 = "Commit graph, newest first: lanes show [[branch|branches]] forking and merging, ▶ marks [[head|HEAD]]. Select a [[commit]] for details."
+l3 = "Commit graph (topo order). Select for details."
+l4 = "Log"
+
+["ui.history_files"]
+l1 = "The files this snapshot changed, with how many lines were added (+) and removed (−). Click one to see exactly what changed."
+l2 = "Files changed in the selected [[commit]], with line counts. Select one for its [[diff]]."
+l3 = "Changed files (numstat)."
+l4 = "Files"
+
+["ui.history_all"]
+l1 = "Shows snapshots from every branch, including the online ones, not just the branch you're on."
+l2 = "Include all [[branch|branches]] and remote branches in the graph (`--all`)."
+l3 = "log --all"
+l4 = "--all"
+
+["ui.history_more"]
+l1 = "Loads the next batch of older snapshots."
+l2 = "Load the next page of history."
+l3 = "Next page."
+l4 = "More"

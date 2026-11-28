@@ -344,3 +344,38 @@ analogy = "Writing your name on the inside cover of the album, so everyone knows
 changes = "Git remembers your name and email for future snapshots."
 unchanged = "No files change and no snapshots change. Nothing is sent anywhere until you share snapshots."
 undo = "Change them again here at any time. Snapshots already saved keep the name they were saved with."
+
+# ─────────────────────────────── Added in M3 ───────────────────────────────────
+
+["sync.pull_unrelated"]
+l2 = "Your local [[repository]] and the [[remote]] were started separately, so they share no history (typically a GitHub repo created with a README). This [[merge|merges]] the two histories into one. Expect a [[conflict]] if both have a file with the same name."
+l3 = "Pull with --allow-unrelated-histories (merge)."
+l4 = "pull --allow-unrelated-histories"
+["sync.pull_unrelated".l1]
+what = "Joins your project with the online project, when the two were started separately (for example, you created the GitHub project with a README file)."
+analogy = "Two people each started a scrapbook on the same topic. This binds both into one book, keeping every page from each."
+changes = "The online project's files and snapshots are added to yours, joined by one new \"combining\" snapshot."
+unchanged = "None of your snapshots or files are removed."
+undo = "Undo last action moves your project back to how it was before combining."
+
+["remote.connect"]
+l2 = "Adds a [[remote]] named `origin` pointing at the URL, so you can [[push]] and [[pull]]. Create the empty repository on GitHub first (ideally without a README) and copy its URL."
+l3 = "git remote add origin <url>."
+l4 = "remote add"
+["remote.connect".l1]
+what = "Links this project on your computer to an online copy (for example a new, empty project you created on GitHub), so you can share your snapshots there."
+analogy = "Writing the address of the shared library inside your album, so you know where to post new pages."
+changes = "GitSherpa remembers the online address under the name \"origin\". Nothing is uploaded yet. That happens when you share."
+unchanged = "Your files and snapshots are not changed."
+undo = "Undo last action removes the link again."
+
+["history.revert_abort"]
+l2 = "Stops a [[revert]] that hit a [[conflict]] and puts everything back as it was before you started."
+l3 = "git revert --abort."
+l4 = "revert --abort"
+["history.revert_abort".l1]
+what = "Cancels reversing a snapshot that ran into clashing changes, and puts everything back as it was."
+analogy = "Deciding not to erase that page after all, and smoothing it back down."
+changes = "The half-finished reversal is cancelled. Files go back to how they were before you started."
+unchanged = "Your saved snapshots are not touched."
+undo = "Start the reversal again from \"Look back & undo\"."

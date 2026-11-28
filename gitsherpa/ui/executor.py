@@ -12,11 +12,13 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QMessageBox
 
-from ..actions.registry import Action, Undo
+from ..actions.registry import Action, Effect, Undo
 from ..git.errors import default_translator
 from ..git.runner import GitResult, format_command
 from ..levels import Level
 from ..safety import BackupError, backup_worktree
+from ..undo import (INDEX_ACTIONS, UNDOABLE_BARRIERS, NotUndoable, StateChanged, UndoEntry,
+                    index_tree, plan_undo, snapshot)
 from .confirm import ConfirmationCard
 from .dialogs import ProgressDialog
 
@@ -29,14 +31,19 @@ LONG_RUNNING = {"repo.clone", "sync.fetch", "sync.pull", "sync.push", "sync.publ
 Done = Callable[[GitResult], None] | None
 
 
+MAX_UNDO = 50
+
+
 class Executor(QObject):
     action_finished = Signal(str, object)  # action id, GitResult (or None for app actions)
+    undo_changed = Signal()
 
     def __init__(self, window: MainWindow):
         super().__init__(window)
         self.win = window
         self.translator = default_translator()
         self.last_backup: str | None = None
+        self.undo_stack: list[UndoEntry] = []
 
     # ------------------------------------------------------------ conveniences
 
@@ -103,8 +110,10 @@ class Executor(QObject):
             raise ValueError(f"{action_id} is an app action: use run_app()")
         if confirm and not self.confirm(action, params):
             return False
+        self.last_backup = None
         if action.undo is Undo.SAFETY_REF and not self._backup(action, params):
             return False
+        entry = self._begin_undo(action, params)
 
         progress: ProgressDialog | None = None
 
@@ -112,6 +121,8 @@ class Executor(QObject):
             if progress is not None:
                 progress.accept()
                 progress.deleteLater()
+            if entry is not None:
+                self._finish_undo(entry, result)
             if refresh:
                 self.win.model.refresh()
             if not result.ok and show_errors and not result.cancelled:
@@ -137,6 +148,8 @@ class Executor(QObject):
         ok, message = perform()
         if not ok and message:
             self.inform(f"{action.label}: didn't work", message)
+        if ok and action.id in UNDOABLE_BARRIERS and self.win.model.is_open:
+            self._push(UndoEntry(action.id, action.label, {}, snapshot(self._quiet_run)))
         self.win.model.refresh()
         self.action_finished.emit(action.id, None)
         return ok
@@ -158,3 +171,97 @@ class Executor(QObject):
                         f"Reason: {e}")
             return False
         return True
+
+    # ------------------------------------------------------------ undo (SPEC S-4)
+
+    def _quiet_run(self, args: list[str]) -> GitResult:
+        from ..git.runner import run_git
+        return run_git(args, self.win.model.path, git=self.win.runner.git)
+
+    def _begin_undo(self, action: Action, params: dict) -> UndoEntry | None:
+        model = self.win.model
+        if not model.is_open or action.effect is Effect.READ_ONLY:
+            return None
+        entry = UndoEntry(action.id, action.label, dict(params), snapshot(self._quiet_run),
+                          backup=self.last_backup)
+        if action.id in INDEX_ACTIONS:
+            entry.index_tree = index_tree(self._quiet_run)
+        if action.id == "branch.delete":
+            r = self._quiet_run(["rev-parse", "-q", "--verify", f"refs/heads/{params['name']}"])
+            entry.extra["oid"] = r.out.strip() if r.ok else None
+        return entry
+
+    def _finish_undo(self, entry: UndoEntry, result: GitResult) -> None:
+        if not result.ok or not self.win.model.is_open:
+            return
+        entry.after = snapshot(self._quiet_run)
+        self._push(entry)
+
+    def _push(self, entry: UndoEntry) -> None:
+        self.undo_stack.append(entry)
+        del self.undo_stack[:-MAX_UNDO]
+        self.undo_changed.emit()
+
+    def clear_undo(self) -> None:
+        self.undo_stack.clear()
+        self.undo_changed.emit()
+
+    @property
+    def undo_label(self) -> str | None:
+        return self.undo_stack[-1].label if self.undo_stack else None
+
+    def undo_last(self, on_done: Callable[[bool], None] | None = None) -> bool:
+        """Reverse the most recent action. Returns False if nothing was started."""
+        if not self.undo_stack or not self.win.model.is_open:
+            self.inform("Nothing to undo", "There's nothing GitSherpa can undo right now.")
+            return False
+        entry = self.undo_stack[-1]
+        try:
+            plan = plan_undo(entry, snapshot(self._quiet_run))
+        except NotUndoable as e:
+            if not isinstance(e, StateChanged):
+                self.undo_stack.pop()  # explained once; the next Undo looks further back
+                self.undo_changed.emit()
+            self.inform(f"Can't undo \"{entry.label}\"", str(e))
+            return False
+        if self.level <= Level.TREKKER and not self.ask(f"Undo \"{entry.label}\"?", plan.description):
+            return False
+        if plan.needs_backup:
+            try:
+                backup_worktree(lambda a: self.win.model.run_sync(a, "Safety backup before undo"),
+                                self.win.model.path, "undo")
+            except BackupError as e:
+                self.inform("Stopped for safety", f"Couldn't back up first, so nothing was done.\n\n{e}")
+                return False
+        self.undo_stack.pop()
+        self.undo_changed.emit()
+
+        def finished(ok: bool) -> None:
+            self.win.model.refresh()
+            if ok:
+                self.win.notify(f"Undone: {entry.label}", success=True)
+            if on_done is not None:
+                on_done(ok)
+
+        self.run_steps(plan.steps, f"Undo: {entry.label}", finished)
+        return True
+
+    def run_steps(self, steps: list[list[str]], label: str,
+                  on_done: Callable[[bool], None] | None = None) -> None:
+        """Run git commands one after another, stopping at the first failure."""
+        steps = list(steps)
+
+        def next_step(prev: GitResult | None = None) -> None:
+            if prev is not None and not prev.ok:
+                self.inform(f"{label}: didn't work",
+                            (self.explain(prev) or "") + "\n\n" + (prev.err or prev.out).strip())
+                if on_done:
+                    on_done(False)
+                return
+            if not steps:
+                if on_done:
+                    on_done(True)
+                return
+            self.win.runner.start(steps.pop(0), next_step, label=label)
+
+        next_step()

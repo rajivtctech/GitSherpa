@@ -5,10 +5,12 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
-from PySide6.QtCore import QItemSelectionModel, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QSyntaxHighlighter, QTextCharFormat
+from PySide6.QtCore import QItemSelectionModel, QPointF, QRect, Qt, Signal
+from PySide6.QtGui import (QColor, QFont, QFontDatabase, QPainter, QPen, QSyntaxHighlighter,
+                           QTextCharFormat)
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QHBoxLayout, QLabel, QListWidget,
-                               QListWidgetItem, QPlainTextEdit, QStackedWidget, QTextBrowser,
+                               QListWidgetItem, QPlainTextEdit, QStackedWidget, QStyle,
+                               QStyledItemDelegate, QStyleOptionViewItem, QTextBrowser,
                                QVBoxLayout, QWidget)
 
 from ..git.parsers import EntryKind, StatusEntry, is_binary_diff, side_by_side
@@ -231,3 +233,85 @@ class DiffView(QWidget):
                 'style="font-family:monospace;white-space:pre">'
                 '<tr><th></th><th align="left">Before</th><th></th><th align="left">After</th></tr>'
                 + "".join(rows) + "</table>")
+
+
+# ─────────────────────────────── History graph ─────────────────────────────────
+
+
+GRAPH_ROLE = Qt.ItemDataRole.UserRole + 10
+LANE_W = 14
+LANE_COLOURS = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#17becf", "#8c564b",
+                "#e377c2"]
+
+
+class GraphDelegate(QStyledItemDelegate):
+    """Paints the lane graph, then the subject and ref labels, in column 0."""
+
+    def paint(self, painter: QPainter, option: QStyleOptionViewItem, index) -> None:
+        row = index.data(GRAPH_ROLE)
+        if row is None:
+            return super().paint(painter, option, index)
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        style = opt.widget.style() if opt.widget else None
+        text = opt.text
+        opt.text = ""
+        if style:
+            style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, opt.widget)
+        r: QRect = option.rect
+        top, bottom, mid = r.top(), r.bottom() + 1, r.center().y()
+        x = lambda i: r.left() + 8 + i * LANE_W  # noqa: E731
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        def pen(i: int) -> QPen:
+            p = QPen(QColor(LANE_COLOURS[i % len(LANE_COLOURS)]))
+            p.setWidthF(2.0)
+            return p
+
+        c = row.commit
+        # Top half: lanes coming down into this row.
+        for i, oid in enumerate(row.before):
+            if oid is None:
+                continue
+            painter.setPen(pen(i))
+            if oid == c.oid:
+                painter.drawLine(QPointF(x(i), top), QPointF(x(row.col), mid))
+            elif i < len(row.after) and row.after[i] == oid:
+                painter.drawLine(QPointF(x(i), top), QPointF(x(i), mid))
+        # Bottom half: lanes leaving this row.
+        for i, oid in enumerate(row.after):
+            if oid is None:
+                continue
+            painter.setPen(pen(i))
+            # A lane that already carried this oid from above passes straight
+            # through, even if the oid is also one of this commit's parents.
+            carried = i != row.col and i < len(row.before) and row.before[i] == oid
+            if carried:
+                painter.drawLine(QPointF(x(i), mid), QPointF(x(i), bottom))
+            elif oid in c.parents:
+                painter.drawLine(QPointF(x(row.col), mid), QPointF(x(i), bottom))
+        # The commit dot (hollow for merges).
+        painter.setPen(pen(row.col))
+        painter.setBrush(QColor("white") if c.is_merge else QColor(LANE_COLOURS[row.col % len(LANE_COLOURS)]))
+        painter.drawEllipse(QPointF(x(row.col), mid), 4.5, 4.5)
+
+        # Ref labels, then the subject.
+        tx = x(row.width - 1) + LANE_W
+        fm = option.fontMetrics
+        for ref in c.refs:
+            name = ref.replace("HEAD -> ", "▶ ").replace("tag: ", "🏷 ")
+            w = fm.horizontalAdvance(name) + 10
+            box = QRect(tx, mid - fm.height() // 2 - 1, w, fm.height() + 2)
+            painter.setPen(QColor("#6f42c1") if "tag" in ref else QColor("#1a7f37"))
+            painter.setBrush(QColor(111, 66, 193, 30) if "tag" in ref else QColor(26, 127, 55, 30))
+            painter.drawRoundedRect(box, 4, 4)
+            painter.drawText(box, Qt.AlignmentFlag.AlignCenter, name)
+            tx += w + 4
+        painter.setPen(opt.palette.color(opt.palette.ColorRole.HighlightedText
+                                         if option.state & QStyle.StateFlag.State_Selected
+                                         else opt.palette.ColorRole.Text))
+        painter.drawText(QRect(tx, top, r.right() - tx, r.height()),
+                         Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
+                         fm.elidedText(text, Qt.TextElideMode.ElideRight, max(0, r.right() - tx)))
+        painter.restore()

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | GITSHERPA-SPEC |
-| **Revision** | 1.1 |
+| **Revision** | 1.2 |
 | **Date** | 28 Nov 2026 |
 | **Author** | Rajiv Tyagi, T&C Technology |
 | **Status** | Agreed 28 Nov 2026. Changes from here on are made by revising this sheet. |
@@ -116,7 +116,7 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 | F-3 | Side-by-side and inline diff viewer with diff colouring. Binary and large files are detected and summarised, not rendered. File headers are hidden below L3. Language syntax highlighting is deferred to M5. |
 | F-4 | Stage/unstage files. Commit with message guidance: a 50/72 character hint and an empty-message guard. |
 | F-5 | Create, switch, rename and delete branches. Warn about uncommitted changes before switching, with an offer to stash them. |
-| F-6 | Fetch, pull (merge or rebase, per config), push, set upstream. Ahead/behind counts on the rail. |
+| F-6 | Fetch, pull (merge or rebase, per config; merge when neither `pull.rebase` nor `pull.ff` is set, so git ≥ 2.33 never refuses a divergent pull), push, set upstream. Ahead/behind counts on the rail. Guided recovery: a rejected push offers "get updates, then share"; unrelated histories (a hosted repo created with a README) offer to combine them; a credential-helper hint appears for HTTPS remotes with no helper set. At L1, "Connect to an online copy" (`remote add origin`) is offered when there is no remote. Full remote management stays at L3 (F-23). |
 | F-7 | History graph (branch lanes) with commit inspection: message, author, files, diff. |
 | F-8 | Revert a commit. Merge a branch. |
 | F-9 | Guided conflict resolver: per-file *keep mine / keep theirs / edit*, a three-pane view, mark resolved, continue or abort. |
@@ -141,7 +141,7 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 | S-1 | Destructive operations are discard, `reset --hard`, `clean`, `branch -D`, force push, amend after push, and stash drop. Each is marked with a red badge and always needs confirmation unless turned off per action at L4. |
 | S-2 | Before any destructive operation, GitSherpa records a **safety ref** under `refs/gitsherpa/backup/<timestamp>`, and a stash-like snapshot of uncommitted work where relevant. Undoing it is one click. |
 | S-3 | Force push uses `--force-with-lease`, never bare `--force`. |
-| S-4 | **Undo last action** reverses the last GitSherpa operation where Git allows it (reflog, safety refs). Where an action can't be undone, the confirmation card says so in advance. |
+| S-4 | **Undo last action** reverses the last GitSherpa operation where Git allows it: index operations by restoring the index tree recorded beforehand (`write-tree`/`read-tree`); commits with `reset --soft`; pulls, merges and reverts with `reset --keep`; discards from the safety ref. Undo refuses if HEAD or the branch has changed since the action. Actions that can't be undone (push, trash, init) record a barrier, so Undo explains them instead of reaching past them. Where an action can't be undone, the confirmation card says so in advance. |
 | S-5 | Safety refs are pruned after a configurable period (default 30 days). They never reach the remote. |
 | S-6 | GitSherpa never stores credentials. Authentication goes through git's credential helpers and the SSH agent. A clear prompt explains authentication failures. |
 
@@ -220,6 +220,7 @@ together with their help text.
 | O-2 | User-level names (Basecamp / Trekker / Climber / Summit). | Agreed: keep |
 | O-3 | Hindi help text. | Agreed: after v1 |
 | O-4 | Send the trademark permission request to trademark@sfconservancy.org. | Open, Rajiv |
+| O-5 | A GUI credential prompt (GIT_ASKPASS helper) for HTTPS remotes with no credential helper. It would pass credentials to git without storing them, consistent with S-6. | Proposed, for M5 |
 
 ## 13. Revision history
 
@@ -227,4 +228,5 @@ together with their help text.
 |---|---|---|
 | 0.1 | 28 Nov 2026 | First draft |
 | 1.0 | 28 Nov 2026 | Agreed. O-1 resolved as (c). Help files in TOML. Help required only at levels where an element is visible. Remotes management moved to L3 in §4 to match §3 and F-23. |
+| 1.2 | 28 Nov 2026 | M3 delivered: step 6 live, history graph with inspect and revert, Undo last action, backup pruning (S-5). Brought forward: a conflict banner for half-finished merges and reverts, with cancel (part of H-6). Added actions: connect to an online copy (L1), combine unrelated histories, cancel a revert. F-6 and S-4 detailed. O-5 added. |
 | 1.1 | 28 Nov 2026 | M2 delivered. Brought forward from later milestones: the identity part of F-11, the error-translation framework (H-7, 14 entries), and safety backups for discard (S-2; undo stays in M3). F-3 language syntax highlighting deferred to M5. Added actions: move an untracked file to the system trash, refresh, set identity. |

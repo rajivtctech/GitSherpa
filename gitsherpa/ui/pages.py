@@ -597,6 +597,376 @@ class CommitPage(StepPage):
         self.run(action, {"message": self.message()}, done, confirm=confirm)
 
 
+# ─────────────────────────────── 6 Share & update ──────────────────────────────
+
+class SyncPage(StepPage):
+    def build(self, content: QWidget) -> None:
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.summary = QLabel()
+        self.summary.setWordWrap(True)
+        self.summary.setTextFormat(Qt.TextFormat.RichText)
+        lay.addWidget(self.summary)
+        self.hint = QLabel()
+        self.hint.setWordWrap(True)
+        self.hint.setStyleSheet("color: #b26a00;")
+        lay.addWidget(self.hint)
+        grid = QGridLayout()
+        self.connect_btn = self.button("remote.connect", self.connect_remote)
+        self.fetch_btn = self.button("sync.fetch", self.fetch)
+        self.pull_btn = self.button("sync.pull", self.pull)
+        self.push_btn = self.button("sync.push", self.push)
+        self.publish_btn = self.button("sync.publish", self.publish)
+        grid.addWidget(self.connect_btn, 0, 0)
+        grid.addWidget(self.fetch_btn, 1, 0)
+        grid.addWidget(self.pull_btn, 1, 1)
+        grid.addWidget(self.push_btn, 2, 0)
+        grid.addWidget(self.publish_btn, 2, 1)
+        lay.addLayout(grid)
+        lay.addStretch(1)
+
+    # ------------------------------------------------------------ state
+
+    def on_status(self, status: Status) -> None:
+        remotes = self.win.model.remotes()
+        b = status.branch
+        L = self.win.level
+        lines: list[str] = []
+        if not remotes:
+            lines.append("<b>Not connected to an online copy yet.</b> Create an empty project on "
+                         "a site like GitHub, then click \"Connect to an online copy\" and paste "
+                         "its address." if L <= Level.TREKKER else "<b>No remotes.</b>")
+        else:
+            for name, url in remotes.items():
+                lines.append(f"Online copy <b>{name}</b>: <code>{url}</code>")
+            if b.unborn:
+                lines.append("Save your first snapshot (step 5) before sharing.")
+            elif b.detached:
+                lines.append("You're not on a branch, so there is nothing to share. Switch to a "
+                             "branch in step 2.")
+            elif not b.upstream:
+                lines.append(f"Branch <b>{b.head}</b> isn't online yet. Click \"Publish this "
+                             "branch\" to put it there.")
+            else:
+                lines.append(f"Branch <b>{b.head}</b> is paired with <b>{b.upstream}</b>.")
+                if b.ahead:
+                    lines.append(f"↑ <b>{b.ahead}</b> snapshot{'s' if b.ahead != 1 else ''} of "
+                                 "yours not shared yet. Click \"Share my snapshots\".")
+                if b.behind:
+                    lines.append(f"↓ <b>{b.behind}</b> new snapshot{'s' if b.behind != 1 else ''} "
+                                 "online that you don't have yet. Click \"Get updates\".")
+                if not b.ahead and not b.behind:
+                    lines.append("Everything is in step, as of the last check. Click \"Check for "
+                                 "updates\" to look again.")
+        self.summary.setText("<br>".join(lines))
+        self.hint.setText(self._credential_hint(remotes))
+        has_remote = bool(remotes)
+        can_share = has_remote and bool(b.head) and not b.unborn
+        self.connect_btn.setVisible(not has_remote)
+        for btn in (self.fetch_btn, self.pull_btn):
+            btn.setEnabled(has_remote)
+        self.push_btn.setEnabled(can_share and bool(b.upstream))
+        self.publish_btn.setVisible(can_share and not b.upstream)
+        self.pull_btn.setEnabled(has_remote and bool(b.upstream))
+
+    def _credential_hint(self, remotes: dict[str, str]) -> str:
+        if not any(u.startswith("https://") for u in remotes.values()):
+            return ""
+        if self.win.model.config_get("credential.helper"):
+            return ""
+        if self.win.level >= Level.CLIMBER:
+            return "credential.helper is not set: HTTPS pushes will fail to authenticate."
+        return ("Signing in isn't set up on this computer, so sharing to an https:// address will "
+                "probably be refused. See \"Connecting to GitHub\" in the User Guide (for "
+                "GitHub: install the GitHub CLI and run `gh auth setup-git`).")
+
+    # ------------------------------------------------------------ actions
+
+    def _strategy(self) -> str | None:
+        m = self.win.model
+        return None if (m.config_get("pull.rebase") or m.config_get("pull.ff")) else "merge"
+
+    def _matches(self, r, key: str) -> bool:
+        e = self.win.executor.translator.match(r.err or r.out)
+        return e is not None and e.key == key
+
+    def connect_remote(self) -> None:
+        url, ok = QInputDialog.getText(
+            self, "Connect to an online copy",
+            "Paste the address of the online project\n(for example "
+            "https://github.com/you/project.git):")
+        url = url.strip()
+        if ok and url:
+            self.run("remote.connect", {"url": url},
+                     lambda r: r.ok and self.win.notify("Connected. Now publish your branch.",
+                                                        success=True))
+
+    def fetch(self) -> None:
+        self.run("sync.fetch", {},
+                 lambda r: r.ok and self.win.notify("Checked for updates.", success=True))
+
+    def get_updates(self, then=None, remote: str | None = None, branch: str | None = None,
+                    confirm: bool = True) -> None:
+        """Pull, handling the two beginner traps: unrelated histories (offer to
+        combine) and conflicts (the banner takes over). Calls then() on success."""
+        target = {"remote": remote, "branch": branch} if remote else {}
+
+        def finished(r):
+            if r.ok:
+                if then:
+                    then()
+                else:
+                    self.win.notify("Up to date with the online copy.", success=True)
+            elif self._matches(r, "unrelated_histories"):
+                if self.win.executor.ask(
+                        "Combine the two projects?",
+                        (self.win.executor.explain(r) or "") + "\n\nCombine them now?"):
+                    self.run("sync.pull_unrelated", target,
+                             lambda r2: r2.ok and then and then(), confirm=False)
+            elif self.win.model.operation:
+                self.win.model.refresh()  # the conflict banner explains what to do
+            else:
+                self.win.executor.show_error(self.win.registry.get("sync.pull"), r)
+
+        self.run("sync.pull", {"strategy": self._strategy(), **target}, finished,
+                 confirm=confirm, show_errors=False)
+
+    def pull(self) -> None:
+        self.get_updates()
+
+    def _offer_update_then(self, r, action_id: str, retry, remote=None, branch=None) -> None:
+        if self._matches(r, "push_rejected"):
+            if self.win.executor.ask("Get updates first?",
+                                     (self.win.executor.explain(r) or "") +
+                                     "\n\nGet the updates now and then share again?"):
+                self.get_updates(retry, remote, branch, confirm=False)
+        else:
+            self.win.executor.show_error(self.win.registry.get(action_id), r)
+
+    def push(self) -> None:
+        def done(r):
+            if r.ok:
+                self.win.notify("Your snapshots are shared.", success=True)
+            else:
+                self._offer_update_then(
+                    r, "sync.push", lambda: self.run("sync.push", {}, confirm=False))
+
+        self.run("sync.push", {}, done, show_errors=False)
+
+    def publish(self) -> None:
+        remotes = self.win.model.remotes()
+        branch = self.win.model.current_branch
+        if not remotes or not branch:
+            return
+        remote = "origin" if "origin" in remotes else next(iter(remotes))
+        params = {"remote": remote, "branch": branch}
+
+        def done(r):
+            if r.ok:
+                self.win.notify(f"Branch '{branch}' is online.", success=True)
+            else:
+                self._offer_update_then(
+                    r, "sync.publish",
+                    lambda: self.run("sync.publish", params, done, confirm=False,
+                                     show_errors=False),
+                    remote, branch)
+
+        self.run("sync.publish", params, done, show_errors=False)
+
+
+# ─────────────────────────────── 8 Look back & undo ────────────────────────────
+
+HISTORY_PAGE = 300
+
+
+class HistoryPage(StepPage):
+    def build(self, content: QWidget) -> None:
+        from PySide6.QtWidgets import QTextBrowser, QTreeWidget
+
+        from .widgets import GraphDelegate
+
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        self.all_refs = set_help(QCheckBox("Show all branches"), "ui.history_all")
+        self.all_refs.setVisible(self.win.level >= Level.TREKKER)
+        self.all_refs.toggled.connect(lambda _on: self.reload())
+        row.addWidget(self.all_refs)
+        row.addStretch(1)
+        self.revert_btn = self.button("history.revert", self.revert)
+        row.addWidget(self.revert_btn)
+        lay.addLayout(row)
+
+        self.tree = set_help(QTreeWidget(), "ui.history_list")
+        self.tree.setHeaderLabels(["Snapshot", "Who", "When", "ID"])
+        self.tree.setRootIsDecorated(False)
+        self.tree.setUniformRowHeights(True)
+        self.tree.setItemDelegateForColumn(0, GraphDelegate(self.tree))
+        self.tree.setColumnWidth(0, 460)
+        self.tree.setColumnWidth(1, 140)
+        self.tree.setColumnWidth(2, 120)
+        self.tree.currentItemChanged.connect(lambda cur, _prev: self._select(cur))
+        self.more_btn = set_help(QPushButton("Show older snapshots"), "ui.history_more")
+        self.more_btn.clicked.connect(self.load_more)
+
+        self.details = QTextBrowser()
+        self.details.setOpenLinks(False)
+        self.files = set_help(QListWidget(), "ui.history_files")
+        self.files.currentItemChanged.connect(lambda cur, _prev: self._show_file(cur))
+        self.diff = DiffView()
+        self.diff.show_headers = self.win.level >= Level.CLIMBER
+        left = QSplitter(Qt.Orientation.Vertical)
+        left.addWidget(self.details)
+        left.addWidget(self.files)
+        bottom = QSplitter(Qt.Orientation.Horizontal)
+        bottom.addWidget(left)
+        bottom.addWidget(self.diff)
+        bottom.setSizes([300, 500])
+        top = QWidget()
+        tl = QVBoxLayout(top)
+        tl.setContentsMargins(0, 0, 0, 0)
+        tl.addWidget(self.tree, 1)
+        tl.addWidget(self.more_btn, 0, Qt.AlignmentFlag.AlignLeft)
+        split = QSplitter(Qt.Orientation.Vertical)
+        split.addWidget(top)
+        split.addWidget(bottom)
+        split.setSizes([330, 300])
+        lay.addWidget(split, 1)
+        self._lanes: list = []
+        self._loaded = 0
+        self._generation = 0
+        self._head_key: tuple | None = None
+        self._current_oid: str | None = None
+
+    # ------------------------------------------------------------ loading
+
+    def on_status(self, status: Status) -> None:
+        key = (status.branch.oid, status.branch.head, len(self.win.model.branches))
+        if key != self._head_key:
+            self._head_key = key
+            self.reload()
+
+    def on_branches(self, branches) -> None:
+        key = (self._head_key[0], self._head_key[1], len(branches)) if self._head_key else None
+        if key and key != self._head_key:
+            self._head_key = key
+            self.reload()
+
+    def reload(self) -> None:
+        self._generation += 1  # results of any load still in flight are now stale
+        self.tree.clear()
+        self._lanes, self._loaded = [], 0
+        st = self.win.model.status
+        if st is not None and st.branch.unborn and not self.all_refs.isChecked():
+            self.details.setHtml("<i>No snapshots saved yet. Your first one will appear here.</i>")
+            self.more_btn.hide()
+            return
+        self.load_more()
+
+    def load_more(self) -> None:
+        from ..git.parsers import log_args
+
+        args = log_args(max_count=HISTORY_PAGE, skip=self._loaded, all_refs=self.all_refs.isChecked())
+        gen = self._generation
+        self.win.runner.start(args, lambda r: self._on_log(r, gen), label="Load history", quiet=True)
+
+    def _on_log(self, r, gen: int) -> None:
+        from datetime import datetime
+
+        from PySide6.QtWidgets import QTreeWidgetItem
+
+        from ..git.parsers import parse_log
+        from ..graph import layout
+        from .widgets import GRAPH_ROLE
+
+        if not r.ok or gen != self._generation:
+            return
+        commits = parse_log(r.out)
+        rows, self._lanes = layout(commits, self._lanes)
+        for row in rows:
+            c = row.commit
+            when = datetime.fromtimestamp(c.author_time).strftime("%d %b %Y %H:%M")
+            it = QTreeWidgetItem([c.subject, c.author_name, when, c.short])
+            it.setData(0, GRAPH_ROLE, row)
+            it.setData(0, Qt.ItemDataRole.UserRole, c)
+            it.setToolTip(0, c.subject)
+            self.tree.addTopLevelItem(it)
+            if c.oid == self._current_oid:
+                self.tree.setCurrentItem(it)
+        self._loaded += len(commits)
+        self.more_btn.setVisible(len(commits) == HISTORY_PAGE)
+        if self.tree.currentItem() is None and self.tree.topLevelItemCount():
+            self.tree.setCurrentItem(self.tree.topLevelItem(0))
+
+    # ------------------------------------------------------------ details
+
+    def selected_commit(self):
+        it = self.tree.currentItem()
+        return it.data(0, Qt.ItemDataRole.UserRole) if it else None
+
+    def _select(self, item) -> None:
+        import html as _html
+
+        from ..git.parsers import parse_numstat
+
+        c = item.data(0, Qt.ItemDataRole.UserRole) if item else None
+        self.files.clear()
+        self.diff.show_message("Select a file to see what changed in this snapshot.")
+        if c is None:
+            self.details.clear()
+            return
+        self._current_oid = c.oid
+        msg = run_git(["show", "-s", "--format=%B", c.oid], self.repo).out.strip()
+        from datetime import datetime
+        when = datetime.fromtimestamp(c.author_time).strftime("%A %d %B %Y, %H:%M")
+        parents = ", ".join(p[:7] for p in c.parents) or "none (the first snapshot)"
+        self.details.setHtml(
+            f"<h3>{_html.escape(c.subject)}</h3>"
+            f"<pre style='white-space:pre-wrap'>{_html.escape(msg.partition(chr(10))[2].strip())}</pre>"
+            f"<p><b>Saved by</b> {_html.escape(c.author_name)} &lt;{_html.escape(c.author_email)}&gt;<br>"
+            f"<b>When</b> {when}<br><b>ID</b> <code>{c.oid}</code><br>"
+            f"<b>Comes after</b> {parents}</p>")
+        r = run_git(["show", "--format=", "--numstat", "-z", "-m", "--first-parent", c.oid],
+                    self.repo)
+        for fs in parse_numstat(r.stdout):
+            counts = "binary" if fs.binary else f"+{fs.added} −{fs.deleted}"
+            it = QListWidgetItem(f"{fs.path}    ({counts})")
+            it.setData(Qt.ItemDataRole.UserRole, fs.path)
+            self.files.addItem(it)
+        self.revert_btn.setEnabled(not c.is_merge)
+        self.revert_btn.setToolTip("Reversing a combining snapshot is an expert operation, "
+                                   "not offered here yet." if c.is_merge else
+                                   self.win.catalog.plain("action.history.revert",
+                                                          max(self.win.level, Level.TREKKER)))
+
+    def _show_file(self, item) -> None:
+        c = self.selected_commit()
+        if item is None or c is None:
+            return
+        path = item.data(Qt.ItemDataRole.UserRole)
+        self.win.runner.start(["show", "--format=", "-m", "--first-parent", c.oid, "--", path],
+                              lambda r: self.diff.show_diff(r.out, f"{path} in {c.short}"),
+                              label="Show diff", quiet=True)
+
+    def revert(self) -> None:
+        c = self.selected_commit()
+        if c is None:
+            self.win.notify("Select a snapshot first.")
+            return
+        if c.is_merge:
+            return
+
+        def done(r):
+            if r.ok:
+                self.win.notify(f"Reversed \"{c.subject}\" with a new snapshot.", success=True)
+            elif self.win.model.operation:
+                self.win.model.refresh()  # the conflict banner explains what to do
+            else:
+                self.win.executor.show_error(self.win.registry.get("history.revert"), r)
+
+        self.run("history.revert", {"commit": c.oid}, done, show_errors=False)
+
+
 class PreviewPage(StepPage):
     """Steps not yet live (6, 7, 8, Advanced): buttons preview their command."""
 
@@ -626,6 +996,8 @@ PAGE_CLASSES = {
     Step.CHANGES: ChangesPage,
     Step.STAGE: StagePage,
     Step.COMMIT: CommitPage,
+    Step.SYNC: SyncPage,
+    Step.HISTORY: HistoryPage,
 }
 
 
