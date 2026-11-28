@@ -408,8 +408,8 @@ class MainWindow(QMainWindow):
             page.on_branches(branches)
 
     def _update_title(self) -> None:
-        name = f"{self.model.path.name} — " if self.model.path else ""
-        self.setWindowTitle(f"{name}{DISPLAY_NAME} {__version__}")
+        # Qt appends the application display name ("… - Sherpa for Git") itself.
+        self.setWindowTitle(self.model.path.name if self.model.path else "")
         if not self.model.is_open:
             self.branch_action.setText("Branch: –")
 
