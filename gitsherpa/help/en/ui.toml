@@ -1,0 +1,161 @@
+# Help text for UI elements that aren't actions: rail steps, levels, toolbar,
+# panels and confirmation-card buttons. All four levels are required (they are
+# visible at every level). Plain strings at every level.
+
+# ─────────────────────────────── Workflow rail steps ───────────────────────────
+
+["step.1"]
+l1 = "Everything starts with a project folder that Git looks after (a [[repository]]). You can make a brand-new one, download (\"clone\") one from a site like GitHub, or open one already on this computer. You only do this once per project."
+l2 = "Create, [[clone]] or open a [[repository]]. Recent projects are listed here too."
+l3 = "Init, clone, open, recent."
+l4 = "Repository"
+
+["step.2"]
+l1 = "A project can have several [[branch|branches]], separate lines of work. Here you see which one you're on and can start a new one before trying something. Starting a branch is free and keeps the main version safe."
+l2 = "See the current [[branch]], start a new one, or switch. Branch per feature or fix keeps `main` clean."
+l3 = "Branches: create, switch, rename, delete."
+l4 = "Branches"
+
+["step.3"]
+l1 = "Edit your files as usual, in any program. GitSherpa notices and lists every file you've changed, added or deleted. Click one to see exactly what's different (a [[diff]])."
+l2 = "Changed, new and deleted files in the [[working-tree]], with a [[diff]] viewer. Discard is guarded and backed up."
+l3 = "Working tree status and diffs."
+l4 = "Working tree"
+
+["step.4"]
+l1 = "Choose which changes go into your next snapshot. This is called [[staging]]. You don't have to save everything at once. Group changes that belong together, so each snapshot has one clear purpose."
+l2 = "Stage the changes for the next [[commit]], or unstage them. Each commit should be one logical change."
+l3 = "Index: stage and unstage."
+l4 = "Index"
+
+["step.5"]
+l1 = "Write a short message saying what you did and why, then save. That is a [[commit]]: a permanent point in your project's history that you can always come back to."
+l2 = "[[commit|Commit]] the staged changes with a message: summary line, blank line, then detail."
+l3 = "Commit or amend."
+l4 = "Commit"
+
+["step.6"]
+l1 = "Your snapshots are only on this computer until you share them. Here you send yours to the online copy (a [[remote]], such as GitHub) and bring everyone else's newest work down to you."
+l2 = "[[fetch|Fetch]], [[pull]] and [[push]]. Ahead/behind counts show what's waiting either way."
+l3 = "Remotes: fetch, pull, push, upstream."
+l4 = "Sync"
+
+["step.7"]
+l1 = "When a branch is finished, you bring its changes into another branch (usually `main`). This is a [[merge]]. If two people changed the same lines, GitSherpa walks you through choosing what to keep (a [[conflict]])."
+l2 = "[[merge|Merge]] branches and resolve [[conflict|conflicts]] with the guided resolver."
+l3 = "Merge and conflict resolution."
+l4 = "Merge"
+
+["step.8"]
+l1 = "See every snapshot ever saved, look inside any of them, and reverse mistakes. Nothing you have saved is ever really lost in Git."
+l2 = "History graph, commit inspection and [[revert]]. Undo last action reverses GitSherpa's last operation."
+l3 = "Log, show, revert. Reflog and reset arrive at L3 in a later release."
+l4 = "History"
+
+["step.9"]
+l1 = "Advanced tools. You won't need these to start with. They appear as you move up to Trekker level and beyond."
+l2 = "[[stash|Stash]] and [[tag|tags]]. More tools appear at Climber and Summit."
+l3 = "Stash, tags. More tools arrive in a later release."
+l4 = "Advanced"
+
+# ─────────────────────────────── Levels ────────────────────────────────────────
+
+["level.1"]
+l1 = "Basecamp: for complete beginners. Every button explains itself in plain words, with an example, and asks before changing anything. Start here if Git is new to you."
+l2 = "Basecamp: full explanations and a confirmation for every change."
+l3 = "Basecamp (L1): full help, confirm everything."
+l4 = "L1 Basecamp"
+
+["level.2"]
+l1 = "Trekker: you've saved and shared a few snapshots and know the basic steps. Explanations get shorter, the real Git commands are shown, and branches, merging, stash and tags appear."
+l2 = "Trekker: short explanations with the commands. Confirms history rewrites and remote changes."
+l3 = "Trekker (L2): short help; confirms history and remote changes."
+l4 = "L2 Trekker"
+
+["level.3"]
+l1 = "Climber: you use Git every day. Help is one line, only destructive actions ask first, and power tools such as rebase and line-by-line staging appear."
+l2 = "Climber: one-line help. Confirms destructive actions only. Adds rebase, cherry-pick, reflog."
+l3 = "Climber (L3): one-liners; destructive-only confirmations."
+l4 = "L3 Climber"
+
+["level.4"]
+l1 = "Summit: expert mode. Just the command, everything visible, the fewest prompts, and a box to type any Git command yourself."
+l2 = "Summit: command previews only, all features, raw command box."
+l3 = "Summit (L4): previews only; all features."
+l4 = "L4 Summit"
+
+# ─────────────────────────────── Toolbar & panels ──────────────────────────────
+
+["ui.level"]
+l1 = "Your level. Choose how much help you want. You can change it at any time. Nothing about your project changes, only how much GitSherpa explains."
+l2 = "Help verbosity and feature set. Change it any time."
+l3 = "User level."
+l4 = "Level"
+
+["ui.repo"]
+l1 = "Which project you're working on. Click to open another project or pick a recent one."
+l2 = "Current [[repository]]. Click to open or switch."
+l3 = "Repository picker."
+l4 = "Repo"
+
+["ui.undo"]
+l1 = "Undo last action: reverses the last thing GitSherpa did to your project, where Git allows it. Before any risky action GitSherpa saves a hidden backup ([[safety-ref]]), so this can bring it back."
+l2 = "Reverse the last GitSherpa operation using the reflog and [[safety-ref|safety refs]]."
+l3 = "Undo the last operation (reflog / safety refs)."
+l4 = "Undo"
+
+["ui.settings"]
+l1 = "Settings: your name and email for snapshots, how long backups are kept, and other preferences."
+l2 = "Identity, backups, behaviour and appearance."
+l3 = "Preferences."
+l4 = "Settings"
+
+["ui.rail"]
+l1 = "The workflow steps, in the order you normally do them. The highlighted step is where GitSherpa thinks you should go next. Click any step to go there."
+l2 = "Workflow steps with status badges. The highlight shows the suggested next step."
+l3 = "Workflow rail."
+l4 = "Rail"
+
+["ui.help_panel"]
+l1 = "This panel explains whatever you point at or select. Hover over anything, or move to it with the Tab key, to see what it does before you click."
+l2 = "Context help for the element under the pointer or with keyboard focus."
+l3 = "Context help."
+l4 = "Help"
+
+["ui.glossary"]
+l1 = "Opens the glossary: every Git word used here, explained in plain language."
+l2 = "Glossary of Git terms."
+l3 = "Glossary."
+l4 = "Glossary"
+
+["ui.command_log"]
+l1 = "Shows or hides the command log: a record of every Git command GitSherpa has run for you, and what Git said back. It is a good way to learn the real commands."
+l2 = "Toggle the log of every git command run, with output and exit code."
+l3 = "Command log."
+l4 = "Log"
+
+["ui.action_button"]
+l1 = "A button that performs a Git action. Point at it to read what it does. If it changes anything, GitSherpa asks before doing it."
+l2 = "Runs the action. A confirmation appears according to your level."
+l3 = "Run action."
+l4 = "Run"
+
+# ─────────────────────────────── Confirmation card ─────────────────────────────
+
+["confirm.do"]
+l1 = "Go ahead and do what's described above."
+l2 = "Run the command shown."
+l3 = "Run."
+l4 = "Run"
+
+["confirm.cancel"]
+l1 = "Don't do it. Nothing will change."
+l2 = "Cancel. Nothing is run."
+l3 = "Cancel."
+l4 = "Cancel"
+
+["confirm.skip"]
+l1 = "Stop asking before this action. Only available at higher levels."
+l2 = "Stop asking before this action. Only available from Climber up."
+l3 = "Don't confirm this action again (destructive actions: Summit only)."
+l4 = "Don't ask again"

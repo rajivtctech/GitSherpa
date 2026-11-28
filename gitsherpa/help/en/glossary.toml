@@ -1,0 +1,86 @@
+# Glossary (SPEC H-5). Link from any help text with [[term]] or [[term|shown words]].
+# Plain language first; the Git name in `code` where it helps.
+
+[repository]
+short = "A project folder that remembers its whole history."
+long = """A repository (or "repo") is an ordinary folder with a hidden `.git` folder inside it. The hidden folder holds every [[commit|snapshot]] ever saved, every [[branch]], and the settings. Delete the `.git` folder and the files stay, but the history is gone."""
+
+[commit]
+short = "A saved snapshot of your project, with a note saying what changed."
+long = """A commit is a photo of all your files at one moment, plus a short message, your name, and the time. Commits are linked one after another into a timeline, so you can always go back and see, or restore, any earlier state. Each commit has a unique ID called a [[hash]]."""
+
+[hash]
+short = "The unique ID of a commit, such as `3f9a2c1`."
+long = """Git names every [[commit]] with a long code made of letters and numbers, worked out from its contents. Usually the first seven characters are enough to identify it. If two commits have the same hash, they are the same commit."""
+
+[branch]
+short = "A separate line of work, so you can try things without disturbing the main version."
+long = """A branch is a named timeline of [[commit|snapshots]]. The main one is usually called `main`. You start a new branch to work on a feature or fix. When it is ready, you [[merge]] it back. Creating a branch is instant and costs nothing: it is just a label pointing at a commit."""
+
+[head]
+short = "Where you are right now: the branch and snapshot your files come from."
+long = """`HEAD` is Git's name for "the current position". Normally it points at a [[branch]], and new [[commit|snapshots]] are added to that branch. If HEAD points straight at an old commit instead (a "detached HEAD"), new snapshots don't belong to any branch until you create one."""
+
+[working-tree]
+short = "The files you actually see and edit in the project folder."
+long = """The working tree is your project as it is on disk right now, including changes you haven't saved into a [[commit|snapshot]] yet. Git compares it with the last snapshot to show you what changed."""
+
+[staging]
+short = "The \"next snapshot\" tray: changes you have picked to go into the next commit."
+long = """Git doesn't save every change automatically. You first pick which changes go into the next [[commit|snapshot]]. This picking area is called the staging area, or the index. It lets you save related changes together and leave unfinished work out. Staging is easy to undo."""
+
+[diff]
+short = "A side-by-side view of what changed: lines removed and lines added."
+long = """A diff compares two versions of a file. Removed lines are usually shown in red with a minus sign, added lines in green with a plus sign. Changed lines show up as one removed plus one added."""
+
+[remote]
+short = "A copy of the repository on another computer, usually a server like GitHub."
+long = """A remote is another copy of your [[repository]] that you exchange work with. The one you cloned from is called `origin` by default. You [[push]] to send your snapshots there and [[pull]] to bring others' snapshots back."""
+
+[clone]
+short = "Download a complete copy of a repository, history included."
+long = """Cloning copies every file and every [[commit|snapshot]] from a [[remote]] to your computer, and remembers where it came from so you can [[pull]] updates and [[push]] your own work later."""
+
+[fetch]
+short = "Check the remote for new snapshots, without changing your files."
+long = """Fetch downloads new [[commit|snapshots]] and branches from the [[remote]] and shows you what is new. Your own files and branches are not touched. It is always safe."""
+
+[pull]
+short = "Bring the remote's new snapshots into your branch."
+long = """Pull is [[fetch]] followed by combining the downloaded work into your current [[branch]] (by [[merge]] or [[rebase]], depending on your settings). If you and someone else changed the same lines, you may get a [[conflict]] to resolve."""
+
+[push]
+short = "Send your new snapshots to the remote, so others can see them."
+long = """Push uploads the [[commit|snapshots]] on your branch that the [[remote]] doesn't have yet. Once pushed, other people may download them, so a push is hard to take back. Instead of deleting, you make a new commit that reverses it (see [[revert]])."""
+
+[upstream]
+short = "The remote branch your local branch is paired with."
+long = """When your branch has an upstream, for example `origin/main`, GitSherpa can tell you how many snapshots you are ahead (not yet pushed) or behind (not yet pulled), and push and pull know where to go."""
+
+[merge]
+short = "Combine another branch's work into the current branch."
+long = """Merging takes the [[commit|snapshots]] from another [[branch]] and joins them into yours. Usually Git does this automatically. If both branches changed the same lines, Git asks you to choose. That is a [[conflict]]."""
+
+[conflict]
+short = "Two sets of changes to the same lines that Git can't combine on its own."
+long = """A conflict happens during a [[merge]], [[pull]] or [[rebase]] when the same part of a file was changed differently on both sides. Git marks the spot and waits for you to decide: keep yours, keep theirs, or write a combination. Nothing is lost while you decide."""
+
+[rebase]
+short = "Replay your snapshots on top of another branch, as if you had started from there."
+long = """Rebase moves your [[commit|snapshots]] so they sit on top of the latest version of another [[branch]]. The result is a straight, tidy history. It rewrites your snapshots (they get new [[hash|IDs]]), so don't rebase snapshots you have already [[push|pushed]] and shared."""
+
+[revert]
+short = "Undo an old snapshot by adding a new one that does the opposite."
+long = """Revert doesn't delete history. It creates a new [[commit]] that reverses the changes of an earlier one. That makes it safe even for snapshots you have already [[push|pushed]]."""
+
+[stash]
+short = "A shelf to put unfinished changes aside, so you can come back to them later."
+long = """Stashing takes your uncommitted changes, saves them on a shelf, and gives you a clean [[working-tree]]. Later you bring them back with apply (keeps a copy on the shelf) or pop (removes it from the shelf)."""
+
+[tag]
+short = "A permanent label on a snapshot, such as `v1.0`."
+long = """A tag marks an important [[commit]], typically a release. Unlike a [[branch]], a tag doesn't move when new snapshots are added. Tags have to be [[push|pushed]] separately to share them."""
+
+[safety-ref]
+short = "A hidden backup GitSherpa makes before anything destructive."
+long = """Before an action that can lose work, GitSherpa saves the current state under `refs/gitsherpa/backup/…`. These backups stay on your computer, are never pushed, and are cleaned up after 30 days. "Undo last action" uses them."""

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gitsherpa"
+dynamic = ["version"]
+description = "Sherpa for Git: a guided, workflow-first Git GUI, from ELI5 to expert"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["PySide6>=6.6"]
+authors = [{ name = "Rajiv Tyagi, T&C Technology" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: X11 Applications :: Qt",
+    "Topic :: Software Development :: Version Control :: Git",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.gui-scripts]
+gitsherpa = "gitsherpa.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "gitsherpa.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["gitsherpa*"]
+
+[tool.setuptools.package-data]
+"gitsherpa.help" = ["*/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

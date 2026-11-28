@@ -1,0 +1,311 @@
+# Help text for actions (SPEC §5). Table name = action id.
+# l1 = Basecamp template (what / analogy / changes / unchanged / undo)
+# l2 = Trekker: 2–3 sentences    l3 = Climber: one line    l4 = Summit: a few words
+# Only levels at which the action is visible are needed (an L2 action has no l1).
+# [[term]] links to the glossary; `backticks` render as code.
+
+# ─────────────────────────────── 1 Get a project ───────────────────────────────
+
+["repo.init"]
+l2 = "Turns a folder into a Git [[repository]] by adding a hidden `.git` folder. Existing files are not added automatically. Pick them in step 4 and save your first [[commit|snapshot]] in step 5."
+l3 = "Initialise a repository in the chosen folder."
+l4 = "git init"
+["repo.init".l1]
+what = "Starts keeping a history for a folder on your computer. From now on you can save snapshots of it."
+analogy = "Putting a fresh, empty photo album next to your project. Nothing is in the album yet. You'll add the first photo when you save a snapshot."
+changes = "A hidden folder named `.git` is created inside the folder you pick. That is where the history will live."
+unchanged = "Your files stay exactly as they are. Nothing is uploaded anywhere."
+undo = "Delete the hidden `.git` folder and the folder is back to normal."
+
+["repo.clone"]
+l2 = "Downloads a full copy of a [[repository]], every [[commit]] included, from a URL such as a GitHub page. The original is remembered as the [[remote]] `origin`."
+l3 = "Clone a repository (HTTPS or SSH) into a new folder."
+l4 = "git clone"
+["repo.clone".l1]
+what = "Downloads a project from the internet (for example from GitHub) onto your computer, with its entire history."
+analogy = "Photocopying a whole book, including every earlier draft, and keeping a note of which library it came from so you can fetch new pages later."
+changes = "A new folder appears on your computer containing the project files."
+unchanged = "The original online project is not changed in any way. Other folders on your computer are not touched."
+undo = "Delete the new folder."
+
+["repo.open"]
+l2 = "Opens a folder that is already a Git [[repository]]. GitSherpa also looks in the folders above it, so you can pick any folder inside the project."
+l3 = "Open an existing repository."
+l4 = "Open repository"
+["repo.open".l1]
+what = "Opens a project on your computer that already has a history, so you can work with it here."
+analogy = "Opening a photo album you already have on the shelf."
+changes = "Nothing. GitSherpa only reads the project and shows it to you."
+unchanged = "Every file and every saved snapshot stays exactly as it is."
+undo = "Nothing to undo. Close it or open another project whenever you like."
+
+# ─────────────────────────────── 2 Choose where to work ────────────────────────
+
+["branch.create"]
+l2 = "Creates a new [[branch]] from where you are now and switches to it. Your uncommitted changes come with you. Use one branch per feature or fix."
+l3 = "Create a branch at HEAD (or a chosen start point) and switch to it."
+l4 = "git switch -c"
+["branch.create".l1]
+what = "Starts a separate line of work with its own name, and moves you onto it, so you can try something without disturbing the main version."
+analogy = "Photocopying your essay to try a bold rewrite on the copy. If it works, you'll bring the changes back. If not, the original is untouched."
+changes = "A new branch name is created and becomes your current branch. New snapshots will go onto it."
+unchanged = "Your files stay exactly as they are, including changes you haven't saved yet. The main branch is not changed."
+undo = "Switch back to your previous branch. The new one can be deleted later."
+
+["branch.switch"]
+l2 = "Changes your files to match another [[branch]]. If you have unsaved changes that would be overwritten, GitSherpa offers to put them aside first (a [[stash]])."
+l3 = "Switch to another branch."
+l4 = "git switch"
+["branch.switch".l1]
+what = "Moves you to a different line of work. Your files change to match that branch."
+analogy = "Swapping one notebook on your desk for another. Each one keeps its own pages."
+changes = "The files in your project folder change to the versions on the branch you pick."
+unchanged = "Nothing is lost. Each branch keeps all its own snapshots. GitSherpa won't let unsaved changes be overwritten without asking."
+undo = "Switch back to the branch you were on."
+
+["branch.rename"]
+l2 = "Gives a [[branch]] a new name on your computer. If it has already been [[push|pushed]], the old name stays on the [[remote]] until you publish the new name and delete the old one there."
+l3 = "Rename a local branch."
+l4 = "git branch -m"
+
+["branch.delete"]
+l2 = "Removes a branch name whose work has already been [[merge|merged]]. Git refuses if the branch has snapshots that exist nowhere else, so this is safe."
+l3 = "Delete a merged branch (safe delete, -d)."
+l4 = "git branch -d"
+
+# ─────────────────────────────── 3 Make changes ────────────────────────────────
+
+["changes.diff"]
+l2 = "Shows the [[diff]] between your files and the last saved snapshot: removed lines in red, added lines in green."
+l3 = "Diff the working tree against the index."
+l4 = "git diff"
+["changes.diff".l1]
+what = "Shows you exactly what you've changed since the last snapshot, line by line."
+analogy = "A teacher's red pen: crossed-out lines show what you removed, new lines in the margin show what you added."
+changes = "Nothing. This only shows you information."
+unchanged = "Everything. Your files and history are not touched."
+undo = "Nothing to undo."
+
+["changes.open_editor"]
+l2 = "Opens the selected file in your usual editor (the one your system uses for that file type)."
+l3 = "Open in the system's default editor."
+l4 = "Open in editor"
+["changes.open_editor".l1]
+what = "Opens the file in the program you normally use to edit it, so you can make changes."
+analogy = "Taking a page out of the folder to write on it."
+changes = "Nothing by itself. Whatever you edit and save in that program will then show up here as a change."
+unchanged = "GitSherpa doesn't change the file. Your saved history is never affected by editing."
+undo = "Close the editor without saving. If you saved by mistake, use \"Throw away changes\"."
+
+["changes.discard"]
+l2 = "Puts the selected files back to how they were in the last snapshot. Unsaved edits to them are lost, but GitSherpa saves a [[safety-ref|backup]] first, so Undo last action can bring them back."
+l3 = "Restore the working-tree files from the index (backup taken)."
+l4 = "git restore (backup taken)"
+["changes.discard".l1]
+what = "Throws away the changes you made to the selected files and puts them back to how they were at the last snapshot."
+analogy = "Tearing up today's draft and going back to yesterday's clean copy, but GitSherpa keeps the torn-up draft in a drawer, just in case."
+changes = "The selected files go back to their last saved version. Your edits to them disappear from the folder."
+unchanged = "Other files are not touched. Saved snapshots are not touched. Files picked for the next snapshot (step 4) keep that picked version."
+undo = "Click \"Undo last action\" straight away. GitSherpa saved a backup of your changes before throwing them away."
+
+# ─────────────────────────────── 4 Pick what to save ───────────────────────────
+
+["stage.add"]
+l2 = "Puts the file's current changes into the [[staging]] area, so they go into the next [[commit]]. If you edit the file again afterwards, add it again to include the new edits."
+l3 = "Stage the selected paths."
+l4 = "git add"
+["stage.add".l1]
+what = "Picks this file's changes to go into your next snapshot."
+analogy = "Putting a photo into the tray of pictures you'll glue into the album next. Nothing is glued in yet."
+changes = "The file moves to the \"ready to save\" list."
+unchanged = "The file itself is not changed. No snapshot is saved yet. That happens in step 5."
+undo = "Use \"Take out of the next snapshot\" to put it back. Nothing is lost."
+
+["stage.unstage"]
+l2 = "Removes the file's changes from the [[staging]] area. The changes stay in your file. They just won't be in the next [[commit]]."
+l3 = "Unstage the selected paths (restore --staged)."
+l4 = "git restore --staged"
+["stage.unstage".l1]
+what = "Takes this file back out of your next snapshot."
+analogy = "Lifting a photo back out of the tray. You still have the photo, it just won't go in the album this time."
+changes = "The file moves back to the \"changed, not picked\" list."
+unchanged = "Your edits to the file are kept exactly as they are."
+undo = "Add it again with \"Add to the next snapshot\"."
+
+["stage.all"]
+l2 = "Stages every change: edited, new and deleted files. Check the list first, so you don't include something by accident, such as a password file."
+l3 = "Stage all changes, including untracked and deleted files."
+l4 = "git add --all"
+["stage.all".l1]
+what = "Picks every changed, new and deleted file to go into your next snapshot."
+analogy = "Sweeping every loose photo on the desk into the tray at once."
+changes = "Every changed file moves to the \"ready to save\" list."
+unchanged = "No file is changed and no snapshot is saved yet."
+undo = "Take files back out one at a time, or all together, with \"Take out of the next snapshot\"."
+
+# ─────────────────────────────── 5 Save a snapshot ─────────────────────────────
+
+["commit.create"]
+l2 = "Records the [[staging|staged]] changes as a new [[commit]] on the current [[branch]]. Write a short summary (50 characters or less), then a blank line and more detail if useful."
+l3 = "Commit the index with the message."
+l4 = "git commit"
+["commit.create".l1]
+what = "Saves the picked changes as a new snapshot in your project's history, with a message describing what you did."
+analogy = "Gluing the photos from the tray into the album and writing a caption under them."
+changes = "A new snapshot is added to the current branch. The \"ready to save\" list becomes empty."
+unchanged = "Your files are not changed. Nothing is sent to the internet. That only happens when you Share (step 6)."
+undo = "Until you share it, the snapshot can be undone from \"Look back & undo\" (step 8), and your changes come back as unsaved edits."
+
+["commit.amend"]
+l2 = "Replaces the last [[commit]] with a new one: staged changes are added and the message is replaced. It rewrites history, so only amend snapshots you haven't [[push|pushed]]. GitSherpa warns you if you have."
+l3 = "Amend HEAD with the index and the new message. Avoid after pushing."
+l4 = "git commit --amend"
+
+# ─────────────────────────────── 6 Share & update ──────────────────────────────
+
+["sync.fetch"]
+l2 = "Downloads new snapshots and branches from the [[remote]] so you can see what others have done. Your files and branches are not changed. Branches deleted on the remote are tidied away (--prune)."
+l3 = "Fetch from the remote and prune deleted remote branches."
+l4 = "git fetch --prune"
+["sync.fetch".l1]
+what = "Checks the online copy of your project for anything new, and downloads it so GitSherpa can show you."
+analogy = "Checking the mailbox and reading the envelopes, without opening any or changing anything on your desk."
+changes = "GitSherpa learns about new snapshots on the server, and may show \"behind\" counts."
+unchanged = "Your files, your branches and your saved snapshots are all left exactly as they were. This is always safe."
+undo = "Nothing to undo."
+
+["sync.pull"]
+l2 = "[[fetch|Fetches]] and then combines the remote's new snapshots into your current [[branch]]. If someone changed the same lines as you, you'll get a [[conflict]] to resolve in step 7."
+l3 = "Pull from upstream (merge or rebase per pull.rebase)."
+l4 = "git pull"
+["sync.pull".l1]
+what = "Brings the newest snapshots from the online copy into your branch, so you have everyone's latest work."
+analogy = "Opening the mail and filing the new pages into your notebook in the right places."
+changes = "New snapshots are added to your branch, and your files update to include other people's changes."
+unchanged = "Your own saved snapshots are kept. Nothing you have is sent anywhere."
+undo = "Look back & undo (step 8) can return your branch to where it was before the pull."
+
+["sync.push"]
+l2 = "Uploads your branch's new snapshots to its [[upstream]] on the [[remote]]. Once pushed, others may download them, so to undo a pushed snapshot you [[revert]] it rather than delete it."
+l3 = "Push the current branch to its upstream."
+l4 = "git push"
+["sync.push".l1]
+what = "Sends your new snapshots to the online copy of the project, so other people (and your other computers) can get them."
+analogy = "Posting your new album pages to everyone who shares the album. Once posted, others may already have copies."
+changes = "The online copy gains your new snapshots."
+unchanged = "Your files and your snapshots on this computer stay the same."
+undo = "This can't be fully taken back, because others may already have downloaded it. To cancel a change, save a new snapshot that reverses it (Reverse a snapshot, step 8) and share that."
+
+["sync.publish"]
+l2 = "Pushes a [[branch]] that exists only on your computer and sets its [[upstream]], so from now on plain Push and Pull know where to go."
+l3 = "Push with -u to create and track the remote branch."
+l4 = "git push -u"
+["sync.publish".l1]
+what = "Puts this branch online for the first time and links the two, so future sharing is one click."
+analogy = "Mailing your notebook's first copy to the shared library and asking them to keep it in sync with yours."
+changes = "A branch with the same name is created on the server and receives your snapshots."
+unchanged = "Your files and snapshots on this computer stay the same."
+undo = "The online branch can be deleted later, but others may already have seen it."
+
+# ─────────────────────────────── 7 Combine work ────────────────────────────────
+
+["merge.branch"]
+l2 = "Brings another [[branch]]'s snapshots into the current one. If both changed the same lines, Git stops with a [[conflict]] and GitSherpa guides you through it."
+l3 = "Merge the branch into HEAD (fast-forward when possible)."
+l4 = "git merge"
+
+["merge.abort"]
+l2 = "Stops a merge that has [[conflict|conflicts]] and puts everything back exactly as it was before you started. Any conflict-fixing you've done so far is dropped."
+l3 = "Abort the merge in progress and restore the pre-merge state."
+l4 = "git merge --abort"
+
+["merge.continue"]
+l2 = "Once every [[conflict|conflicted]] file is marked as fixed, this saves the merge as a new [[commit]] and finishes."
+l3 = "Conclude the merge once all conflicts are resolved."
+l4 = "git merge --continue"
+
+["conflict.keep_mine"]
+l2 = "Resolves the [[conflict]] in this file by keeping your side (the branch you are on) and dropping the incoming changes for this file. Then mark it as fixed."
+l3 = "Take \"ours\" for the selected paths."
+l4 = "checkout --ours"
+
+["conflict.keep_theirs"]
+l2 = "Resolves the [[conflict]] in this file by taking the incoming version (the branch being merged in) and dropping your side's changes for this file. Then mark it as fixed."
+l3 = "Take \"theirs\" for the selected paths."
+l4 = "checkout --theirs"
+
+["conflict.mark_resolved"]
+l2 = "Tells Git you have finished fixing this file, by [[staging]] it. Make sure no `<<<<<<<` or `>>>>>>>` markers are left in the file."
+l3 = "Stage the resolved paths."
+l4 = "git add (resolve)"
+
+# ─────────────────────────────── 8 Look back & undo ────────────────────────────
+
+["history.view"]
+l2 = "Shows the [[commit|snapshots]] on your branches as a timeline, with branch and [[tag]] labels. Select one to see what changed in it."
+l3 = "Show the commit graph."
+l4 = "git log --graph"
+["history.view".l1]
+what = "Shows the list of every snapshot saved in this project, newest first."
+analogy = "Flipping back through the album, page by page, reading each caption."
+changes = "Nothing. This only shows you information."
+unchanged = "Everything stays exactly as it is."
+undo = "Nothing to undo."
+
+["history.inspect"]
+l2 = "Shows one [[commit]] in full: message, author, date, and the [[diff]] of every file it changed."
+l3 = "Show the commit with stat and patch."
+l4 = "git show"
+["history.inspect".l1]
+what = "Opens one snapshot so you can see its message, who made it, when, and exactly what it changed."
+analogy = "Taking one page out of the album to look at it closely."
+changes = "Nothing. This only shows you information."
+unchanged = "Everything stays exactly as it is."
+undo = "Nothing to undo."
+
+["history.revert"]
+l2 = "Makes a new [[commit]] that undoes the changes of the selected one. History isn't rewritten, so it is safe even for snapshots you've already [[push|pushed]]."
+l3 = "Revert the commit with a new commit."
+l4 = "git revert"
+
+# ─────────────────────────────── Advanced drawer ───────────────────────────────
+
+["stash.save"]
+l2 = "Puts your uncommitted changes, new files included, on a shelf (a [[stash]]) and gives you a clean folder. Handy before switching branches or pulling."
+l3 = "Stash tracked and untracked changes with a message."
+l4 = "git stash push -u"
+
+["stash.list"]
+l2 = "Shows everything on the [[stash]] shelf, newest first, with the note you gave each one."
+l3 = "List stash entries."
+l4 = "git stash list"
+
+["stash.apply"]
+l2 = "Brings a [[stash|stashed]] set of changes back into your files and keeps a copy on the shelf, in case you need it again."
+l3 = "Apply the stash entry and keep it."
+l4 = "git stash apply"
+
+["stash.pop"]
+l2 = "Brings a [[stash|stashed]] set of changes back into your files and removes it from the shelf. If it causes a [[conflict]], the shelf copy is kept."
+l3 = "Apply the stash entry and drop it on success."
+l4 = "git stash pop"
+
+["stash.drop"]
+l2 = "Deletes a [[stash]] entry permanently. GitSherpa saves a [[safety-ref|backup]] first, so Undo last action can bring it back."
+l3 = "Drop the stash entry (backup taken)."
+l4 = "git stash drop (backup taken)"
+
+["tag.create"]
+l2 = "Puts a permanent label, such as `v1.0`, on the current [[commit]], with a message. Tags are not shared until you push them."
+l3 = "Create an annotated tag at HEAD."
+l4 = "git tag -a"
+
+["tag.push"]
+l2 = "Sends a [[tag]] to the [[remote]], so others see the label too. Other people may rely on a shared tag, so don't move or delete it afterwards."
+l3 = "Push a single tag."
+l4 = "git push <remote> tag"
+
+["tag.delete"]
+l2 = "Removes a [[tag]] from your computer. If it was already pushed, it stays on the [[remote]] until deleted there too."
+l3 = "Delete a local tag."
+l4 = "git tag -d"
