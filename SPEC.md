@@ -1,0 +1,217 @@
+# GitSherpa — Specifications Sheet
+
+| | |
+|---|---|
+| **Document** | GITSHERPA-SPEC |
+| **Revision** | 0.1 — DRAFT, for agreement |
+| **Date** | 28 Nov 2026 |
+| **Author** | Rajiv Tyagi, T&C Technology |
+| **Status** | Awaiting agreement. No design or code begins until this revision is agreed. |
+| **Licence** | GNU GPL v3.0 or later |
+| **Repository** | `github.com/rajivtctech/GitSherpa` (public; created after agreement) |
+
+---
+
+## 1. Purpose
+
+GitSherpa is a desktop graphical front-end for Git. It guides users at every level, from
+someone who has never heard of version control ("explain it like I'm five") up to an expert
+who wants fast access to advanced operations.
+
+Existing GUIs such as Git Cola are laid out around Git's internals: index, working tree,
+diff panes. GitSherpa is laid out around the **Git workflow**. The screen shows the steps a
+person takes, in the order they take them, so a beginner can see what comes next without
+being told.
+
+## 2. Design principles
+
+| # | Principle | Meaning |
+|---|---|---|
+| P-1 | **Workflow first** | The main navigation is the sequence of workflow steps, not a set of panes. |
+| P-2 | **Explain before acting** | Every selectable element (button, menu item, list item, option, checkbox) has a help blurb that says what the user is about to do. |
+| P-3 | **Verbosity follows skill** | Help is long and plain at low levels and short at high levels. The user chooses their level and can change it at any time. |
+| P-4 | **Nothing hidden** | Every action shows the exact `git` command it will run. A command log records everything that ran. |
+| P-5 | **Safe by default** | Destructive operations are guarded, and an automatic backup is taken first so they can be undone. |
+| P-6 | **Real Git** | GitSherpa drives the installed `git` CLI. Repositories stay fully compatible with any other tool. |
+
+## 3. Users and user levels
+
+The user selects a level on first launch, and can change it from the toolbar at any time.
+The level controls **help verbosity**, **confirmation prompts** and **which features are
+visible**.
+
+| Level | Name | Who | Help style | Confirmations | Features shown |
+|---|---|---|---|---|---|
+| L1 | **Basecamp** (ELI5) | Never used version control | Full blurb: plain-language analogy, what will happen, what will *not* happen, how to undo. No jargon without a definition. | Every action that changes anything | Core workflow only (§4 steps 1–6, simplified) |
+| L2 | **Trekker** | Knows the basics, still learning | Two to three sentences plus the git command, with key terms linked to the glossary | Actions that change history or the remote | Core workflow plus branches, merge, stash, tags |
+| L3 | **Climber** | Uses Git daily | One line plus the command | Destructive actions only | All of L2 plus rebase, cherry-pick, hunk/line staging, reflog, remotes management |
+| L4 | **Summit** (Expert) | Expert | Tooltip and command preview only | Destructive actions only (can be turned off per action) | Everything, including interactive rebase, bisect, worktrees, submodules, raw command box |
+
+*Level names follow the sherpa theme. Behaviour is fixed by this table, whatever the names
+end up being.*
+
+## 4. Workflow structure (the main screen)
+
+A vertical **Workflow Rail** on the left lists the steps. Each step shows a status badge, for
+example "3 files changed" or "2 commits not shared yet". The rail highlights the step the
+user most likely needs next, based on the repository's state.
+
+| Step | Label (L1 wording) | Git concepts | Main actions |
+|---|---|---|---|
+| 1 | **Get a project** | init, clone, open | Create new repository · Clone from URL · Open existing folder · Recent projects |
+| 2 | **Choose where to work** | branches | See current branch · Create branch · Switch branch · (L2+) rename/delete branch |
+| 3 | **Make changes** | working tree, status | Changed / new / deleted files list · Diff viewer · Open in editor · Discard changes (guarded) |
+| 4 | **Pick what to save** | staging / index | Stage / unstage file · (L3+) stage hunk / line · Stage all |
+| 5 | **Save a snapshot** | commit | Message editor with guidance (summary line, body) · Commit · (L2+) amend last commit |
+| 6 | **Share & update** | remotes, fetch, pull, push | Fetch · Pull · Push · Set upstream · (L2+) manage remotes |
+| 7 | **Combine work** | merge, rebase, conflicts | Merge branch · (L3+) rebase · Guided conflict resolver |
+| 8 | **Look back & undo** | log, revert, reset, reflog | History graph · Inspect commit · Revert commit · Undo last GitSherpa action · (L3+) reset, reflog, cherry-pick |
+
+Expert extras (L3/L4) are reached from step 8 and from an **Advanced** drawer: stash, tags,
+interactive rebase, bisect, worktrees, submodules, `.gitignore` editor, config editor, raw
+command box.
+
+### 4.1 Screen layout
+
+```
+┌──────────────┬───────────────────────────────────────┬──────────────────────┐
+│ WORKFLOW     │  STEP WORKSPACE                       │  HELP PANEL          │
+│ RAIL         │  (file list / diff / graph / forms    │  (blurb for whatever │
+│ 1 Get proj ✓ │   for the selected step)              │   is hovered or      │
+│ 2 Branch  ✓  │                                       │   focused; level-    │
+│▶3 Changes (3)│                                       │   appropriate)       │
+│ 4 Pick       │                                       │                      │
+│ 5 Snapshot   │                                       │  ── Command ──       │
+│ 6 Share  ↑2  │                                       │  git add src/a.py    │
+│ 7 Combine    │                                       │                      │
+│ 8 Look back  │                                       │  [Glossary] [More…]  │
+├──────────────┴───────────────────────────────────────┴──────────────────────┤
+│ COMMAND LOG (collapsible): every git command run, its output and exit code    │
+└───────────────────────────────────────────────────────────────────────────────┘
+Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Settings]
+```
+
+## 5. Help system
+
+| ID | Requirement |
+|---|---|
+| H-1 | Every selectable UI element has a registered **help key**. Hovering over it or giving it keyboard focus shows its blurb in the Help Panel. Mouse is not required (accessibility). |
+| H-2 | Each help key has text for all four levels, held in data files (`help/<lang>/*.yaml`), not in code. |
+| H-3 | An L1 blurb follows a fixed template: **What this does** · **Think of it like…** (analogy) · **What will change** · **What won't change** · **How to undo**. |
+| H-4 | Before any action that changes anything, a **confirmation card** (shown according to the level, see §3) repeats the blurb, shows the exact command and offers *Do it* / *Cancel* / *Don't ask again for this action* (L3+ only). |
+| H-5 | A **glossary** (commit, branch, remote, HEAD, staging…) is linked from blurbs. Every term defined in plain language with a small diagram where useful. |
+| H-6 | **Guided prompts.** When the repository is in a notable state (merge conflict, detached HEAD, diverged from remote, nothing staged, no upstream), a banner explains the situation and lists the next steps at the current level. |
+| H-7 | **Error translation.** Common git error messages are matched and explained in plain language, with a suggested fix. The raw output is always available. |
+| H-8 | A unit test fails if any registered action or help key lacks text for any level. This enforces H-1 and H-2. |
+| H-9 | Help text is translatable. English ships first. The file layout allows other languages, Hindi included, later. |
+
+## 6. Functional requirements
+
+### 6.1 Core (L1–L2)
+| ID | Requirement |
+|---|---|
+| F-1 | Create a repository (`git init`), clone (HTTPS and SSH) with progress, open an existing folder. Keep a recent-projects list. |
+| F-2 | Show working-tree status (parsed `git status --porcelain=v2 -z`), refreshed on window focus and through a filesystem watcher. |
+| F-3 | Side-by-side and inline diff viewer with syntax highlighting. Binary and large files are detected and summarised, not rendered. |
+| F-4 | Stage/unstage files. Commit with message guidance: a 50/72 character hint and an empty-message guard. |
+| F-5 | Create, switch, rename and delete branches. Warn about uncommitted changes before switching, with an offer to stash them. |
+| F-6 | Fetch, pull (merge or rebase, per config), push, set upstream. Ahead/behind counts on the rail. |
+| F-7 | History graph (branch lanes) with commit inspection: message, author, files, diff. |
+| F-8 | Revert a commit. Merge a branch. |
+| F-9 | Guided conflict resolver: per-file *keep mine / keep theirs / edit*, a three-pane view, mark resolved, continue or abort. |
+| F-10 | Stash (save, list, apply, pop, drop) and tags (create, list, push, delete). |
+| F-11 | First-run wizard: check git is installed and its version, set `user.name`/`user.email` if missing, choose a level, with an optional 2-minute guided tour on a sandbox repository. |
+
+### 6.2 Advanced (L3–L4)
+| ID | Requirement |
+|---|---|
+| F-20 | Hunk- and line-level staging and unstaging. |
+| F-21 | Rebase onto a branch. Interactive rebase with a drag-and-drop todo list (pick/reword/squash/fixup/drop). |
+| F-22 | Cherry-pick, reset (soft/mixed/hard, guarded), reflog browser. |
+| F-23 | Manage remotes (add, rename, remove, change URL). |
+| F-24 | Bisect assistant (good/bad/skip with progress). |
+| F-25 | Worktrees and submodules (list, add, update). |
+| F-26 | `.gitignore` editor with templates. Repository and global config editor. |
+| F-27 | Raw command box: runs any `git` command in the repository and shows the output in the log. |
+
+### 6.3 Safety
+| ID | Requirement |
+|---|---|
+| S-1 | Destructive operations are discard, `reset --hard`, `clean`, `branch -D`, force push, amend after push, and stash drop. Each is marked with a red badge and always needs confirmation unless turned off per action at L4. |
+| S-2 | Before any destructive operation, GitSherpa records a **safety ref** under `refs/gitsherpa/backup/<timestamp>`, and a stash-like snapshot of uncommitted work where relevant. Undoing it is one click. |
+| S-3 | Force push uses `--force-with-lease`, never bare `--force`. |
+| S-4 | **Undo last action** reverses the last GitSherpa operation where Git allows it (reflog, safety refs). Where an action can't be undone, the confirmation card says so in advance. |
+| S-5 | Safety refs are pruned after a configurable period (default 30 days). They never reach the remote. |
+| S-6 | GitSherpa never stores credentials. Authentication goes through git's credential helpers and the SSH agent. A clear prompt explains authentication failures. |
+
+## 7. Non-functional requirements
+
+| ID | Requirement |
+|---|---|
+| N-1 | **Stack:** Python ≥ 3.11, PySide6 (Qt 6). No GitPython/pygit2. Git is driven through `QProcess`/`subprocess` with machine-readable output (`--porcelain=v2`, `-z`, `--format=`). |
+| N-2 | **Requires** git ≥ 2.30 on PATH. GitSherpa detects and reports the version. |
+| N-3 | **Responsive:** git commands run off the UI thread. Long operations (clone, fetch, push) show progress and can be cancelled. |
+| N-4 | **Performance target:** status refresh ≤ 300 ms on a repository with 10,000 tracked files on the dev laptop. History graph pages in 500-commit chunks. |
+| N-5 | **Platforms:** Linux (primary; KDE Plasma 6 / Wayland tested), Windows 10/11 (tested in the Win11 VMware VM; Qt6 GUIs do not run under Wine), macOS (best effort, not tested in-house). |
+| N-6 | **Packaging:** PyInstaller single-file builds for Linux and Windows through GitHub Actions on version tags, as for DigiPotLab. Also `pip install` from source. |
+| N-7 | **Theming:** follows the system light/dark theme. Readable at 125–200 % scaling. |
+| N-8 | **Accessibility:** full keyboard navigation, focus-driven help (H-1), no information conveyed by colour alone. |
+| N-9 | **Quality:** unit tests for the git output parsers and the help-coverage test (H-8). Integration tests run against scratch repositories in a temp directory. CI on push. |
+| N-10 | **Privacy:** no telemetry and no network access except what git itself does. |
+
+## 8. Architecture (outline)
+
+```
+gitsherpa/
+  app.py              entry point, QApplication, settings
+  git/                GitRunner (async QProcess), parsers (status, log, diff, branch), errors→plain-language map
+  actions/            ActionRegistry: one Action per operation (id, git argv builder, level, destructive?, help key, undo strategy)
+  safety/             safety refs, undo stack
+  ui/                 main window, workflow rail, step workspaces, help panel, confirmation card, command log, dialogs
+  help/en/*.yaml      help blurbs per key × level, glossary, error translations
+tests/
+docs/                 User Guide, screenshots
+```
+
+Every operation is an **Action** in a single registry. The UI, the help panel, the
+confirmation card, the command log and the help-coverage test all read from that registry,
+so a new feature can't ship without its help text.
+
+## 9. Deliverables
+
+| # | Deliverable |
+|---|---|
+| D-1 | This specifications sheet, kept current. |
+| D-2 | Source code (GPLv3) in the public GitHub repository. |
+| D-3 | Release binaries: Linux and Windows single-file builds. |
+| D-4 | **User Guide** (verbose, beginner to expert): what Git and GitSherpa are, installation, first run, everyday workflow walkthrough, each step in depth, advanced features, troubleshooting, error reference, glossary, command reference. Markdown source, PDF (A4) and HTML builds, with screenshots. |
+| D-5 | README with screenshots, install instructions and contribution notes. |
+
+*Costing sheets: none. This is an internal open-source project, not customer work.*
+
+## 10. Milestones
+
+| M | Scope | Exit criteria |
+|---|---|---|
+| M0 | Spec agreed, repository scaffold, CI, licence | This document at Rev 1.0 |
+| M1 | GitRunner + parsers + ActionRegistry + help system + help-coverage test | Parsers tested against real repositories; empty UI shell shows help on hover/focus |
+| M2 | Main window, workflow rail, steps 1–5 (open/clone/init, branch, changes, stage, commit) | A beginner can make a first commit with no outside help |
+| M3 | Step 6 (remotes) + step 8 basics (history graph, revert) + safety refs + undo | Push/pull against a GitHub repository; destructive actions undoable |
+| M4 | Step 7 (merge, conflict resolver), stash, tags, guided prompts, error translation | Conflict resolved end-to-end at L1 |
+| M5 | L3/L4 features (§6.2) | All F-20…F-27 working |
+| M6 | User Guide, packaging, Windows test, Release 0.1.0 | Binaries on GitHub Releases; guide PDF published |
+
+## 11. Out of scope (v1)
+
+- Hosting-service features: pull requests, issues, CI status (GitHub/GitLab APIs). Possible later as plug-ins.
+- Built-in text editor beyond the conflict and commit-message editors. Files open in the user's editor.
+- Git LFS management, beyond showing that a repository uses it.
+- Mercurial, SVN or other version control systems.
+
+## 12. Open items
+
+| # | Item | Status |
+|---|---|---|
+| O-1 | **Name vs. Git trademark.** The Git Trademark Policy (git-scm.com/about/trademark) requires written permission from Software Freedom Conservancy to use "Git" inside a new word ("GitSherpa") for a public product. Using "*Sherpa* for Git" is allowed without permission. Options: (a) email trademark@sfconservancy.org asking for permission for "GitSherpa"; (b) publish as **"Sherpa for Git"** with the repository and binary named `gitsherpa`; (c) choose another name. | **Decide before the public repository is created** |
+| O-2 | User-level names (Basecamp / Trekker / Climber / Summit). Keep, or use plain L1–L4 labels? | Proposed |
+| O-3 | Should Hindi help text be in scope for v1, or later? | Proposed: later |
