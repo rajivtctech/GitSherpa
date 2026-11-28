@@ -375,3 +375,9 @@ def test_clone_dialog_name_and_validation(qapp, tmp_path):
     (tmp_path / "widget" / "f").write_text("x")
     d._update()
     assert not ok.isEnabled()  # target exists and isn't empty
+
+
+def do_undo(ui, qapp):
+    """Undo once the running action (if any) has finished and been recorded."""
+    wait_until(qapp, lambda: ui.executor.in_flight == 0, what="idle before undo")
+    return ui.executor.undo_last()

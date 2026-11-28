@@ -44,6 +44,7 @@ class Executor(QObject):
         self.translator = default_translator()
         self.last_backup: str | None = None
         self.undo_stack: list[UndoEntry] = []
+        self.in_flight = 0  # actions started but not finished
 
     # ------------------------------------------------------------ conveniences
 
@@ -118,6 +119,7 @@ class Executor(QObject):
         progress: ProgressDialog | None = None
 
         def done(result: GitResult) -> None:
+            self.in_flight -= 1
             if progress is not None:
                 progress.accept()
                 progress.deleteLater()
@@ -131,6 +133,7 @@ class Executor(QObject):
             if on_done is not None:
                 on_done(result)
 
+        self.in_flight += 1
         proc = self.win.runner.start(action.argv(**params), done, label=action.label, cwd=cwd)
         if action.id in LONG_RUNNING:
             progress = ProgressDialog(action.label, self.win)
@@ -230,6 +233,11 @@ class Executor(QObject):
 
     def undo_last(self, on_done: Callable[[bool], None] | None = None) -> bool:
         """Reverse the most recent action. Returns False if nothing was started."""
+        if self.in_flight:
+            # The newest entry isn't recorded until the running action finishes;
+            # undoing now would reverse the wrong thing.
+            self.win.notify("Wait for the current action to finish, then undo.")
+            return False
         if not self.undo_stack or not self.win.model.is_open:
             self.inform("Nothing to undo", "There's nothing GitSherpa can undo right now.")
             return False

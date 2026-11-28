@@ -6,7 +6,7 @@ import time
 
 import pytest
 from conftest import git
-from test_m2 import open_and_wait, read, refresh_and_wait, ui, wait_until  # noqa: F401
+from test_m2 import do_undo, open_and_wait, read, refresh_and_wait, ui, wait_until  # noqa: F401
 
 from gitsherpa.git.parsers import Commit
 from gitsherpa.git.runner import run_git
@@ -70,7 +70,7 @@ def test_undo_commit_and_first_commit(ui, qapp, tmp_path):
     done = []
     ui.executor.run("commit.create", {"message": "first"}, done.append)
     wait_until(qapp, lambda: done and ui.executor.undo_label == "Save snapshot", what="commit")
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: not run_git(["rev-parse", "-q", "--verify", "HEAD"], r).ok,
                what="first commit undone")
     refresh_and_wait(qapp, ui)
@@ -91,7 +91,7 @@ def test_undo_stage_restores_exact_index(ui, qapp, repo):
     ui.executor.run("stage.all", None, done.append)
     wait_until(qapp, lambda: done, what="stage all")
     assert git(repo, "write-tree") != before
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: git(repo, "write-tree") == before, what="index restored")
 
 
@@ -105,7 +105,7 @@ def test_undo_discard_brings_changes_back(ui, qapp, repo):
     wait_until(qapp, lambda: read(repo / "a.txt") == "one\n", what="discarded")
     refresh_and_wait(qapp, ui)
     assert ui.executor.undo_label == "Throw away changes"
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: read(repo / "a.txt") == "my work\n", what="restored")
     assert ui.rec.asks == ['Undo "Throw away changes"?']  # L1 asks before undoing
 
@@ -123,7 +123,7 @@ def test_undo_branch_create_switch_delete(ui, qapp, repo):
 
     def undo():
         n = len(ui.executor.undo_stack)
-        ui.executor.undo_last()
+        do_undo(ui, qapp)
         wait_until(qapp, lambda: len(ui.executor.undo_stack) == n - 1 and not ui.runner.busy,
                    what="undo")
         refresh_and_wait(qapp, ui)
@@ -204,7 +204,7 @@ def test_connect_publish_push_fetch_pull(ui, qapp, repo, server, tmp_path, monke
     assert {"remote.connect", "sync.publish", "sync.pull", "sync.push"} <= set(ui.rec.cards)
     # Push is a barrier: Undo explains rather than reaching past it.
     assert ui.executor.undo_label == "Share my snapshots"
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     assert ui.rec.infos[-1] == 'Can\'t undo "Share my snapshots"'
 
 
@@ -295,7 +295,7 @@ def test_history_page_select_revert_and_undo(ui, qapp, repo):
     assert git(repo, "log", "-1", "--format=%s").startswith('Revert "add f1"')
     refresh_and_wait(qapp, ui)
     wait_until(qapp, lambda: page.tree.topLevelItemCount() == 5, what="history reloaded")
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: (repo / "f1.txt").exists(), what="revert undone")
     assert git(repo, "log", "-1", "--format=%s").strip() == "add f2"
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from conftest import git
-from test_m2 import open_and_wait, read, refresh_and_wait, ui, wait_until  # noqa: F401
+from test_m2 import do_undo, open_and_wait, read, refresh_and_wait, ui, wait_until  # noqa: F401
 
 from gitsherpa.git.parsers import EntryKind, Status, StatusEntry
 from gitsherpa.guidance import guidance
@@ -149,7 +149,7 @@ def test_undo_keep_mine_brings_clash_back(ui, qapp, clash):
     page.mine_btn.click()
     wait_until(qapp, lambda: "a.txt" not in conflicted_paths(page)
                and ui.executor.undo_label == "Mark as fixed", what="fixed")
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: "a.txt" in conflicted_paths(page), what="clash back")
     assert has_markers(read(clash / "a.txt"))
 
@@ -191,7 +191,7 @@ def test_merge_branch_at_trekker_and_undo(ui, qapp, repo):
     page.merge()
     wait_until(qapp, lambda: (repo / "f.txt").exists() and ui.executor.undo_label, what="merged")
     assert len(git(repo, "log", "-1", "--format=%P").split()) == 2
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: git(repo, "rev-parse", "HEAD").strip() == before, what="undone")
     assert not (repo / "f.txt").exists()
 
@@ -257,9 +257,10 @@ def test_stash_save_pop_drop_with_backup_and_undo(ui, qapp, repo):
 
     # Drop is destructive: a backup is taken, and Undo puts the entry back.
     page._stash("stash.drop")
-    wait_until(qapp, lambda: page.stash_list.count() == 0 and ui.executor.undo_label, what="dropped")
+    wait_until(qapp, lambda: page.stash_list.count() == 0
+               and ui.executor.undo_label == "Delete put-aside changes", what="dropped")
     assert any("stash.drop" in r for r, _ in list_backups(lambda a: run_git(a, repo)))
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: (refresh_and_wait(qapp, ui) or True) and page.stash_list.count() == 1,
                what="drop undone")
 
@@ -293,8 +294,18 @@ def test_tags_create_push_delete_and_undo(ui, qapp, repo, tmp_path):
     page.tag_delete()
     wait_until(qapp, lambda: (refresh_and_wait(qapp, ui) or True) and page.tag_list.count() == 0,
                what="tag deleted")
-    ui.executor.undo_last()
+    do_undo(ui, qapp)
     wait_until(qapp, lambda: run_git(["rev-parse", "-q", "--verify", "refs/tags/v1.0"], repo).ok,
                what="tag restored")
     assert git(repo, "rev-parse", "refs/tags/v1.0").strip() == oid  # same annotated tag object
     assert git(repo, "cat-file", "-t", "v1.0").strip() == "tag"
+
+
+def test_undo_waits_for_running_action(ui, qapp, repo):
+    ui._apply_level(Level.SUMMIT)
+    open_and_wait(qapp, ui, repo)
+    lf(repo / "a.txt", "x\n")
+    ui.executor.run("stage.all")
+    assert ui.executor.in_flight == 1
+    assert not ui.executor.undo_last()  # refused while the action runs
+    wait_until(qapp, lambda: ui.executor.in_flight == 0, what="finished")
