@@ -15,8 +15,9 @@ A guided, workflow-first desktop GUI for Git, for everyone from complete beginne
 - **Real Git underneath.** It drives your installed `git`, so it works alongside the command
   line and any other tool.
 
-**Status:** M1 (engine, action registry, help system, UI shell). Actions show a preview and
-are not run yet; that comes in M2. See [SPEC.md](SPEC.md) for the full specification and
+**Status:** M2. Steps 1–5 work: create, clone or open a project; branches; changes with
+inline or side-by-side diffs; picking what to save; saving snapshots. Steps 6–8 show a
+preview of what they will do (M3–M4). See [SPEC.md](SPEC.md) for the full specification and
 milestones.
 
 ## Run from source

@@ -1,0 +1,107 @@
+# Git error explanations (SPEC H-7). First match wins: keep specific before general.
+# match = case-insensitive regular expression searched in git's stderr.
+
+[identity]
+match = "please tell me who you are|unable to auto-detect email address|empty ident name"
+l1 = "Git needs to know your name and email before it can save a snapshot. They are written on every snapshot so others know who made it. GitSherpa will ask you for them now. You only do this once."
+l2 = "No author identity is set (user.name / user.email). Set it once in Settings, or when prompted."
+l3 = "user.name / user.email not configured."
+l4 = "Missing user.name/user.email."
+
+[nothing_to_commit]
+match = "nothing to commit|no changes added to commit|nothing added to commit"
+l1 = "There is nothing picked to save yet. Go to step 4, \"Pick what to save\", add the files you want, then come back and save."
+l2 = "Nothing is staged. Stage changes in step 4 first."
+l3 = "Index is empty: nothing to commit."
+l4 = "Nothing staged."
+
+[would_overwrite]
+match = "would be overwritten by|your local changes to the following files would be overwritten|untracked working tree files would be overwritten"
+l1 = "Git stopped to protect your unsaved changes. Doing this would overwrite edits you haven't saved in a snapshot yet. Save a snapshot of them first (steps 4 and 5), or throw them away in step 3, then try again."
+l2 = "Uncommitted changes would be overwritten. Commit or stash them first. GitSherpa can stash them for you."
+l3 = "Local changes would be overwritten. Commit, stash, or discard first."
+l4 = "Dirty tree blocks this."
+
+[branch_exists]
+match = "a branch named '.*' already exists"
+l1 = "There is already a branch with that name. Choose a different name, or switch to the existing branch instead."
+l2 = "That branch name is taken. Pick another, or switch to it."
+l3 = "Branch already exists."
+l4 = "Branch exists."
+
+[bad_branch_name]
+match = "is not a valid branch name|not a valid branch name"
+l1 = "That name can't be used for a branch. Use letters, numbers, dashes and slashes, with no spaces, for example `fix-login` or `feature/menu`."
+l2 = "Invalid branch name: no spaces, `..`, `~`, `^`, `:`, `?`, `*`, `[` or a trailing `.lock`."
+l3 = "Invalid ref name (see git check-ref-format)."
+l4 = "Invalid ref name."
+
+[branch_not_merged]
+match = "is not fully merged"
+l1 = "This branch has snapshots that aren't anywhere else yet, so deleting it would lose them. Git refused, to keep your work safe. Combine it into another branch first."
+l2 = "The branch has unmerged commits, so the safe delete refused. Merge it first, or force-delete at Climber level."
+l3 = "Unmerged commits: -d refused (use -D to force)."
+l4 = "Not fully merged."
+
+[delete_current_branch]
+match = "cannot delete branch '.*' checked out|cannot delete the branch '.*' which you are currently on"
+l1 = "You can't delete the branch you are working on. Switch to another branch first."
+l2 = "Can't delete the checked-out branch. Switch away first."
+l3 = "Branch is checked out."
+l4 = "Checked out."
+
+[auth]
+match = "authentication failed|could not read username|terminal prompts disabled|permission denied \\(publickey\\)|invalid username or password|returned error: 403"
+l1 = "The server didn't accept who you are. For GitHub over HTTPS you need a personal access token or Git Credential Manager. For SSH you need an SSH key added to your account. See \"Connecting to GitHub\" in the User Guide."
+l2 = "Authentication failed. Set up a credential helper (HTTPS token) or an SSH key, then try again."
+l3 = "Auth failed: check credential helper / SSH agent."
+l4 = "Auth failed."
+
+[repo_not_found]
+match = "repository not found|does not appear to be a git repository|repository '.*' not found"
+l1 = "Nothing was found at that address. Check the web address is typed correctly. If the project is private, you may need to sign in or be given access."
+l2 = "Repository not found. Check the URL, and your access rights for private repositories."
+l3 = "Remote repository not found (URL or access)."
+l4 = "Repo not found."
+
+[destination_exists]
+match = "destination path '.*' already exists and is not an empty directory"
+l1 = "There's already a folder with that name in the place you chose. Pick a different folder name, or another location."
+l2 = "The target folder exists and isn't empty. Choose another name or location."
+l3 = "Destination exists and is not empty."
+l4 = "Destination not empty."
+
+[network]
+match = "could not resolve host|failed to connect|connection timed out|connection refused|unable to access|network is unreachable"
+l1 = "GitSherpa couldn't reach the server. Check that you are connected to the internet and the address is right, then try again."
+l2 = "Network error reaching the remote. Check your connection, proxy and the URL."
+l3 = "Network / DNS error."
+l4 = "Network error."
+
+[pathspec]
+match = "did not match any file|pathspec '.*' did not match"
+l1 = "Git couldn't find that file. It may have been moved, renamed or deleted since the list was shown. GitSherpa will refresh the list."
+l2 = "The file path wasn't found (moved or deleted?). Refreshing."
+l3 = "Pathspec matched nothing."
+l4 = "No such path."
+
+[index_lock]
+match = "index\\.lock': file exists|unable to create '.*index\\.lock'"
+l1 = "Another program is using Git in this project right now (perhaps a terminal or your editor). Wait a moment and try again. If it keeps happening, close the other program."
+l2 = "index.lock exists: another git process is running, or one crashed. Retry. If it persists and no git is running, delete .git/index.lock."
+l3 = "index.lock present: concurrent or crashed git process."
+l4 = "index.lock exists."
+
+[dubious_ownership]
+match = "detected dubious ownership"
+l1 = "Git won't open this folder because it belongs to a different user account (common on shared or external drives). If you trust it, Git can be told it's safe. See \"Dubious ownership\" in the User Guide."
+l2 = "safe.directory check failed: the folder is owned by another user. Add it with `git config --global --add safe.directory <path>` if you trust it."
+l3 = "Ownership check failed (safe.directory)."
+l4 = "safe.directory."
+
+[not_a_repo]
+match = "not a git repository"
+l1 = "This folder isn't a Git project yet, so there is no history to show. Use step 1 to open a different folder, or to start keeping history for this one."
+l2 = "Not inside a repository. Open or initialise one in step 1."
+l3 = "Not a git repository."
+l4 = "Not a repo."

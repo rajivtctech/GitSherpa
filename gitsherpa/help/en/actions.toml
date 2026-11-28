@@ -309,3 +309,38 @@ l4 = "git push <remote> tag"
 l2 = "Removes a [[tag]] from your computer. If it was already pushed, it stays on the [[remote]] until deleted there too."
 l3 = "Delete a local tag."
 l4 = "git tag -d"
+
+# ─────────────────────────────── Added in M2 ───────────────────────────────────
+
+["changes.trash_new"]
+l2 = "Moves a new, [[working-tree|untracked]] file to the system trash. Git never knew about it, so Git can't restore it, but you can from the trash."
+l3 = "Move the untracked file to the system trash."
+l4 = "Trash untracked file"
+["changes.trash_new".l1]
+what = "Removes a brand-new file you don't want, by moving it to your computer's trash or recycle bin."
+analogy = "Dropping a sheet you never filed into the wastepaper basket. You can still fish it out until the basket is emptied."
+changes = "The file disappears from your project folder and appears in the trash."
+unchanged = "Other files and your saved snapshots are not touched."
+undo = "Restore the file from your computer's trash or recycle bin."
+
+["repo.refresh"]
+l2 = "Re-reads the project's state from Git. GitSherpa also does this automatically when files change and when you switch back to its window."
+l3 = "Re-run status."
+l4 = "Refresh"
+["repo.refresh".l1]
+what = "Checks the project folder again so the lists show your latest changes."
+analogy = "Glancing at your desk again to see what's on it now."
+changes = "Nothing. GitSherpa just takes a fresh look."
+unchanged = "Everything stays as it is."
+undo = "Nothing to undo."
+
+["config.identity"]
+l2 = "Sets `user.name` and `user.email`, which are recorded as the author of every [[commit]]. \"All my projects\" writes them to your global Git settings. \"This project only\" writes them to this [[repository]] alone."
+l3 = "Set user.name / user.email (global or local)."
+l4 = "git config user.*"
+["config.identity".l1]
+what = "Tells Git your name and email address, so every snapshot you save is signed with them."
+analogy = "Writing your name on the inside cover of the album, so everyone knows whose captions they are reading."
+changes = "Git remembers your name and email for future snapshots."
+unchanged = "No files change and no snapshots change. Nothing is sent anywhere until you share snapshots."
+undo = "Change them again here at any time. Snapshots already saved keep the name they were saved with."

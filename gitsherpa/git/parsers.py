@@ -327,3 +327,77 @@ def parse_numstat(data: bytes) -> list[FileStat]:
 
 def _is_count(s: str) -> bool:
     return s == "-" or s.isdigit()
+
+
+# ---------------------------------------------------------------- unified diff
+
+@dataclass
+class DiffRow:
+    """One row of a side-by-side diff."""
+
+    kind: str  # "hunk", "context", "change", "add", "del"
+    left_no: int | None
+    left: str
+    right_no: int | None
+    right: str
+
+
+_HUNK_RE = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+
+
+def is_binary_diff(text: str) -> bool:
+    return any(line.startswith("Binary files ") or line == "GIT binary patch"
+               for line in text.splitlines())
+
+
+def side_by_side(diff: str) -> list[DiffRow]:
+    """Turn unified diff text into aligned left/right rows.
+
+    A run of removed lines followed by a run of added lines is paired row by
+    row as "change". Any leftover lines become plain "del" or "add" rows.
+    """
+    rows: list[DiffRow] = []
+    dels: list[tuple[int, str]] = []
+    adds: list[tuple[int, str]] = []
+    ln = rn = 0
+    in_hunk = False
+
+    def flush() -> None:
+        for i in range(max(len(dels), len(adds))):
+            d = dels[i] if i < len(dels) else None
+            a = adds[i] if i < len(adds) else None
+            kind = "change" if d and a else ("del" if d else "add")
+            rows.append(DiffRow(kind, d[0] if d else None, d[1] if d else "",
+                                a[0] if a else None, a[1] if a else ""))
+        dels.clear()
+        adds.clear()
+
+    for line in diff.split("\n"):
+        if line.startswith("diff --git "):
+            flush()
+            in_hunk = False
+            continue
+        m = _HUNK_RE.match(line)
+        if m:
+            flush()
+            ln, rn = int(m.group(1)), int(m.group(2))
+            in_hunk = True
+            rows.append(DiffRow("hunk", None, line, None, line))
+            continue
+        if not in_hunk or not line:
+            continue
+        tag, body = line[0], line[1:]
+        if tag == "-":
+            dels.append((ln, body))
+            ln += 1
+        elif tag == "+":
+            adds.append((rn, body))
+            rn += 1
+        elif tag == " ":
+            flush()
+            rows.append(DiffRow("context", ln, body, rn, body))
+            ln += 1
+            rn += 1
+        # "\ No newline at end of file" and anything else: ignore
+    flush()
+    return rows

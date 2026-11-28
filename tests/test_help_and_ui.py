@@ -54,7 +54,7 @@ def window(qapp, tmp_path):
     from gitsherpa.ui.main_window import MainWindow
 
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
-    win = MainWindow(settings=settings, check_git=False)
+    win = MainWindow(settings=settings, check_git=False, open_last=False)
     yield win
     win.close()
     win.deleteLater()
@@ -89,7 +89,7 @@ def test_every_selectable_widget_has_help(window, level):
 
 def _buttons(window):
     return {b.property("actionId"): b for b in window.findChildren(QPushButton)
-            if b.property("actionId")}
+            if b.property("actionId") and not b.isHidden()}
 
 
 def test_level_controls_visible_actions(window):
@@ -98,7 +98,9 @@ def test_level_controls_visible_actions(window):
     assert "commit.create" in ids and "merge.branch" not in ids and "stash.save" not in ids
     window._apply_level(Level.TREKKER)
     ids = set(_buttons(window))
-    assert {"merge.branch", "stash.save", "commit.amend"} <= ids
+    assert {"merge.branch", "stash.save", "branch.rename"} <= ids
+    commit_page = window.pages[Step.COMMIT]
+    assert not commit_page.amend.isHidden()  # amend is a checkbox on the commit page
 
 
 def test_hover_and_focus_show_help(window, qapp):

@@ -1,6 +1,6 @@
 """Sherpa for Git (gitsherpa): a guided, workflow-first desktop GUI for Git."""
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
 
 DISPLAY_NAME = "Sherpa for Git"
 ORG_NAME = "TCTech"

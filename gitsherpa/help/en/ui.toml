@@ -159,3 +159,167 @@ l1 = "Stop asking before this action. Only available at higher levels."
 l2 = "Stop asking before this action. Only available from Climber up."
 l3 = "Don't confirm this action again (destructive actions: Summit only)."
 l4 = "Don't ask again"
+
+# ─────────────────────────────── Added in M2: toolbar ──────────────────────────
+
+["ui.branch"]
+l1 = "The branch (line of work) you're on right now. Click to go to step 2, where you can switch or start a new one."
+l2 = "Current [[branch]]. Click for branch management."
+l3 = "Current branch."
+l4 = "Branch"
+
+# ─────────────────────────────── Step 1 ────────────────────────────────────────
+
+["ui.recent"]
+l1 = "Projects you've opened before. Double-click one, or select it and press Enter, to open it again."
+l2 = "Recently opened repositories. Double-click to open."
+l3 = "Recent repositories."
+l4 = "Recent"
+
+["ui.goto_step1"]
+l1 = "Takes you to step 1, where you create, copy or open a project. Every other step needs a project first."
+l2 = "Go to step 1 to open or create a [[repository]]."
+l3 = "Go to step 1."
+l4 = "Step 1"
+
+# ─────────────────────────────── Step 2 ────────────────────────────────────────
+
+["ui.branch_list"]
+l1 = "All the branches (lines of work) in this project. Yours is marked \"current\". \"Online only\" ones exist on the server: switching to one makes a copy on your computer. Double-click a branch to switch to it."
+l2 = "Local [[branch|branches]], plus remote branches without a local copy (\"online only\"). ↑↓ show ahead/behind the [[upstream]]. Double-click to switch."
+l3 = "Branches with tracking info. Double-click to switch."
+l4 = "Branches"
+
+["ui.branch_name"]
+l1 = "Type a name for a new branch, describing what you'll do on it, for example `fix-typo` or `new-homepage`. Use letters, numbers and dashes, with no spaces. Then press Enter or click \"Start a new branch\"."
+l2 = "Name for the new [[branch]]. No spaces. Slashes group them, e.g. `feature/menu`."
+l3 = "New branch name (validated with check-ref-format)."
+l4 = "Branch name"
+
+# ─────────────────────────────── Step 3 ────────────────────────────────────────
+
+["ui.changes_list"]
+l1 = "Every file that is different from your last snapshot: \"changed\" (edited), \"new\" (Git hasn't seen it before) or \"deleted\". Click one to see exactly what changed on the right. Hold Ctrl or Shift to select several."
+l2 = "Unstaged and untracked changes in the [[working-tree]]. Select one to see its [[diff]]. Ctrl/Shift to multi-select."
+l3 = "Working-tree changes (unstaged + untracked + conflicted)."
+l4 = "Changes"
+
+["ui.open_folder"]
+l1 = "Opens your project folder in your computer's file manager, so you can add, edit or delete files there."
+l2 = "Open the repository folder in the file manager."
+l3 = "Open folder."
+l4 = "Folder"
+
+["ui.diff_view"]
+l1 = "Shows what changed in the selected file. Lines in red (starting with -) were removed, lines in green (starting with +) were added. Lines starting with @@ just tell you where in the file the change is."
+l2 = "[[diff|Diff]] of the selected file. Red is removed, green is added, @@ marks the position in the file."
+l3 = "Unified diff (or side-by-side)."
+l4 = "Diff"
+
+["ui.diff_side_by_side"]
+l1 = "Tick this to see the old version on the left and the new version on the right, line by line, instead of one combined list."
+l2 = "Toggle between unified and side-by-side diff."
+l3 = "Side-by-side diff."
+l4 = "Split view"
+
+# ─────────────────────────────── Step 4 ────────────────────────────────────────
+
+["ui.unstaged_list"]
+l1 = "Changed files that are NOT going into your next snapshot yet. Select some and click \"Add to the next snapshot\", or double-click one. A file can appear in both lists if you changed it again after adding it."
+l2 = "Unstaged and untracked changes. Double-click to [[staging|stage]]. A file can be in both lists after further edits."
+l3 = "Unstaged. Double-click to stage."
+l4 = "Unstaged"
+
+["ui.staged_list"]
+l1 = "Files that WILL go into your next snapshot. Double-click one, or select it and click \"Take out of the next snapshot\", to leave it out."
+l2 = "[[staging|Staged]] changes for the next [[commit]]. Double-click to unstage."
+l3 = "Index. Double-click to unstage."
+l4 = "Staged"
+
+# ─────────────────────────────── Step 5 ────────────────────────────────────────
+
+["ui.commit_files"]
+l1 = "The files that will go into this snapshot. To change the list, go back to step 4."
+l2 = "Staged files for this [[commit]]. Edit the selection in step 4."
+l3 = "Staged files."
+l4 = "Staged"
+
+["ui.commit_summary"]
+l1 = "A short line saying what you did, like a title. For example \"Add contact page\" or \"Fix spelling on home page\". Try to keep it under 50 characters. The counter turns orange, then red, when it gets long."
+l2 = "Summary line: imperative mood, 50 characters or fewer (72 at most). The counter warns when it's long."
+l3 = "Subject line (≤50, hard limit 72)."
+l4 = "Subject"
+
+["ui.commit_body"]
+l1 = "Optional. More detail for anyone reading the history later, including you in six months. Say why you made the change, not just what changed."
+l2 = "Optional body: the why, not the what. Wrap at about 72 columns."
+l3 = "Body (optional)."
+l4 = "Body"
+
+["ui.commit_amend_toggle"]
+l1 = "Only for experienced users: fixes the last snapshot instead of making a new one."
+l2 = "Amend: replace the last [[commit]] (message and staged changes). Don't amend after [[push|pushing]]."
+l3 = "Amend HEAD. Warns if already pushed."
+l4 = "Amend"
+
+# ─────────────────────────────── Dialogs ───────────────────────────────────────
+
+["ui.dialog_ok"]
+l1 = "Confirm and continue."
+l2 = "Confirm."
+l3 = "OK."
+l4 = "OK"
+
+["ui.dialog_cancel"]
+l1 = "Close this window without doing anything."
+l2 = "Cancel. Nothing changes."
+l3 = "Cancel."
+l4 = "Cancel"
+
+["ui.progress_cancel"]
+l1 = "Stop the operation now. Anything partly downloaded is cleaned up. Your existing files aren't affected."
+l2 = "Cancel the running git operation."
+l3 = "Terminate the git process."
+l4 = "Cancel"
+
+["ui.clone_url"]
+l1 = "The web address of the project. On GitHub, click the green \"Code\" button and copy the address shown, for example `https://github.com/someone/project.git`."
+l2 = "Clone URL: HTTPS (`https://…`) or SSH (`git@host:user/repo.git`)."
+l3 = "Remote URL."
+l4 = "URL"
+
+["ui.clone_parent"]
+l1 = "The folder on your computer where the project's own folder will be created, for example your Documents folder."
+l2 = "Parent directory for the new clone."
+l3 = "Parent directory."
+l4 = "Parent"
+
+["ui.clone_browse"]
+l1 = "Choose the folder using your computer's folder picker."
+l2 = "Pick the parent directory."
+l3 = "Browse."
+l4 = "Browse"
+
+["ui.clone_name"]
+l1 = "The name of the new folder that will hold the project. It's filled in from the web address, but you can change it."
+l2 = "Target directory name (defaults to the repository name)."
+l3 = "Directory name."
+l4 = "Name"
+
+["ui.identity_name"]
+l1 = "Your name as you'd like it shown on every snapshot you save, for example \"Asha Verma\"."
+l2 = "user.name, recorded as the author of each [[commit]]."
+l3 = "user.name"
+l4 = "user.name"
+
+["ui.identity_email"]
+l1 = "Your email address, recorded with your name on every snapshot. If you use GitHub, use the same email as your GitHub account (or GitHub's private \"noreply\" address) so your snapshots are linked to you."
+l2 = "user.email. Match your hosting account (or its noreply address) to link commits."
+l3 = "user.email"
+l4 = "user.email"
+
+["ui.identity_scope"]
+l1 = "\"All my projects\" saves your name and email once for everything on this computer (best for most people). \"This project only\" is for when one project needs a different identity, for example a work email."
+l2 = "Global (~/.gitconfig) or this repository only (.git/config)."
+l3 = "--global or --local."
+l4 = "Scope"

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | GITSHERPA-SPEC |
-| **Revision** | 1.0 — AGREED |
+| **Revision** | 1.1 |
 | **Date** | 28 Nov 2026 |
 | **Author** | Rajiv Tyagi, T&C Technology |
 | **Status** | Agreed 28 Nov 2026. Changes from here on are made by revising this sheet. |
@@ -112,8 +112,8 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 | ID | Requirement |
 |---|---|
 | F-1 | Create a repository (`git init`), clone (HTTPS and SSH) with progress, open an existing folder. Keep a recent-projects list. |
-| F-2 | Show working-tree status (parsed `git status --porcelain=v2 -z`), refreshed on window focus and through a filesystem watcher. |
-| F-3 | Side-by-side and inline diff viewer with syntax highlighting. Binary and large files are detected and summarised, not rendered. |
+| F-2 | Show working-tree status (parsed `git status --porcelain=v2 -z`), refreshed on window focus and through a filesystem watcher on the root, `.git`, first-level folders and the folders of changed files. Folder watches don't report in-place file edits, so the refresh on window activation is the main trigger. |
+| F-3 | Side-by-side and inline diff viewer with diff colouring. Binary and large files are detected and summarised, not rendered. File headers are hidden below L3. Language syntax highlighting is deferred to M5. |
 | F-4 | Stage/unstage files. Commit with message guidance: a 50/72 character hint and an empty-message guard. |
 | F-5 | Create, switch, rename and delete branches. Warn about uncommitted changes before switching, with an offer to stash them. |
 | F-6 | Fetch, pull (merge or rebase, per config), push, set upstream. Ahead/behind counts on the rail. |
@@ -227,3 +227,4 @@ together with their help text.
 |---|---|---|
 | 0.1 | 28 Nov 2026 | First draft |
 | 1.0 | 28 Nov 2026 | Agreed. O-1 resolved as (c). Help files in TOML. Help required only at levels where an element is visible. Remotes management moved to L3 in §4 to match §3 and F-23. |
+| 1.1 | 28 Nov 2026 | M2 delivered. Brought forward from later milestones: the identity part of F-11, the error-translation framework (H-7, 14 entries), and safety backups for discard (S-2; undo stays in M3). F-3 language syntax highlighting deferred to M5. Added actions: move an untracked file to the system trash, refresh, set identity. |

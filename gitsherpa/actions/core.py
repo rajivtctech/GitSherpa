@@ -57,6 +57,11 @@ CORE_ACTIONS: list[Action] = [
     Action("changes.diff", Step.CHANGES, "See what changed", L1,
            builder=lambda paths=(): ["diff", "--", *_seq(paths)], example=FILE),
     Action("changes.open_editor", Step.CHANGES, "Open in editor", L1),
+    # New (untracked) files aren't in Git at all, so nothing in Git can bring
+    # them back. They go to the system trash/recycle bin instead of being deleted.
+    Action("changes.trash_new", Step.CHANGES, "Move new file to trash", L1, Effect.LOCAL,
+           undo=Undo.REVERSIBLE),
+    Action("repo.refresh", Step.CHANGES, "Refresh", L1),
     Action("changes.discard", Step.CHANGES, "Throw away changes", L1, Effect.LOCAL,
            destructive=True, undo=Undo.SAFETY_REF,
            builder=lambda paths: ["restore", "--worktree", "--", *_seq(paths)],
@@ -68,7 +73,10 @@ CORE_ACTIONS: list[Action] = [
            builder=lambda paths: ["add", "--", *_seq(paths)], example=FILE),
     Action("stage.unstage", Step.STAGE, "Take out of the next snapshot", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE,
-           builder=lambda paths: ["restore", "--staged", "--", *_seq(paths)],
+           builder=lambda paths, unborn=False: (
+               # Before the first commit there is no HEAD to restore from.
+               ["rm", "--cached", "--quiet", "--", *_seq(paths)] if unborn
+               else ["restore", "--staged", "--", *_seq(paths)]),
            example=FILE),
     Action("stage.all", Step.STAGE, "Add everything", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE, builder=lambda: ["add", "--all"]),
@@ -78,6 +86,8 @@ CORE_ACTIONS: list[Action] = [
            undo=Undo.REVERSIBLE,
            builder=lambda message: ["commit", "-m", message],
            example={"message": "<message>"}),
+    Action("config.identity", Step.COMMIT, "Set your name and email", L1, Effect.LOCAL,
+           undo=Undo.REVERSIBLE),
     Action("commit.amend", Step.COMMIT, "Fix the last snapshot", L2, Effect.SHARED,
            undo=Undo.REVERSIBLE,
            builder=lambda message: ["commit", "--amend", "-m", message],

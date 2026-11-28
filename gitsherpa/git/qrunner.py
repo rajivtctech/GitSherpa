@@ -14,6 +14,7 @@ from .runner import BASE_OPTIONS, GitNotFoundError, GitResult, find_git, git_env
 class LogEntry:
     result: GitResult
     label: str  # human description, e.g. the action label
+    quiet: bool = False  # background refresh: recorded, hidden from the log view by default
 
 
 class CommandLog(QObject):
@@ -26,8 +27,8 @@ class CommandLog(QObject):
         self._entries: list[LogEntry] = []
         self._max = max_entries
 
-    def add(self, result: GitResult, label: str = "") -> None:
-        entry = LogEntry(result, label)
+    def add(self, result: GitResult, label: str = "", quiet: bool = False) -> None:
+        entry = LogEntry(result, label, quiet)
         self._entries.append(entry)
         if len(self._entries) > self._max:
             del self._entries[: len(self._entries) - self._max]
@@ -134,7 +135,8 @@ class GitRunner(QObject):
         self._running: set[GitProcess] = set()
 
     def start(self, args: list[str], on_done=None, *, label: str = "",
-              input_bytes: bytes | None = None, cwd: str | None = None) -> GitProcess:
+              input_bytes: bytes | None = None, cwd: str | None = None,
+              quiet: bool = False) -> GitProcess:
         if self.git is None:
             raise GitNotFoundError("git was not found on PATH")
         p = GitProcess(self.git, args, cwd or self.repo, input_bytes, self)
@@ -142,7 +144,7 @@ class GitRunner(QObject):
 
         def done(result: GitResult) -> None:
             self._running.discard(p)
-            self.log.add(result, label)
+            self.log.add(result, label, quiet)
             if on_done is not None:
                 on_done(result)
             p.deleteLater()

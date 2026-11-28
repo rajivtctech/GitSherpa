@@ -19,7 +19,10 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationVersion(__version__)
     app.setDesktopFileName(APP_ID)
 
-    win = MainWindow()
+    args = app.arguments()[1:]
+    win = MainWindow(open_last=not args)
+    if args:  # `gitsherpa /path/to/project`
+        win.open_repo(args[0])
     help_filter = HelpEventFilter(app)
     help_filter.help_requested.connect(win.help.show_key)
     app.installEventFilter(help_filter)
