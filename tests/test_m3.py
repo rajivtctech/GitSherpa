@@ -291,7 +291,9 @@ def test_history_page_select_revert_and_undo(ui, qapp, repo):
     wait_until(qapp, lambda: "+1" in page.diff.inline.toPlainText(), what="file diff")
 
     page.revert()
-    wait_until(qapp, lambda: not (repo / "f1.txt").exists(), what="reverted")
+    # git removes the file before it creates the commit: wait for the commit.
+    wait_until(qapp, lambda: git(repo, "log", "-1", "--format=%s").startswith('Revert "add f1"')
+               and not ui.executor.in_flight, what="reverted")
     assert git(repo, "log", "-1", "--format=%s").startswith('Revert "add f1"')
     refresh_and_wait(qapp, ui)
     wait_until(qapp, lambda: page.tree.topLevelItemCount() == 5, what="history reloaded")

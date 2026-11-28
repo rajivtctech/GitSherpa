@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shlex
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -251,7 +252,9 @@ class BisectTab(_Tab):
 
     def _show(self, r) -> None:
         text = (r.out or r.err).strip()
-        first_bad = next((ln for ln in text.splitlines() if "is the first bad commit" in ln), None)
+        # Older git prints "is the first bad commit", newer git quotes the term.
+        first_bad = next((ln for ln in text.splitlines()
+                          if re.search(r"is the first '?bad'? commit", ln)), None)
         if first_bad:
             self.status_label.setText(f"<b>Found it:</b> {first_bad}<br>Click End bisect to go back.")
         elif text:

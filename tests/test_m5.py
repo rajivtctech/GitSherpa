@@ -167,8 +167,11 @@ def test_rebase_onto_with_conflict_swaps_sides(ui, qapp, repo):
     wait_until(qapp, lambda: page.pick.findText("main") >= 0, what="branches")
     page.pick.setCurrentText("main")
     page.rebase()
-    wait_until(qapp, lambda: ui.model.operation == "rebase", what="rebase clash")
+    # "rebase in progress" appears before the conflict does: wait for git to finish.
+    wait_until(qapp, lambda: ui.model.operation == "rebase" and not ui.executor.in_flight,
+               what="rebase clash")
     refresh_and_wait(qapp, ui)
+    wait_until(qapp, lambda: page.files.count() == 1, what="conflict listed")
     assert "replayed" in page.yours.title_label.text()
     assert page.yours.toPlainText() == "topic side\n"  # stage 3 = your snapshot
     assert not page.finish_rebase.isHidden() and not page.skip_rebase.isHidden()
@@ -480,3 +483,14 @@ def test_m5_dialogs_have_help(qapp):
             key = help_key_for(w)
             assert key and cat.has(key), f"{type(dlg).__name__}: {type(w).__name__} {key}"
     assert cat.problems(default_registry()) == []
+
+
+def test_bisect_result_detection_handles_both_git_wordings(ui, qapp, repo):
+    from types import SimpleNamespace
+
+    ui._apply_level(Level.SUMMIT)
+    open_and_wait(qapp, ui, repo)
+    tab = next(t for t in ui.pages[Step.ADVANCED].extra_tabs if type(t).__name__ == "BisectTab")
+    for line in ("abc123 is the first bad commit", "abc123 is the first 'bad' commit"):
+        tab._show(SimpleNamespace(out=line + "\ncommit abc123", err=""))
+        assert "Found it" in tab.status_label.text()
