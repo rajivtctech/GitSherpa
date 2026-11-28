@@ -88,6 +88,10 @@ class MainWindow(QMainWindow):
                 self.open_repo(last, quiet=True)
         self.goto_step(suggest_step(self.model.is_open, self.model.status))
 
+    def closeEvent(self, event) -> None:  # noqa: N802 (Qt API)
+        self.runner.cancel_all()  # don't leave git processes running behind us
+        super().closeEvent(event)
+
     def _on_app_state(self, state) -> None:
         if state == Qt.ApplicationState.ApplicationActive:
             self.model.request_refresh()

@@ -156,3 +156,7 @@ class GitRunner(QObject):
     @property
     def busy(self) -> bool:
         return bool(self._running)
+
+    def cancel_all(self) -> None:
+        for p in list(self._running):
+            p.cancel()
