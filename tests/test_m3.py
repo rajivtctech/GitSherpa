@@ -314,3 +314,15 @@ def test_history_paging(ui, qapp, repo, monkeypatch):
     page.load_more()
     wait_until(qapp, lambda: page.tree.topLevelItemCount() == 5, what="page 3")
     assert page.more_btn.isHidden()
+
+
+def test_credential_hint_respects_per_host_helpers(ui, qapp, repo):
+    git(repo, "remote", "add", "origin", "https://example.invalid/team/repo.git")
+    ui._apply_level(Level.BASECAMP)
+    open_and_wait(qapp, ui, repo)
+    page = ui.pages[Step.SYNC]
+    page.on_status(ui.model.status)
+    assert "Signing in isn't set up" in page.hint.text()
+    git(repo, "config", "credential.https://example.invalid.helper", "store")
+    page.on_status(ui.model.status)
+    assert page.hint.text() == ""

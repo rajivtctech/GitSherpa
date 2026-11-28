@@ -670,9 +670,12 @@ class SyncPage(StepPage):
         self.pull_btn.setEnabled(has_remote and bool(b.upstream))
 
     def _credential_hint(self, remotes: dict[str, str]) -> str:
-        if not any(u.startswith("https://") for u in remotes.values()):
+        https = [u for u in remotes.values() if u.startswith("https://")]
+        if not https:
             return ""
-        if self.win.model.config_get("credential.helper"):
+        # Helpers are often set per host (credential.https://github.com.helper,
+        # as `gh auth setup-git` does). --get-urlmatch resolves them like git does.
+        if all(self.win.model.credential_helper(u) for u in https):
             return ""
         if self.win.level >= Level.CLIMBER:
             return "credential.helper is not set: HTTPS pushes will fail to authenticate."

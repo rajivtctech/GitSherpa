@@ -210,6 +210,12 @@ class RepoModel(QObject):
                 out[parts[0]] = parts[1]
         return out
 
+    def credential_helper(self, url: str) -> str | None:
+        """The credential helper git would use for `url`, or None."""
+        r = run_git(["config", "--get-urlmatch", "credential.helper", url], self.path,
+                    git=self.runner.git)
+        return r.out.strip() if r.ok and r.out.strip() else None
+
     def config_get(self, key: str) -> str | None:
         r = run_git(["config", "--get", key], self.path, git=self.runner.git)
         return r.out.strip() if r.ok and r.out.strip() else None
