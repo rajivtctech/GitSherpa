@@ -3,22 +3,22 @@
 
 [unrelated_histories]
 match = "refusing to merge unrelated histories"
-l1 = "Your project and the online project were started separately, so Git doesn't know how they fit together. This often happens when the GitHub project was created with a README file. GitSherpa can combine them for you."
+l1 = "Your project and the online project were started separately, so Git doesn't know how they fit together. This often happens when the GitHub project was created with a README file. Sherpa can combine them for you."
 l2 = "Unrelated histories (local and remote started separately). Combine them with --allow-unrelated-histories."
 l3 = "Unrelated histories: retry with --allow-unrelated-histories."
 l4 = "Unrelated histories."
 
 [push_rejected]
 match = "\\[rejected\\]|updates were rejected|failed to push some refs|non-fast-forward|fetch first"
-l1 = "The online copy has new snapshots you don't have yet (perhaps from another computer or a teammate), so Git won't overwrite them. Get the updates first, then share again. GitSherpa can do both for you."
+l1 = "The online copy has new snapshots you don't have yet (perhaps from another computer or a teammate), so Git won't overwrite them. Get the updates first, then share again. Sherpa can do both for you."
 l2 = "Push rejected (non-fast-forward): the remote has commits you don't. Pull, then push."
 l3 = "Rejected: non-fast-forward. Pull/rebase first."
 l4 = "Non-fast-forward."
 
 [divergent]
 match = "need to specify how to reconcile divergent branches|divergent branches"
-l1 = "Both you and the online copy have new snapshots, and Git needs to know how to combine them. GitSherpa normally chooses for you. Try \"Get updates\" again."
-l2 = "Divergent branches and no pull strategy set. GitSherpa uses merge unless pull.rebase is configured."
+l1 = "Both you and the online copy have new snapshots, and Git needs to know how to combine them. Sherpa normally chooses for you. Try \"Get updates\" again."
+l2 = "Divergent branches and no pull strategy set. Sherpa uses merge unless pull.rebase is configured."
 l3 = "Divergent: set pull.rebase or pass --no-rebase/--rebase."
 l4 = "Divergent branches."
 
@@ -80,7 +80,7 @@ l4 = "Up to date."
 
 [identity]
 match = "please tell me who you are|unable to auto-detect email address|empty ident name"
-l1 = "Git needs to know your name and email before it can save a snapshot. They are written on every snapshot so others know who made it. GitSherpa will ask you for them now. You only do this once."
+l1 = "Git needs to know your name and email before it can save a snapshot. They are written on every snapshot so others know who made it. Sherpa will ask you for them now. You only do this once."
 l2 = "No author identity is set (user.name / user.email). Set it once in Settings, or when prompted."
 l3 = "user.name / user.email not configured."
 l4 = "Missing user.name/user.email."
@@ -95,7 +95,7 @@ l4 = "Nothing staged."
 [would_overwrite]
 match = "would be overwritten by|your local changes to the following files would be overwritten|untracked working tree files would be overwritten"
 l1 = "Git stopped to protect your unsaved changes. Doing this would overwrite edits you haven't saved in a snapshot yet. Save a snapshot of them first (steps 4 and 5), or throw them away in step 3, then try again."
-l2 = "Uncommitted changes would be overwritten. Commit or stash them first. GitSherpa can stash them for you."
+l2 = "Uncommitted changes would be overwritten. Commit or stash them first. Sherpa can stash them for you."
 l3 = "Local changes would be overwritten. Commit, stash, or discard first."
 l4 = "Dirty tree blocks this."
 
@@ -150,14 +150,14 @@ l4 = "Destination not empty."
 
 [network]
 match = "could not resolve host|failed to connect|connection timed out|connection refused|unable to access|network is unreachable"
-l1 = "GitSherpa couldn't reach the server. Check that you are connected to the internet and the address is right, then try again."
+l1 = "Sherpa couldn't reach the server. Check that you are connected to the internet and the address is right, then try again."
 l2 = "Network error reaching the remote. Check your connection, proxy and the URL."
 l3 = "Network / DNS error."
 l4 = "Network error."
 
 [pathspec]
 match = "did not match any file|pathspec '.*' did not match"
-l1 = "Git couldn't find that file. It may have been moved, renamed or deleted since the list was shown. GitSherpa will refresh the list."
+l1 = "Git couldn't find that file. It may have been moved, renamed or deleted since the list was shown. Sherpa will refresh the list."
 l2 = "The file path wasn't found (moved or deleted?). Refreshing."
 l3 = "Pathspec matched nothing."
 l4 = "No such path."

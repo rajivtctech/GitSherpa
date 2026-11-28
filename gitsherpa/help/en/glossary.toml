@@ -55,7 +55,7 @@ long = """Push uploads the [[commit|snapshots]] on your branch that the [[remote
 
 [upstream]
 short = "The remote branch your local branch is paired with."
-long = """When your branch has an upstream, for example `origin/main`, GitSherpa can tell you how many snapshots you are ahead (not yet pushed) or behind (not yet pulled), and push and pull know where to go."""
+long = """When your branch has an upstream, for example `origin/main`, Sherpa can tell you how many snapshots you are ahead (not yet pushed) or behind (not yet pulled), and push and pull know where to go."""
 
 [merge]
 short = "Combine another branch's work into the current branch."
@@ -82,5 +82,5 @@ short = "A permanent label on a snapshot, such as `v1.0`."
 long = """A tag marks an important [[commit]], typically a release. Unlike a [[branch]], a tag doesn't move when new snapshots are added. Tags have to be [[push|pushed]] separately to share them."""
 
 [safety-ref]
-short = "A hidden backup GitSherpa makes before anything destructive."
-long = """Before an action that can lose work, GitSherpa saves the current state under `refs/gitsherpa/backup/…`. These backups stay on your computer, are never pushed, and are cleaned up after 30 days. "Undo last action" uses them."""
+short = "A hidden backup Sherpa makes before anything destructive."
+long = """Before an action that can lose work, Sherpa saves the current state under `refs/gitsherpa/backup/…`. These backups stay on your computer, are never pushed, and are cleaned up after 30 days. "Undo last action" uses them."""

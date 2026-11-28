@@ -107,7 +107,7 @@ class HelpCatalog:
             return ""
         _, text = got
         raw = text["what"] if isinstance(text, dict) else text
-        return _LINK.sub(lambda m: m.group(2) or m.group(1), raw)
+        return _LINK.sub(lambda m: m.group(2) or m.group(1), raw).replace("`", "")
 
     # ------------------------------------------------------------ rendering
 

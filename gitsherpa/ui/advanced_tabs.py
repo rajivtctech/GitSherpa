@@ -222,7 +222,7 @@ class BisectTab(_Tab):
     def build(self) -> None:
         lay = QVBoxLayout(self)
         intro = QLabel("Find the snapshot that introduced a problem by halving the history: "
-                       "test each snapshot GitSherpa checks out and mark it Good or Bad.")
+                       "test each snapshot Sherpa checks out and mark it Good or Bad.")
         intro.setWordWrap(True)
         lay.addWidget(intro)
         form = QHBoxLayout()
@@ -300,7 +300,7 @@ class WorktreeTab(_Tab):
         row = QHBoxLayout()
         row.addWidget(self.button("worktree.add", self.add))
         row.addWidget(self.button("worktree.remove", self.remove))
-        open_btn = set_help(QPushButton("Open in GitSherpa"), "ui.worktree_open")
+        open_btn = set_help(QPushButton("Open in Sherpa"), "ui.worktree_open")
         open_btn.clicked.connect(self.open_selected)
         row.addWidget(open_btn)
         wl.addLayout(row)

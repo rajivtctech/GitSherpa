@@ -17,7 +17,7 @@ l3 = "Branches: create, switch, rename, delete."
 l4 = "Branches"
 
 ["step.3"]
-l1 = "Edit your files as usual, in any program. GitSherpa notices and lists every file you've changed, added or deleted. Click one to see exactly what's different (a [[diff]])."
+l1 = "Edit your files as usual, in any program. Sherpa notices and lists every file you've changed, added or deleted. Click one to see exactly what's different (a [[diff]])."
 l2 = "Changed, new and deleted files in the [[working-tree]], with a [[diff]] viewer. Discard is guarded and backed up."
 l3 = "Working tree status and diffs."
 l4 = "Working tree"
@@ -41,14 +41,14 @@ l3 = "Remotes: fetch, pull, push, upstream."
 l4 = "Sync"
 
 ["step.7"]
-l1 = "When a branch is finished, you bring its changes into another branch (usually `main`). This is a [[merge]]. If two people changed the same lines, GitSherpa walks you through choosing what to keep (a [[conflict]])."
+l1 = "When a branch is finished, you bring its changes into another branch (usually `main`). This is a [[merge]]. If two people changed the same lines, Sherpa walks you through choosing what to keep (a [[conflict]])."
 l2 = "[[merge|Merge]] branches and resolve [[conflict|conflicts]] with the guided resolver."
 l3 = "Merge and conflict resolution."
 l4 = "Merge"
 
 ["step.8"]
 l1 = "See every snapshot ever saved, look inside any of them, and reverse mistakes. Nothing you have saved is ever really lost in Git."
-l2 = "History graph, commit inspection and [[revert]]. Undo last action reverses GitSherpa's last operation."
+l2 = "History graph, commit inspection and [[revert]]. Undo last action reverses Sherpa's last operation."
 l3 = "Log, show, revert. Reflog and reset arrive at L3 in a later release."
 l4 = "History"
 
@@ -87,7 +87,7 @@ l4 = "L4 Summit"
 # ─────────────────────────────── Toolbar & panels ──────────────────────────────
 
 ["ui.level"]
-l1 = "Your level. Choose how much help you want. You can change it at any time. Nothing about your project changes, only how much GitSherpa explains."
+l1 = "Your level. Choose how much help you want. You can change it at any time. Nothing about your project changes, only how much Sherpa explains."
 l2 = "Help verbosity and feature set. Change it any time."
 l3 = "User level."
 l4 = "Level"
@@ -99,8 +99,8 @@ l3 = "Repository picker."
 l4 = "Repo"
 
 ["ui.undo"]
-l1 = "Undo last action: reverses the last thing GitSherpa did to your project, where Git allows it. Before any risky action GitSherpa saves a hidden backup ([[safety-ref]]), so this can bring it back."
-l2 = "Reverse the last GitSherpa operation using the reflog and [[safety-ref|safety refs]]."
+l1 = "Undo last action: reverses the last thing Sherpa did to your project, where Git allows it. Before any risky action Sherpa saves a hidden backup ([[safety-ref]]), so this can bring it back."
+l2 = "Reverse the last Sherpa operation using the reflog and [[safety-ref|safety refs]]."
 l3 = "Undo the last operation (reflog / safety refs)."
 l4 = "Undo"
 
@@ -111,7 +111,7 @@ l3 = "Preferences."
 l4 = "Settings"
 
 ["ui.rail"]
-l1 = "The workflow steps, in the order you normally do them. The highlighted step is where GitSherpa thinks you should go next. Click any step to go there."
+l1 = "The workflow steps, in the order you normally do them. The highlighted step is where Sherpa thinks you should go next. Click any step to go there."
 l2 = "Workflow steps with status badges. The highlight shows the suggested next step."
 l3 = "Workflow rail."
 l4 = "Rail"
@@ -129,13 +129,13 @@ l3 = "Glossary."
 l4 = "Glossary"
 
 ["ui.command_log"]
-l1 = "Shows or hides the command log: a record of every Git command GitSherpa has run for you, and what Git said back. It is a good way to learn the real commands."
+l1 = "Shows or hides the command log: a record of every Git command Sherpa has run for you, and what Git said back. It is a good way to learn the real commands."
 l2 = "Toggle the log of every git command run, with output and exit code."
 l3 = "Command log."
 l4 = "Log"
 
 ["ui.action_button"]
-l1 = "A button that performs a Git action. Point at it to read what it does. If it changes anything, GitSherpa asks before doing it."
+l1 = "A button that performs a Git action. Point at it to read what it does. If it changes anything, Sherpa asks before doing it."
 l2 = "Runs the action. A confirmation appears according to your level."
 l3 = "Run action."
 l4 = "Run"
@@ -431,7 +431,7 @@ l3 = "Tag message."
 l4 = "Message"
 
 ["ui.banner"]
-l1 = "GitSherpa noticed something about your project that needs attention. This bar explains what it is and offers the next step."
+l1 = "Sherpa noticed something about your project that needs attention. This bar explains what it is and offers the next step."
 l2 = "Guided prompt for the repository's current situation."
 l3 = "Situation prompt."
 l4 = "Prompt"
@@ -578,3 +578,113 @@ l4 = "Type any git command. It runs in this repository and is logged. No undo."
 ["ui.raw_input"]
 min_level = 4
 l4 = "git arguments, shell-style quoting (shlex). Press Enter to run."
+
+# ─────────────────────────────── Welcome & guided tour (F-11) ──────────────────
+
+["welcome.intro"]
+l1 = "Sherpa for Git helps you keep a history of your work with Git, one clear step at a time. Every button explains itself: point at anything (or move to it with the Tab key) and the help panel on the right says what it does before you click. Nothing that changes your project happens without asking first, and most things can be undone."
+l2 = "A guided front-end for Git. Point at anything for help; changes are confirmed and most can be undone."
+l3 = "Guided Git front-end."
+l4 = "Welcome"
+
+["welcome.level"]
+l1 = "Pick how much help you want. Basecamp explains everything in plain words and asks before every change. Summit shows only the command. You can change this at any time."
+l2 = "Help verbosity and feature set. Changeable any time from the toolbar."
+l3 = "Starting level."
+l4 = "Level"
+
+["welcome.identity"]
+l1 = "Every snapshot records who made it. Git has no name and email for you yet. Type them now, or Sherpa for Git will ask before your first snapshot. They are saved in Git's settings for all your projects. If you will share work on GitHub, use the email address of your GitHub account."
+l2 = "Git has no user.name/user.email yet. Set them now (global) or when you first commit."
+l3 = "Set user.name / user.email (global)."
+l4 = "Identity"
+
+["welcome.tour"]
+l1 = "Makes a small practice project, separate from your own work, and walks you through the eight steps on it. It takes about two minutes. You can take the tour again later from the Help menu."
+l2 = "Create a throw-away practice repository and walk the workflow on it."
+l3 = "Practice repository + tour."
+l4 = "Tour"
+
+["ui.help_menu"]
+l1 = "Help menu: the welcome window (to change your level or name), the guided tour on the practice project, the User Guide, and information about Sherpa for Git."
+l2 = "Welcome window, guided tour, User Guide, About."
+l3 = "Help: welcome, tour, guide, about."
+l4 = "Help"
+
+["tour.next"]
+l1 = "Go to the next part of the tour."
+l2 = "Next tour page."
+l3 = "Next."
+l4 = "Next"
+
+["tour.back"]
+l1 = "Go back to the previous part of the tour."
+l2 = "Previous tour page."
+l3 = "Back."
+l4 = "Back"
+
+["tour.close"]
+l1 = "Stop the tour. The practice project stays open, so you can keep trying things. Take the tour again any time from the Help menu."
+l2 = "End the tour; the practice project stays open."
+l3 = "End tour."
+l4 = "Close"
+
+["tour.intro"]
+l1 = "Sherpa for Git has opened a practice project for you. Nothing in it matters, so try anything. On the left is the workflow rail: the steps you normally take, in order, from top to bottom. The step marked ▶ is the one Sherpa for Git suggests next. On the right, the help panel explains whatever you point at. Press Next to walk through the steps."
+l2 = "A practice repository is open. The rail on the left lists the workflow steps; ▶ marks the suggested next one. The right-hand panel explains whatever you point at."
+l3 = "Practice repository open. Rail = workflow; ▶ = suggested step; right panel = context help."
+l4 = "Practice repo open. Rail, ▶ suggestion, help panel."
+
+["tour.1"]
+l1 = "Get a project. Every piece of work starts here: you create a new project, download (clone) one from a site such as GitHub, or open one that is already on your computer. Right now the practice project is open. When you are ready for real work, come back here and choose Create a new project or Open."
+l2 = "Create, clone or open a repository. The practice repository is open now; recent projects are listed here."
+l3 = "Init / clone / open. Practice repo is current."
+l4 = "Repository."
+
+["tour.2"]
+l1 = "Choose where to work. A project can have several branches, separate lines of work, so you can try an idea without touching the main version. The practice project has one branch, main. Try it later: type a name such as try-idea and press Start a new branch."
+l2 = "Branches. The practice repository has only main; start one to try branching."
+l3 = "Branches: create, switch, rename, delete."
+l4 = "Branches."
+
+["tour.3"]
+l1 = "Make changes. You edit files with your usual programs; Sherpa for Git notices. In the practice project, notes.txt has been changed and ideas.txt is new. Click notes.txt: the line shown in green was added since the last snapshot. Lines shown in red would be lines that were removed."
+l2 = "Working tree changes. notes.txt is modified and ideas.txt is untracked; select one to see its diff."
+l3 = "Status + diff. notes.txt modified, ideas.txt untracked."
+l4 = "Working tree."
+
+["tour.4"]
+l1 = "Pick what to save. Your next snapshot holds only the changes you pick here (this is called staging). Try it: click notes.txt in the list on the left, then press Add to the next snapshot. It moves to the list on the right. You can do the same with ideas.txt, or press Add everything."
+l2 = "Stage changes for the next commit. Try staging notes.txt, then ideas.txt."
+l3 = "Index. Stage notes.txt / ideas.txt."
+l4 = "Index."
+
+["tour.5"]
+l1 = "Save a snapshot. Write one short line saying what you did, for example \"Add tea to the list\", and press Save snapshot. That is a commit: a permanent point in the project's history you can always come back to. The first time, Sherpa for Git asks for your name and email."
+l2 = "Commit the staged changes with a summary line (and optional detail)."
+l3 = "Commit."
+l4 = "Commit."
+
+["tour.6"]
+l1 = "Share & update. Snapshots stay on your computer until you send them to an online copy, such as a repository on GitHub. The practice project has no online copy, so this step only offers to connect one. For your own projects, the User Guide chapter \"Connecting to GitHub\" walks you through it."
+l2 = "Fetch, pull and push. The practice repository has no remote; see \"Connecting to GitHub\" in the User Guide."
+l3 = "Remotes. None configured in the practice repo."
+l4 = "Sync."
+
+["tour.7"]
+l1 = "Combine work. When two lines of work (branches) need to come together, this step merges them. If the same lines were changed in both, Sherpa for Git shows both versions side by side and helps you choose. Starting a merge is a Trekker feature, but help with conflicts appears at every level whenever one happens."
+l2 = "Merge a branch (and rebase from Climber). The guided conflict resolver appears whenever a conflict exists."
+l3 = "Merge, rebase, conflict resolver."
+l4 = "Combine."
+
+["tour.8"]
+l1 = "Look back & undo. Every snapshot is listed here, newest first. Click one to see what changed in it. The practice project already has one snapshot, \"Start the practice project\", plus any you just made. Remember too the Undo last action button in the toolbar: it reverses the last thing Sherpa for Git did, wherever Git allows it."
+l2 = "History graph, snapshot details and reverting. Undo last action is in the toolbar."
+l3 = "History graph; revert, cherry-pick, reset."
+l4 = "History."
+
+["tour.done"]
+l1 = "That's the whole workflow: get a project, choose a branch, make changes, pick them, save a snapshot, share. Keep playing with the practice project as long as you like. When you are ready, go to step 1 and open or create your own project. The Help menu has this tour, the welcome window and the full User Guide."
+l2 = "Done. Keep experimenting, then open your own project from step 1. Tour and guide are in the Help menu."
+l3 = "Tour complete."
+l4 = "Done."

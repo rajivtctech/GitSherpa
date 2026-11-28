@@ -15,12 +15,27 @@ A guided, workflow-first desktop GUI for Git, for everyone from complete beginne
 - **Real Git underneath.** It drives your installed `git`, so it works alongside the command
   line and any other tool.
 
-**Status:** M5. All eight steps work for beginners, and the Climber/Summit tools are in:
-line-by-line staging, rebase and interactive rebase, cherry-pick, reset, the reflog
-("Recent positions"), remotes, bisect, worktrees, submodules, `.gitignore` and config editors,
-and a raw command box. Diffs are syntax-highlighted, and a sign-in window appears when Git needs
-credentials. Next: the User Guide and release builds (M6). See [SPEC.md](SPEC.md) for the full specification and
-milestones.
+![Sherpa for Git: the conflict resolver at Basecamp level](docs/user-guide/images/conflict.png)
+
+## Download
+
+Standalone builds for **Windows 10/11** and **Linux x86-64** are on the
+[Releases page](https://github.com/rajivtctech/GitSherpa/releases), with the User Guide as PDF
+(A4, A5 and B5). Git 2.30 or newer must be installed. Windows: unzip and run `gitsherpa.exe`.
+Linux: unpack and run `./install.sh`. Check any build with `gitsherpa --self-test`.
+
+## User Guide
+
+The [User Guide](docs/user-guide/USER_GUIDE.md) starts from zero (what Git is, installing,
+the first-run tour) and goes up to rebase, bisect and the full command reference. It covers
+*Connecting to GitHub* and has a troubleshooting chapter. On first start, a welcome window
+offers a 2-minute guided tour on a practice project.
+
+| Basecamp help | Summit help |
+|---|---|
+| ![](docs/user-guide/images/help-level1.png) | ![](docs/user-guide/images/help-level4.png) |
+
+**Status:** 0.1.0, the first release. All milestones M0–M6 in [SPEC.md](SPEC.md) are done.
 
 ## Run from source
 
@@ -32,6 +47,15 @@ python3 -m venv .venv
 ```
 
 Requires Python 3.12+ and Git 2.30+.
+
+## Building
+
+- Binaries: `pyinstaller --clean --noconfirm packaging/gitsherpa.spec`. GitHub Actions
+  (`.github/workflows/release.yml`) builds both platforms on every push, self-tests them, and
+  publishes a release for each `v*` tag.
+- User Guide: `docs/tools/gen_reference.py` regenerates the reference chapters from the code,
+  `docs/tools/make_screenshots.py WORKDIR` re-renders the screenshots, and
+  `docs/user-guide/build_guide.sh` builds the HTML and PDFs (needs pandoc and WeasyPrint).
 
 ## Help text
 

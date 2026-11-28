@@ -1,0 +1,2968 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Sherpa for Git — User Guide</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Sherpa for Git — User Guide</h1>
+<p class="subtitle">From your first snapshot to interactive rebase</p>
+</header>
+<h1 id="sherpa-for-git-user-guide">Sherpa for Git — User Guide</h1>
+<p><em>For Sherpa for Git 0.1. This guide starts from zero: no knowledge
+of Git or version control is assumed. Read Part I from the beginning if
+Git is new to you. If you already use Git, skim Part I, then go to the
+part you need: everyday work in Part II, power tools in Part III,
+reference tables in Part IV.</em></p>
+<p><strong>Contents</strong></p>
+<ul>
+<li>Part I — Getting started
+<ol type="1">
+<li>What Git is, and what Sherpa for Git does</li>
+<li>Installing</li>
+<li>First start: the welcome window and the tour</li>
+<li>The main window</li>
+<li>The four levels</li>
+<li>How Sherpa for Git keeps you safe</li>
+</ol></li>
+<li>Part II — The everyday workflow
+<ol start="7" type="1">
+<li>Step 1: Get a project</li>
+<li>Step 2: Choose where to work (branches)</li>
+<li>Step 3: Make changes</li>
+<li>Step 4: Pick what to save</li>
+<li>Step 5: Save a snapshot</li>
+<li>Step 6: Share &amp; update, including <strong>Connecting to
+GitHub</strong></li>
+<li>Step 7: Combine work, and resolving conflicts</li>
+<li>Step 8: Look back &amp; undo</li>
+</ol></li>
+<li>Part III — Advanced tools (Trekker, Climber and Summit)
+<ol start="15" type="1">
+<li>Stash and labels</li>
+<li>Line-by-line staging</li>
+<li>Rebase, cherry-pick and moving a branch</li>
+<li>Interactive rebase: rewriting history</li>
+<li>Recent positions: the reflog</li>
+<li>Managing remotes</li>
+<li>Bisect: finding the snapshot that broke something</li>
+<li>Worktrees and submodules</li>
+<li>.gitignore and settings</li>
+<li>The command box</li>
+</ol></li>
+<li>Part IV — Reference
+<ol start="25" type="1">
+<li>Troubleshooting, including <strong>Dubious ownership</strong></li>
+<li>Error messages explained</li>
+<li>Every button: command reference</li>
+<li>Every button, explained</li>
+<li>Glossary</li>
+<li>Files, settings, privacy and uninstalling</li>
+</ol></li>
+</ul>
+<hr />
+<h1 id="part-i-getting-started">Part I — Getting started</h1>
+<h2 id="what-git-is-and-what-sherpa-for-git-does">1. What Git is, and
+what Sherpa for Git does</h2>
+<h3 id="the-problem-git-solves">1.1 The problem Git solves</h3>
+<p>Anyone who has saved <code>report-final.docx</code>, then
+<code>report-final-2.docx</code>, then
+<code>report-really-final.docx</code> has done version control by hand.
+It works until you need to know <em>what</em> changed between two of
+those copies, or which copy has the paragraph you deleted last Tuesday,
+or how to combine your copy with the one a colleague edited at the same
+time.</p>
+<p><strong>Git</strong> does this properly. It keeps the complete
+history of a folder of files: every saved state, who saved it, when, and
+a note saying why. You can look at any earlier state, compare two states
+line by line, undo a change made weeks ago without losing what came
+after, and work on two ideas at once without the ideas getting in each
+other’s way. Git is used for program code, but it works for any text:
+websites, documentation, configuration files, notes, LaTeX papers, KiCad
+designs, recipes.</p>
+<h3 id="six-words-you-need">1.2 Six words you need</h3>
+<p>You will meet these words everywhere. Each is in the Glossary
+(Chapter 29) too.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Repository</strong> (“repo”, “project”)</td>
+<td>A folder whose history Git looks after. Git keeps that history in a
+hidden <code>.git</code> folder inside it.</td>
+</tr>
+<tr>
+<td><strong>Commit</strong> (“snapshot”)</td>
+<td>A saved state of the whole project, with a short message, your name
+and the time. Sherpa for Git says <em>snapshot</em> at Basecamp level
+and <em>commit</em> at higher levels. They are the same thing.</td>
+</tr>
+<tr>
+<td><strong>Staging</strong> (“picking”)</td>
+<td>Choosing which of your changes go into the next snapshot. You don’t
+have to save everything at once.</td>
+</tr>
+<tr>
+<td><strong>Branch</strong></td>
+<td>A separate line of work. You can try an idea on a branch while the
+main version (usually called <code>main</code>) stays untouched.</td>
+</tr>
+<tr>
+<td><strong>Remote</strong> (“online copy”)</td>
+<td>Another copy of the repository, usually on a website such as GitHub,
+GitLab or Codeberg, or on a server at work. You <em>push</em> (share)
+your snapshots to it and <em>pull</em> (get) other people’s from
+it.</td>
+</tr>
+<tr>
+<td><strong>Merge</strong> (“combine”)</td>
+<td>Bringing the changes from one branch into another.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-sherpa-for-git-adds">1.3 What Sherpa for Git adds</h3>
+<p>Git itself is a command-line program, and its commands are famously
+hard to learn. Sherpa for Git is a window on top of it, built around
+three ideas:</p>
+<ol type="1">
+<li><strong>The workflow is the menu.</strong> The left side of the
+window is a list of the steps people actually take, in order: get a
+project, choose a branch, make changes, pick them, save a snapshot,
+share. A ▶ arrow marks the step you most likely need next.</li>
+<li><strong>Everything explains itself.</strong> Point at any button,
+list or box, or move to it with the Tab key, and the help panel on the
+right says what it will do before you click. How much it says depends on
+the <strong>level</strong> you choose, from Basecamp (everything
+explained in plain words) to Summit (just the command).</li>
+<li><strong>Nothing is hidden, and almost everything can be
+undone.</strong> Every action shows the exact Git command it will run,
+and the command log at the bottom records every command and Git’s reply.
+Before anything risky, Sherpa for Git saves a hidden backup, and
+<strong>Undo last action</strong> in the toolbar reverses the last thing
+it did wherever Git allows.</li>
+</ol>
+<p>Sherpa for Git runs the real <code>git</code> program installed on
+your computer. Your repositories stay ordinary Git repositories. You can
+use Sherpa for Git, the command line, your editor’s Git support and any
+other Git tool on the same project, in any mix, at any time.</p>
+<blockquote>
+<p><strong>About the name.</strong> Sherpa for Git is an independent
+project. Git and the Git logo are trademarks of Software Freedom
+Conservancy, and Sherpa for Git is not affiliated with or endorsed by
+the Git project or Software Freedom Conservancy. In the program and in
+this guide, “Sherpa” on its own means Sherpa for Git.</p>
+</blockquote>
+<h2 id="installing">2. Installing</h2>
+<p>Sherpa for Git needs <strong>Git 2.30 or newer</strong>. It is a
+separate download on Windows and is usually already installed on
+Linux.</p>
+<h3 id="install-git-first">2.1 Install Git first</h3>
+<ul>
+<li><strong>Windows:</strong> download <em>Git for Windows</em> from <a
+href="https://git-scm.com/download/win"
+class="uri">https://git-scm.com/download/win</a> and run the installer.
+The default answers are fine. Make sure <em>Git Credential Manager</em>
+stays selected: it is what signs you in to GitHub (see Connecting to
+GitHub, §12.2).</li>
+<li><strong>Linux (Debian, Ubuntu, Mint):</strong>
+<code>sudo apt install git</code></li>
+<li><strong>Linux (Fedora):</strong>
+<code>sudo dnf install git</code></li>
+<li><strong>Linux (Arch):</strong> <code>sudo pacman -S git</code></li>
+<li><strong>macOS:</strong> run <code>git --version</code> in Terminal.
+If Git is missing, macOS offers to install the command-line tools.</li>
+</ul>
+<p>Check it worked by opening a terminal (on Windows, <em>Git Bash</em>
+or <em>Command Prompt</em>) and typing <code>git --version</code>. You
+should see something like <code>git version 2.47.1</code>.</p>
+<h3 id="install-sherpa-for-git">2.2 Install Sherpa for Git</h3>
+<p>Download the file for your system from the project’s
+<strong>Releases</strong> page, <a
+href="https://github.com/rajivtctech/GitSherpa/releases"
+class="uri">https://github.com/rajivtctech/GitSherpa/releases</a>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SherpaForGit-windows-x64.zip</code></td>
+<td>Windows 10 and 11, 64-bit</td>
+</tr>
+<tr>
+<td><code>SherpaForGit-linux-x86_64.tar.gz</code></td>
+<td>Linux on 64-bit PCs (glibc 2.35 or newer: Ubuntu 22.04, Debian 12,
+Fedora 36 and later)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Windows.</strong> Unzip the file, for example into
+<code>C:\Users\&lt;you&gt;\Programs\SherpaForGit</code>, and
+double-click <code>gitsherpa.exe</code>. The program isn’t code-signed
+yet, so on first start Windows SmartScreen may say <em>“Windows
+protected your PC”</em>. Click <strong>More info</strong>, then
+<strong>Run anyway</strong>. To get a Start-menu entry, right-click
+<code>gitsherpa.exe</code> and choose <strong>Pin to Start</strong>.</p>
+<p><strong>Linux.</strong> Unpack the archive and run the installer
+script from the folder it makes:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> xzf SherpaForGit-linux-x86_64.tar.gz</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> SherpaForGit-linux-x86_64</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span></span></code></pre></div>
+<p><code>install.sh</code> copies the program to
+<code>~/.local/bin/gitsherpa</code> and adds a menu entry with an icon
+for your user only (no administrator rights needed). You can also skip
+the installer and run <code>./gitsherpa</code> straight from the
+folder.</p>
+<p><strong>From source (any system with Python 3.12 or
+newer):</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/rajivtctech/GitSherpa.git</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> GitSherpa</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/pip</span> install .          <span class="co"># on Windows: .venv\Scripts\pip install .</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/gitsherpa</span>              <span class="co"># on Windows: .venv\Scripts\gitsherpa</span></span></code></pre></div>
+<h3 id="check-the-installation">2.3 Check the installation</h3>
+<p><code>gitsherpa --self-test</code> checks that everything works
+without touching any of your files: it finds Git, loads the help, builds
+a practice project in a temporary folder, checks the sign-in helper and
+opens the main window. It prints a report ending in
+<code>RESULT: PASS</code>. On Windows, where the program has no console,
+give it a file name for the report:
+<code>gitsherpa.exe --self-test report.txt</code>.
+<code>gitsherpa --version</code> prints the version number.</p>
+<h3 id="opening-a-project-from-the-command-line">2.4 Opening a project
+from the command line</h3>
+<p><code>gitsherpa /path/to/project</code> starts Sherpa for Git with
+that project open.</p>
+<h2 id="first-start-the-welcome-window-and-the-tour">3. First start: the
+welcome window and the tour</h2>
+<figure>
+<img src="images/welcome.png" alt="The welcome window on first start" />
+<figcaption aria-hidden="true">The welcome window on first
+start</figcaption>
+</figure>
+<p>The first time you start Sherpa for Git, the welcome window appears.
+It does four things:</p>
+<ol type="1">
+<li><strong>Checks Git.</strong> You should see <em>✓ Git 2.xx
+found</em>. If it says Git was not found, install Git (§2.1) and start
+Sherpa for Git again. If your Git is older than 2.30, it still runs, but
+some features may fail. Update Git when you can.</li>
+<li><strong>Asks how much help you want.</strong> Pick one of the four
+levels. Click each one to read what it means. <strong>If Git is new to
+you, choose Basecamp.</strong> You can change the level at any time from
+the toolbar, and changing it never alters your project, only how much
+Sherpa explains and which tools it shows. Chapter 5 describes the levels
+in detail.</li>
+<li><strong>Asks for your name and email,</strong> if Git doesn’t know
+them yet. Every snapshot records who made it. If you will share work on
+GitHub, use the email address of your GitHub account, so GitHub links
+your snapshots to you. You can leave this empty: Sherpa will ask again
+before your first snapshot. The name and email are stored in Git’s own
+settings (<code>~/.gitconfig</code>), so command-line Git and other
+tools use them too.</li>
+<li><strong>Offers the 2-minute tour,</strong> on a practice
+project.</li>
+</ol>
+<p>Press <strong>Start</strong> to continue, or <strong>Skip</strong> to
+go straight to the main window. The welcome window appears only once.
+Open it again any time from <strong>Help ▸ Welcome and
+level…</strong>.</p>
+<h3 id="the-practice-project-and-the-guided-tour">3.1 The practice
+project and the guided tour</h3>
+<figure>
+<img src="images/tour-intro.png" alt="The guided tour card" />
+<figcaption aria-hidden="true">The guided tour card</figcaption>
+</figure>
+<p>If you leave <em>Open a practice project and take the 2-minute
+tour</em> ticked, Sherpa for Git makes a small practice project and
+opens it. It contains:</p>
+<ul>
+<li>one snapshot already saved, <em>“Start the practice
+project”</em>;</li>
+<li><code>notes.txt</code>, a shopping list with one line added since
+that snapshot;</li>
+<li><code>ideas.txt</code>, a new file Git hasn’t seen before.</li>
+</ul>
+<p>A small <strong>tour card</strong> then walks you through the eight
+steps. Each page selects a step on the rail and tells you what to look
+at and what to try there: see what changed in <code>notes.txt</code>,
+pick it for the next snapshot, save the snapshot. Use <strong>Next
+▶</strong> and <strong>◀ Back</strong> to move through the tour and
+<strong>Close tour</strong> to stop. The practice project stays open, so
+you can keep experimenting.</p>
+<figure>
+<img src="images/practice-changes.png"
+alt="Step 3 of the tour, on the practice project" />
+<figcaption aria-hidden="true">Step 3 of the tour, on the practice
+project</figcaption>
+</figure>
+<p>The practice project lives in Sherpa’s own data folder (see Chapter
+30), away from your real work. Nothing in it matters: change it, break
+it, delete it. <strong>Help ▸ Guided tour</strong> opens it again with
+the tour. <strong>Help ▸ Start the practice project again</strong>
+throws it away and makes a fresh one.</p>
+<h2 id="the-main-window">4. The main window</h2>
+<figure>
+<img src="images/changes.png"
+alt="The main window, showing step 3 with a changed file selected" />
+<figcaption aria-hidden="true">The main window, showing step 3 with a
+changed file selected</figcaption>
+</figure>
+<p>The window has five areas.</p>
+<p><strong>The toolbar</strong> (top), from left to right:</p>
+<ul>
+<li><strong>Open project…</strong> goes to step 1, where you create,
+copy or open a project.</li>
+<li><strong>Branch: main</strong> shows the branch you are on. Click it
+to go to step 2.</li>
+<li><strong>Refresh</strong> reads the project again. You rarely need
+it: Sherpa notices changes to your files by itself, and refreshes
+whenever you switch back to its window.</li>
+<li><strong>Level</strong> chooses Basecamp, Trekker, Climber or
+Summit.</li>
+<li><strong>Undo last action</strong> reverses the last thing Sherpa did
+to your project, where Git allows it. Its label says what it would undo,
+for example <em>Undo: Save snapshot</em>. Chapter 6 explains how it
+works.</li>
+<li><strong>Command log</strong> shows or hides the log at the
+bottom.</li>
+<li><strong>Settings</strong> sets your name and email.</li>
+<li><strong>Help</strong> opens the welcome window, the guided tour,
+this guide (online) and <em>About</em>.</li>
+</ul>
+<p><strong>The workflow rail</strong> (left) lists the steps. Each step
+can show a badge underneath, such as <em>2 changed</em> or <em>↑1</em>
+(one snapshot not shared yet). The <strong>▶</strong> marks the step
+Sherpa suggests next, worked out from the state of your project. If you
+have unsaved changes it points at <em>Pick what to save</em>. With
+picked changes it points at <em>Save a snapshot</em>. With snapshots not
+yet shared it points at <em>Share &amp; update</em>. During a conflict
+it points at <em>Combine work</em>. At Trekker level and above, an
+<strong>Advanced</strong> entry at the bottom opens the advanced drawer
+(Part III).</p>
+<p><strong>The step workspace</strong> (centre) holds the lists, buttons
+and viewers for the selected step. Each step begins with a short
+explanation, as long or short as your level asks for.</p>
+<p><strong>The help panel</strong> (right) explains whatever you point
+at or select. Hover over anything, or move through the window with the
+<strong>Tab</strong> key, and the panel says what it does, the Git
+command it will run, and whether that can be undone. Underlined words
+are Git terms: click one to read its glossary entry, and
+<strong>Glossary</strong> at the bottom lists them all. You never need
+the mouse to read help: keyboard focus shows it too.</p>
+<p><strong>The command log</strong> (bottom) records every Git command
+Sherpa runs for you and what Git replied, with the exit code and the
+time taken. Background checks that succeed are kept out of the log so it
+stays readable. It is the easiest way to learn real Git: watch what each
+button does.</p>
+<p><strong>The banner.</strong> When your project is in a notable
+situation, a coloured banner appears above the workspace. It explains
+the situation and offers one or two buttons. Situations include a merge
+stopped by a conflict, a half-finished rebase or revert, a “detached
+HEAD” (you are looking at an old snapshot rather than a branch), your
+branch and the online copy having both moved on, and a bisect in
+progress.</p>
+<figure>
+<img src="images/conflict.png" alt="A banner during a conflict" />
+<figcaption aria-hidden="true">A banner during a conflict</figcaption>
+</figure>
+<h2 id="the-four-levels">5. The four levels</h2>
+<p>The level controls three things: <strong>how much the help
+says</strong>, <strong>how often Sherpa asks before acting</strong>, and
+<strong>which tools are shown</strong>.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th><strong>Basecamp</strong></th>
+<th><strong>Trekker</strong></th>
+<th><strong>Climber</strong></th>
+<th><strong>Summit</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who it’s for</td>
+<td>You’ve never used version control</td>
+<td>You know the basics and are still learning</td>
+<td>You use Git every day</td>
+<td>You’re an expert</td>
+</tr>
+<tr>
+<td>Help text</td>
+<td>Plain words: what happens, an everyday comparison, what changes,
+what doesn’t, how to undo</td>
+<td>Two or three sentences, the command, linked terms</td>
+<td>One line and the command</td>
+<td>The command</td>
+</tr>
+<tr>
+<td>Asks before</td>
+<td>anything that changes something</td>
+<td>anything that touches the online copy, and anything risky</td>
+<td>only risky (destructive) actions</td>
+<td>only risky actions, and you may switch even those off one by
+one</td>
+</tr>
+<tr>
+<td>“Don’t ask again”</td>
+<td>not offered</td>
+<td>not offered</td>
+<td>for ordinary actions</td>
+<td>for every action, including destructive ones</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>the eight workflow steps, conflict help</td>
+<td>+ rename and delete branches, fix the last snapshot, merge, reverse
+a snapshot, stash, labels (tags)</td>
+<td>+ rebase, cherry-pick, line staging, reset, recent positions
+(reflog), remotes, .gitignore and settings editors</td>
+<td>+ interactive rebase, bisect, worktrees, submodules, command
+box</td>
+</tr>
+</tbody>
+</table>
+<p>Here is the same button, <em>Add to the next snapshot</em>, explained
+at Basecamp and at Summit:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Basecamp</th>
+<th>Summit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="images/help-level1.png" alt="Help at Basecamp" /></td>
+<td><img src="images/help-level4.png" alt="Help at Summit" /></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Which level should I choose?</strong> Start lower than you
+think. The extra help costs nothing, and you can move up as soon as it
+starts to feel slow. Higher levels show more tools, and fewer questions
+mean fewer chances to stop and think before something risky. Some
+situations, such as conflicts, are explained fully at every level
+whenever they happen.</p>
+<h2 id="how-sherpa-for-git-keeps-you-safe">6. How Sherpa for Git keeps
+you safe</h2>
+<h3 id="confirmation-cards">6.1 Confirmation cards</h3>
+<figure>
+<img src="images/confirm-basecamp.png"
+alt="A confirmation card at Basecamp" />
+<figcaption aria-hidden="true">A confirmation card at
+Basecamp</figcaption>
+</figure>
+<p>When an action needs confirming at your level, a <strong>confirmation
+card</strong> appears. It says, in your level’s words, what is about to
+happen, what will change and what won’t, shows the exact Git command,
+and says how to undo it, or warns plainly when it
+<strong>cannot</strong> be undone (for example, after sharing snapshots
+online). Press the action button to go ahead, or
+<strong>Cancel</strong>.</p>
+<p>Actions that can lose work, such as <em>Throw away changes</em>, are
+marked in red. They always ask first, at every level, unless at Summit
+you tick <em>Don’t ask again</em> for that particular action.</p>
+<figure>
+<img src="images/confirm-discard-climber.png"
+alt="Confirming a destructive action at Climber level" />
+<figcaption aria-hidden="true">Confirming a destructive action at
+Climber level</figcaption>
+</figure>
+<h3 id="automatic-backups">6.2 Automatic backups</h3>
+<p>Before any action that could destroy work, Sherpa saves a hidden
+backup:</p>
+<ul>
+<li><strong>Uncommitted changes</strong> (for example before <em>Throw
+away changes</em> or a hard reset) are saved as a stash-like snapshot
+under a private name,
+<code>refs/gitsherpa/backup/&lt;date-time&gt;-&lt;action&gt;</code>.
+These backups live only in your repository. They are never pushed online
+and don’t appear in your history or branch list.</li>
+<li>Before the very first snapshot of a project, Git has nothing to
+attach a backup to, so the files are copied to
+<code>.git/gitsherpa/backup</code> instead.</li>
+<li>Deleted stash entries and labels are pinned the same way, so Undo
+can bring them back.</li>
+</ul>
+<p>Backups are removed automatically after <strong>30 days</strong>,
+each time you open the project.</p>
+<h3 id="undo-last-action">6.3 Undo last action</h3>
+<p><strong>Undo last action</strong> reverses the last thing Sherpa did,
+using the method that fits:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>You did…</th>
+<th>Undo…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>picked or un-picked files or lines</td>
+<td>puts the “next snapshot” list back exactly as it was</td>
+</tr>
+<tr>
+<td>saved a snapshot</td>
+<td>takes the snapshot back out, keeping all its changes picked
+(<code>reset --soft</code>)</td>
+</tr>
+<tr>
+<td>threw away changes, or did a hard reset</td>
+<td>restores the files from the automatic backup</td>
+</tr>
+<tr>
+<td>got updates, merged, reversed, rebased, cherry-picked</td>
+<td>moves the branch back to where it was, keeping any later edits
+(<code>reset --keep</code>)</td>
+</tr>
+<tr>
+<td>resolved a conflicted file</td>
+<td>puts the conflict back so you can choose again</td>
+</tr>
+<tr>
+<td>created, renamed or deleted a branch or label; deleted a stash
+entry; changed a remote or a setting</td>
+<td>restores it</td>
+</tr>
+</tbody>
+</table>
+<p>Undo is careful. If your project has changed since the action, for
+example because you made a snapshot from the command line in between,
+Undo refuses rather than guess, and explains why. Undo also stops at
+actions that cannot be reversed, such as <em>Share my snapshots</em>:
+once something has been sent online, other people may already have it.
+Undo then explains this instead of quietly reaching past it to something
+older.</p>
+<p>For anything else, the <strong>Recent positions</strong> tab (Chapter
+19) is the full safety net. Git remembers every place your branch has
+been for months, so a “lost” snapshot can almost always be found
+again.</p>
+<h3 id="what-sherpa-for-git-never-does">6.4 What Sherpa for Git never
+does</h3>
+<ul>
+<li>It never uses <code>git push --force</code>. When a push has to
+replace history, it uses <code>--force-with-lease</code>, which refuses
+if someone else has pushed in the meantime.</li>
+<li>It never stores passwords or tokens. Signing in goes through Git’s
+own credential helpers or your SSH agent (§12.2).</li>
+<li>It sends nothing over the network itself: no telemetry, no update
+checks. The only network traffic is what Git does when you clone, check
+for updates, get updates or share.</li>
+</ul>
+<hr />
+<h1 id="part-ii-the-everyday-workflow">Part II — The everyday
+workflow</h1>
+<p>The eight steps in the rail follow the order of a normal day’s work.
+You don’t have to visit them in order. The rail is there so you always
+know where you are and what usually comes next.</p>
+<pre><code> 1 Get a project ─► 2 Choose a branch ─► 3 Make changes ─► 4 Pick what to save ─► 5 Save a snapshot ─► 6 Share &amp; update
+                                               ▲                                                            │
+                                               └──────────────────────── repeat ────────────────────────────┘
+ 7 Combine work: when two lines of work need to come together        8 Look back &amp; undo: any time</code></pre>
+<h2 id="step-1-get-a-project">7. Step 1: Get a project</h2>
+<figure>
+<img src="images/main-empty.png" alt="Step 1 with no project open" />
+<figcaption aria-hidden="true">Step 1 with no project open</figcaption>
+</figure>
+<p>Everything starts with a project folder that Git looks after. Step 1
+offers three ways to get one, and lists your <strong>recent
+projects</strong> underneath (double-click one to open it).</p>
+<h3 id="create-a-new-project">7.1 Create a new project</h3>
+<p><strong>Create a new project</strong> asks for a folder and runs
+<code>git init</code> there. Use it for a brand-new piece of work, or
+for an existing folder of files you want Git to start looking after: the
+files stay exactly where they are, and Git adds its hidden
+<code>.git</code> folder. Nothing is shared online until you choose to
+(step 6).</p>
+<p><em>Tip:</em> before your first snapshot, think about files that
+should never be in history: passwords, <code>.env</code> files, build
+output, large videos. At Climber level, <em>Advanced ▸ Ignore &amp;
+settings</em> has starter <code>.gitignore</code> templates (Chapter
+23). At lower levels, simply don’t pick those files.</p>
+<h3 id="copy-a-project-from-the-internet-clone">7.2 Copy a project from
+the internet (clone)</h3>
+<figure>
+<img src="images/clone.png" alt="The clone window" />
+<figcaption aria-hidden="true">The clone window</figcaption>
+</figure>
+<p><strong>Copy a project from the internet</strong> downloads an
+existing repository with its whole history. Paste the project’s web
+address, for example
+<code>https://github.com/someone/project.git</code>. On GitHub, the
+green <strong>Code</strong> button shows it. Choose the folder to put
+the copy in. Sherpa suggests a name for the new folder from the address,
+and shows exactly where the copy will go. A progress window shows Git’s
+progress and has a <strong>Cancel</strong> button.</p>
+<p>For a private repository, Git will need to sign you in. See
+Connecting to GitHub (§12.2).</p>
+<h3 id="open-a-project-on-this-computer">7.3 Open a project on this
+computer</h3>
+<p><strong>Open a project on this computer</strong> opens a folder that
+is already a Git repository, for example one you cloned on the command
+line. You can pick any folder inside the project: Sherpa finds the top.
+If the folder isn’t a Git project, it says so.</p>
+<h2 id="step-2-choose-where-to-work-branches">8. Step 2: Choose where to
+work (branches)</h2>
+<figure>
+<img src="images/branches.png" alt="Step 2: branches" />
+<figcaption aria-hidden="true">Step 2: branches</figcaption>
+</figure>
+<p>A <strong>branch</strong> is a separate line of work. Every project
+starts with one, usually called <code>main</code>. Making a new branch
+before you try something means the main version stays safe: if the idea
+works, you combine it in (step 7); if it doesn’t, you switch back and
+delete the branch.</p>
+<ul>
+<li><strong>Start a new branch</strong>: type a name (short, no spaces,
+for example <code>new-recipes</code> or <code>fix-timer</code>) and
+press the button. You are moved onto the new branch straight away, and
+your uncommitted changes come with you.</li>
+<li><strong>Switch to another branch</strong>: select a branch in the
+list and press the button. The files in your folder change to match that
+branch. If you have unsaved changes that would be overwritten, Git
+refuses. At Trekker level and above, Sherpa offers to <em>put your
+changes aside</em> (stash them), switch, and tell you how to bring them
+back.</li>
+<li><strong>Rename a branch</strong> (Trekker): select it and type the
+new name.</li>
+<li><strong>Delete a finished branch</strong> (Trekker): deletes a
+branch whose work is already combined into your current branch. Git
+refuses to delete a branch with unmerged snapshots, so nothing is lost.
+Deleting can be undone.</li>
+</ul>
+<p>The list marks the current branch with ▶ and shows, for each branch,
+its online partner and how many snapshots it is ahead or behind.</p>
+<h2 id="step-3-make-changes">9. Step 3: Make changes</h2>
+<p>You edit your files with whatever programs you normally use: a text
+editor, an IDE, a word processor. Sherpa watches the project folder and
+lists every file that differs from the last snapshot:</p>
+<ul>
+<li><strong>(changed)</strong>: an existing file was edited;</li>
+<li><strong>(new)</strong>: a file Git has never seen (Git calls this
+<em>untracked</em>);</li>
+<li><strong>(deleted)</strong>: a file from the last snapshot is
+gone;</li>
+<li><strong>(renamed)</strong>: Git spotted a move;</li>
+<li><strong>(conflict)</strong>: see step 7.</li>
+</ul>
+<p>Click a file to see <strong>exactly what changed</strong> in the
+viewer on the right. Lines starting with <code>+</code> and shown in
+green were added. Lines with <code>-</code> in red were removed. The
+<code>@@ -1,3 +1,4 @@</code> lines say where in the file each block of
+changes sits. Program code is colour-highlighted for about twenty
+languages. Tick <strong>Side by side</strong> to see the old version on
+the left and the new one on the right.</p>
+<p>Buttons:</p>
+<ul>
+<li><strong>Open in editor</strong> opens the selected file in your
+system’s default program for it. <strong>Open project folder</strong>
+opens the folder in your file manager.</li>
+<li><strong>Throw away changes</strong> puts the selected changed files
+back to how they were in the last snapshot. This is the one everyday
+action that destroys work, so it is red and always confirms. A backup is
+taken first, so <strong>Undo last action</strong> brings your changes
+back.</li>
+<li><strong>Move new file to trash</strong> sends a new (untracked) file
+to your system’s Trash or Recycle Bin, where you can restore it the
+usual way.</li>
+<li><strong>Refresh</strong> reads the folder again, if a change hasn’t
+appeared yet.</li>
+</ul>
+<h2 id="step-4-pick-what-to-save">10. Step 4: Pick what to save</h2>
+<figure>
+<img src="images/stage.png"
+alt="Step 4: picking changes for the next snapshot" />
+<figcaption aria-hidden="true">Step 4: picking changes for the next
+snapshot</figcaption>
+</figure>
+<p>A snapshot doesn’t have to include every change you’ve made. Here you
+<strong>pick</strong> the changes that belong together. Git calls this
+<em>staging</em>, and the picked set is the <em>index</em>. The left
+list holds changes not yet picked. The right list holds the ones that
+will go into the next snapshot.</p>
+<ul>
+<li><strong>Add to the next snapshot</strong> moves the selected files
+to the right. Select several with Ctrl-click or Shift-click.</li>
+<li><strong>Take out of the next snapshot</strong> moves them back. Your
+edits are untouched: only the choice changes.</li>
+<li><strong>Add everything</strong> picks every change, including new
+and deleted files.</li>
+</ul>
+<p>Click a file in either list to see its changes. On the right-hand
+list, the viewer shows exactly what will be saved.</p>
+<p><strong>Why pick at all?</strong> Good snapshots each do one thing:
+“Fix the timer rounding”, not “Fix timer, add recipes, tidy README”.
+When something breaks later, small focused snapshots are much easier to
+understand and to reverse. If you changed two unrelated things, pick and
+save one, then pick and save the other.</p>
+<p>At Climber level you can pick <strong>individual lines</strong> of a
+file (Chapter 16).</p>
+<h2 id="step-5-save-a-snapshot">11. Step 5: Save a snapshot</h2>
+<figure>
+<img src="images/commit.png"
+alt="Step 5: writing the snapshot message" />
+<figcaption aria-hidden="true">Step 5: writing the snapshot
+message</figcaption>
+</figure>
+<p>The top list shows what will be saved. Write a message and press
+<strong>Save snapshot</strong>.</p>
+<p><strong>Writing a good message:</strong></p>
+<ul>
+<li>The <strong>summary</strong> is one short line, ideally under 50
+characters (Sherpa shows a counter), saying what the snapshot does,
+written as an instruction: <em>“Add a chai recipe”</em>, <em>“Fix timer
+showing 60 seconds”</em>.</li>
+<li>The optional <strong>details</strong> box, separated from the
+summary by a blank line in Git’s records, says <em>why</em>: what
+problem this solves, what you tried, anything a reader in a year’s time
+will want to know.</li>
+</ul>
+<p><strong>The first time</strong> you save a snapshot, if Git doesn’t
+know your name and email, Sherpa asks for them (§3).</p>
+<figure>
+<img src="images/identity.png"
+alt="Name and email, asked before the first snapshot" />
+<figcaption aria-hidden="true">Name and email, asked before the first
+snapshot</figcaption>
+</figure>
+<p><strong>Nothing picked?</strong> If you press Save with nothing in
+the list but you have changes, Sherpa offers to add everything
+first.</p>
+<p><strong>Fix the last snapshot</strong> (Trekker): tick <em>Fix the
+last snapshot instead of saving a new one</em> to replace the most
+recent snapshot with one that includes the current picks and the new
+message. Use it for a typo or a forgotten file. If that snapshot has
+already been shared online, Sherpa warns you: replacing shared history
+causes trouble for everyone who already has it. Making a new snapshot is
+the safer fix.</p>
+<p>Undo last action takes a snapshot back out, leaving all its changes
+picked, ready to save again.</p>
+<h2 id="step-6-share-update">12. Step 6: Share &amp; update</h2>
+<figure>
+<img src="images/sync.png"
+alt="Step 6 with one snapshot waiting to be shared" />
+<figcaption aria-hidden="true">Step 6 with one snapshot waiting to be
+shared</figcaption>
+</figure>
+<p>Snapshots stay on your computer until you send them to an
+<strong>online copy</strong> (a <em>remote</em>). This step shows which
+online copy the project uses (normally called <code>origin</code>),
+which branch yours is paired with, and how far apart they are:
+<em>↑2</em> means two of your snapshots haven’t been shared, <em>↓3</em>
+means three of the online copy’s snapshots haven’t reached you.</p>
+<ul>
+<li><strong>Check for updates</strong> (<code>git fetch</code>) asks the
+online copy what’s new without changing any of your files. The
+ahead/behind counts then show what’s waiting.</li>
+<li><strong>Get updates</strong> (<code>git pull</code>) brings the
+online snapshots down and combines them with yours. If you and someone
+else changed the same lines, this can stop with a conflict, which step 7
+resolves.</li>
+<li><strong>Share my snapshots</strong> (<code>git push</code>) sends
+your snapshots up.</li>
+<li><strong>Publish this branch</strong> appears for a branch that has
+no online partner yet. It sends the branch and pairs the two, so later
+shares and updates know where to go.</li>
+</ul>
+<p>Sherpa helps when things go wrong:</p>
+<ul>
+<li><strong>“The online copy has snapshots you don’t have.”</strong>
+Someone (perhaps you, from another computer) shared first, and Git won’t
+overwrite their work. Sherpa offers to <strong>get the updates, then
+share</strong>.</li>
+<li><strong>“Unrelated histories.”</strong> This usually means you
+created the project on GitHub <em>with</em> a README or licence file,
+and separately created it on your computer. Sherpa offers to
+<strong>combine them</strong>
+(<code>--allow-unrelated-histories</code>).</li>
+<li><strong>Sign-in problems</strong> are explained, with a pointer to
+the next section.</li>
+</ul>
+<h3 id="connect-to-an-online-copy">12.1 Connect to an online copy</h3>
+<figure>
+<img src="images/sync-connect.png"
+alt="A project with no online copy yet" />
+<figcaption aria-hidden="true">A project with no online copy
+yet</figcaption>
+</figure>
+<p>A project you created yourself has no online copy until you connect
+one. <strong>Connect to an online copy</strong> asks for the web address
+of an <em>empty</em> repository and adds it as <code>origin</code>. Then
+<strong>Publish this branch</strong> sends your work up for the first
+time.</p>
+<h3 id="connecting-to-github">12.2 Connecting to GitHub</h3>
+<p>This section walks through putting a project on GitHub for the first
+time, and signing in. GitLab, Codeberg and Bitbucket work the same way,
+with different menus.</p>
+<p><strong>1. Create an empty repository on GitHub.</strong> Sign in at
+<a href="https://github.com" class="uri">https://github.com</a>, click
+<strong>+</strong> (top right) ▸ <strong>New repository</strong>, give
+it a name, choose Public or Private, and <strong>leave every “Initialize
+this repository with…” box unticked</strong> (no README, no .gitignore,
+no licence). An empty repository joins your existing project cleanly. If
+you did tick one, that’s fine: when you first share, Sherpa will report
+<em>unrelated histories</em> and offer to combine them.</p>
+<p><strong>2. Copy its address.</strong> GitHub shows a <em>Quick
+setup</em> page. Choose <strong>HTTPS</strong> (simplest) or
+<strong>SSH</strong> (see below) and copy the address. It looks like
+<code>https://github.com/your-name/recipes.git</code> or
+<code>git@github.com:your-name/recipes.git</code>.</p>
+<p><strong>3. Connect and publish.</strong> In Sherpa, step 6 ▸
+<strong>Connect to an online copy</strong>, paste the address, then
+<strong>Publish this branch</strong>.</p>
+<p><strong>4. Sign in.</strong> GitHub has to know it’s you. There are
+two ways.</p>
+<h4 id="option-a-https-recommended-for-most-people">Option A: HTTPS
+(recommended for most people)</h4>
+<p>GitHub does <strong>not</strong> accept your account password for
+Git. You need either <em>Git Credential Manager</em>, which signs you in
+through your browser, or a <em>personal access token</em>.</p>
+<ul>
+<li><strong>Windows:</strong> Git for Windows includes Git Credential
+Manager. The first time you share, a GitHub sign-in window or browser
+page appears. Sign in once, and it remembers you. Nothing more to
+do.</li>
+<li><strong>Linux:</strong> install Git Credential Manager (<a
+href="https://github.com/git-ecosystem/git-credential-manager"
+class="uri">https://github.com/git-ecosystem/git-credential-manager</a>)
+for browser sign-in. Alternatively, use a personal access token with a
+credential helper to remember it:
+<ol type="1">
+<li>On GitHub: your picture ▸ <strong>Settings</strong> ▸
+<strong>Developer settings</strong> ▸ <strong>Personal access
+tokens</strong> ▸ <strong>Fine-grained tokens</strong> ▸
+<strong>Generate new token</strong>. Give it access to the repository
+(or all your repositories) with <strong>Contents: Read and
+write</strong> permission, and copy the token. It is shown only
+once.</li>
+<li>Tell Git to remember credentials. In a terminal:
+<code>git config --global credential.helper store</code> saves them in a
+plain file, <code>~/.git-credentials</code>, which is simple but
+readable by anyone who can read your files. On a desktop with a keyring,
+<code>git config --global credential.helper libsecret</code> is safer,
+where the helper is installed.</li>
+<li>Share from Sherpa. When Git asks, Sherpa shows a <strong>“Git needs
+to sign in”</strong> window. Enter your GitHub user name, then paste the
+<strong>token</strong> where it asks for a password. The helper
+remembers it from then on.</li>
+</ol></li>
+</ul>
+<p>When no credential helper is set for an HTTPS online copy, step 6
+shows a hint suggesting one.</p>
+<p>Sherpa’s sign-in window passes what you type straight to Git and
+never stores it. Whether it is remembered is up to your credential
+helper, just as on the command line.</p>
+<h4 id="option-b-ssh-keys">Option B: SSH keys</h4>
+<p>SSH uses a key pair on your computer instead of a password. It suits
+people who already use SSH.</p>
+<ol type="1">
+<li>Make a key, if you don’t have one:
+<code>ssh-keygen -t ed25519 -C "you@example.com"</code>. Accept the
+default file and choose a passphrase.</li>
+<li>Copy the <em>public</em> key (<code>~/.ssh/id_ed25519.pub</code>) to
+GitHub: <strong>Settings</strong> ▸ <strong>SSH and GPG keys</strong> ▸
+<strong>New SSH key</strong>.</li>
+<li>Test it: <code>ssh -T git@github.com</code> should greet you by
+name.</li>
+<li>Use the SSH address
+(<code>git@github.com:your-name/recipes.git</code>) when connecting. If
+your key has a passphrase and no SSH agent is running, Sherpa’s sign-in
+window asks for the passphrase.</li>
+</ol>
+<p><strong>Already connected with the wrong kind of address?</strong> At
+Climber level, <em>Change remote URL</em> in step 6 switches between
+HTTPS and SSH (Chapter 20).</p>
+<h2 id="step-7-combine-work-and-resolving-conflicts">13. Step 7: Combine
+work, and resolving conflicts</h2>
+<h3 id="merging-a-branch-trekker">13.1 Merging a branch (Trekker)</h3>
+<p>When the work on a branch is finished, switch to the branch you want
+to bring it <em>into</em> (usually <code>main</code>), select the
+finished branch here, and press <strong>Bring in another branch</strong>
+(<code>git merge</code>). If the two lines of work changed different
+things, Git combines them automatically and records a merge snapshot.
+Undo can reverse a merge.</p>
+<p>At Climber level, <strong>Rebase onto</strong> is offered as well
+(Chapter 17).</p>
+<h3 id="what-a-conflict-is">13.2 What a conflict is</h3>
+<p>A <strong>conflict</strong> happens when the two sides changed
+<em>the same lines</em> differently. For example, you changed “2 tsp
+sugar” to “2 tsp honey” while your colleague changed it to “1 tsp
+sugar”. Git won’t guess which is right, so it stops and asks you.
+Conflicts can come from merging a branch, from <strong>Get
+updates</strong>, and from reversing or copying snapshots. They are
+normal and nothing is lost: both versions are kept until you choose.</p>
+<h3 id="resolving-a-conflict-step-by-step">13.3 Resolving a conflict,
+step by step</h3>
+<figure>
+<img src="images/conflict.png" alt="The guided conflict resolver" />
+<figcaption aria-hidden="true">The guided conflict resolver</figcaption>
+</figure>
+<p>When a conflict happens, the banner explains it and the rail points
+at step 7, at every level. In step 7:</p>
+<ol type="1">
+<li><strong>Pick a file</strong> from <em>Files with clashes</em>.</li>
+<li><strong>Compare.</strong> <em>Yours (this branch)</em> shows your
+version of the file and <em>Theirs (coming in)</em> shows the other
+side.</li>
+<li><strong>Choose:</strong>
+<ul>
+<li><p><strong>Keep my version</strong> or <strong>Keep their
+version</strong> takes one side for the whole file; or</p></li>
+<li><p><strong>Edit the result</strong> in the lower box. Git has
+written both versions into the file between markers:</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+- 2 tsp honey
+=======
+- 1 tsp sugar
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; less-sugar</code></pre>
+<p>Edit it so it reads the way you want (perhaps
+<code>- 1 tsp honey</code>), delete the three marker lines, and press
+<strong>Save result and mark as fixed</strong>. If marker lines remain,
+Sherpa warns you before saving.</p></li>
+</ul></li>
+<li><strong>Repeat</strong> for every file in the list.</li>
+<li><strong>Finish combining</strong> records the merge. Or, at any
+point, <strong>Cancel the merge</strong> puts everything back exactly as
+it was before you started.</li>
+</ol>
+<p>If one side deleted a file the other side changed, the choice is
+simply keep the changed file or keep the deletion.</p>
+<p>Each choice can be undone with <strong>Undo last action</strong>,
+which restores the conflict for that file.</p>
+<p>The same tools finish or cancel a stopped <strong>revert</strong>
+(“Finish reversing”, “Cancel reversing”), <strong>cherry-pick</strong>
+and <strong>rebase</strong>. They appear whenever one of these is in
+progress, even one started outside Sherpa.</p>
+<h2 id="step-8-look-back-undo">14. Step 8: Look back &amp; undo</h2>
+<figure>
+<img src="images/history.png" alt="History with a merged branch" />
+<figcaption aria-hidden="true">History with a merged branch</figcaption>
+</figure>
+<p>Step 8 shows the history: every snapshot on your branch, newest
+first, with who saved it and when. The coloured graph on the left shows
+how branches split off and joined again. Labels show where branches
+(green, ▶ marks yours) and tags (purple) point. Tick <strong>Show all
+branches</strong> to include every branch. Long histories load 500
+snapshots at a time, and <strong>Show older snapshots</strong> loads
+more.</p>
+<p>Click a snapshot to see its full message, author, date and ID, and
+the files it changed. Click a file to see what changed in it.</p>
+<ul>
+<li><strong>Reverse a snapshot</strong> (Trekker,
+<code>git revert</code>) makes a <em>new</em> snapshot that undoes the
+selected one, leaving history intact. It is the safe way to undo
+something that has already been shared.</li>
+<li>At Climber level: <strong>Copy this snapshot here</strong>
+(cherry-pick) and <strong>Move branch here…</strong> (reset). At Summit:
+<strong>Rewrite history after this…</strong> (interactive rebase). See
+Part III.</li>
+</ul>
+<p><strong>Undo last action</strong> (in the toolbar) is the quick way
+to reverse what you just did. <em>Reverse a snapshot</em> is for undoing
+older work.</p>
+<hr />
+<h1 id="part-iii-advanced-tools">Part III — Advanced tools</h1>
+<p>Part III covers what appears at Trekker, Climber and Summit levels:
+the <strong>Advanced</strong> entry at the bottom of the rail, and extra
+buttons in the workflow steps. Each tool shows the help for its level,
+so this part concentrates on <em>when</em> and <em>why</em> to use
+them.</p>
+<figure>
+<img src="images/adv-stash.png"
+alt="The Advanced drawer at Summit level" />
+<figcaption aria-hidden="true">The Advanced drawer at Summit
+level</figcaption>
+</figure>
+<h2 id="stash-and-labels-trekker">15. Stash and labels (Trekker)</h2>
+<p>The <strong>Stash &amp; labels</strong> tab has two halves.</p>
+<p><strong>Put changes aside (stash).</strong> Sometimes you’re halfway
+through something and need a clean folder: to switch branch, to get
+updates, or to try a quick fix. <strong>Put changes aside</strong> saves
+all your uncommitted changes, including new files, with an optional
+note, and puts your folder back to the last snapshot. The list shows
+everything put aside, newest first. <strong>Bring back (keep
+copy)</strong> re-applies the selected entry and keeps it in the list.
+<strong>Bring back (remove copy)</strong> re-applies it and removes it
+from the list. <strong>Delete put-aside changes</strong> removes an
+entry (it is pinned by a backup first, so Undo can restore it).</p>
+<p><strong>Labels (tags).</strong> A tag is a permanent name for one
+snapshot, typically a release: <code>v1.0</code>,
+<code>first-printed-edition</code>. <strong>Label this snapshot</strong>
+labels the current snapshot, with a message. <strong>Share a
+label</strong> sends it to the online copy, because tags aren’t shared
+automatically. <strong>Remove a label</strong> deletes it locally (Undo
+restores it).</p>
+<h2 id="line-by-line-staging-climber">16. Line-by-line staging
+(Climber)</h2>
+<p>In step 4, select some lines in the diff viewer of a changed file and
+press <strong>Stage selected lines</strong>. Only those lines are
+picked. Lines you didn’t select stay as unpicked changes. With no
+selection, the button picks the whole block of changes (the
+<em>hunk</em>) under the cursor. <strong>Unstage selected lines</strong>
+does the reverse, from the picked side.</p>
+<p>This is how you split one messy editing session into several clean
+snapshots. A brand-new file is always picked whole.</p>
+<h2 id="rebase-cherry-pick-and-moving-a-branch-climber">17. Rebase,
+cherry-pick and moving a branch (Climber)</h2>
+<p><strong>Rebase onto</strong> (step 7) replays the snapshots of your
+current branch on top of another branch, as if you had started your work
+from its latest snapshot. The result is a straight history without a
+merge snapshot. Rebase <em>rewrites</em> your snapshots: never rebase
+snapshots that others already have.</p>
+<p>If a rebase stops with a conflict, the step 7 resolver handles it.
+Note that during a rebase the sides are reversed in Git’s own terms.
+Sherpa corrects for this, so <em>Yours</em> is still your work.
+<strong>Continue rebase</strong>, <strong>Skip this snapshot</strong>
+and <strong>Abort rebase</strong> finish, skip or cancel it.</p>
+<p><strong>Copy this snapshot here</strong> (step 8, cherry-pick)
+applies the changes of the selected snapshot, typically from another
+branch, onto your current branch as a new snapshot. Useful for bringing
+one fix across without merging a whole branch.</p>
+<p><strong>Move branch here…</strong> (step 8, reset) moves your current
+branch back (or forward) to the selected snapshot. A window asks what to
+do with the changes in between:</p>
+<ul>
+<li><strong>Keep everything staged</strong> (<code>--soft</code>): the
+changes stay picked, ready to save again as one snapshot. A neat way to
+squash your last few snapshots.</li>
+<li><strong>Keep the changes in my files, unstaged</strong>
+(<code>--mixed</code>).</li>
+<li><strong>Discard</strong> (<code>--hard</code>): your folder becomes
+exactly that snapshot. Destructive: uncommitted work is backed up first,
+and Undo can restore it.</li>
+</ul>
+<p>Every reset can be undone with <strong>Undo last action</strong>.</p>
+<h2 id="interactive-rebase-rewriting-history-summit">18. Interactive
+rebase: rewriting history (Summit)</h2>
+<figure>
+<img src="images/interactive-rebase.png"
+alt="The interactive rebase list" />
+<figcaption aria-hidden="true">The interactive rebase list</figcaption>
+</figure>
+<p>Select a snapshot in step 8 and press <strong>Rewrite history after
+this…</strong>. A window lists every snapshot after it, oldest at the
+top. For each one choose:</p>
+<ul>
+<li><strong>pick</strong>: keep it as it is;</li>
+<li><strong>reword</strong>: keep it, with a new message (you type it in
+the window);</li>
+<li><strong>squash</strong>: fold it into the snapshot above, combining
+both messages;</li>
+<li><strong>fixup</strong>: fold it into the snapshot above, dropping
+its message;</li>
+<li><strong>drop</strong>: remove it.</li>
+</ul>
+<p>Drag rows, or use ▲ ▼, to change the order. <strong>Rewrite</strong>
+runs the rebase. Conflicts go to step 7 as usual, and Undo reverses the
+whole rewrite. Ranges containing merge snapshots are refused, because a
+plain rebase would flatten them. As with any rebase, only rewrite
+snapshots you haven’t shared.</p>
+<h2 id="recent-positions-the-reflog-climber">19. Recent positions: the
+reflog (Climber)</h2>
+<figure>
+<img src="images/adv-reflog.png" alt="Recent positions" />
+<figcaption aria-hidden="true">Recent positions</figcaption>
+</figure>
+<p>Git keeps a private diary of every position your <code>HEAD</code>
+(your current snapshot) has had: every snapshot, switch, reset, rebase
+and merge, for about 90 days. The <strong>Recent positions</strong> tab
+lists it, newest first.</p>
+<p>It is the ultimate safety net. If a snapshot seems lost (after a
+reset, a rebase gone wrong, or a deleted branch), find the line from
+just before the mistake, select it and press <strong>Create a branch
+here</strong>. That brings the lost work back under a new branch name.
+You can also select a position and move your branch there with a
+reset.</p>
+<h2 id="managing-remotes-climber">20. Managing remotes (Climber)</h2>
+<p>At Climber level, step 6 also lists every remote with its address,
+and offers <strong>Add remote</strong> (a second online copy, for
+example a colleague’s fork called <code>upstream</code>), <strong>Rename
+remote</strong>, <strong>Change remote URL</strong> (for example to
+switch from HTTPS to SSH, or after a repository moves) and
+<strong>Remove remote</strong>. All four can be undone.</p>
+<h2 id="bisect-finding-the-snapshot-that-broke-something-summit">21.
+Bisect: finding the snapshot that broke something (Summit)</h2>
+<figure>
+<img src="images/adv-bisect.png" alt="The bisect assistant" />
+<figcaption aria-hidden="true">The bisect assistant</figcaption>
+</figure>
+<p>Something worked a while ago and is broken now, with dozens of
+snapshots in between. <strong>Bisect</strong> finds the culprit by
+halving the range each time: with 100 snapshots it takes about 7
+tests.</p>
+<ol type="1">
+<li>In <em>Advanced ▸ Bisect</em>, enter a <strong>bad</strong> snapshot
+(default <code>HEAD</code>, the current one) and a <strong>good</strong>
+one, where you know it worked (a snapshot ID, tag or branch name, or
+pick one in history). Press <strong>Start bisect</strong>.</li>
+<li>Sherpa checks out a snapshot halfway between them. Test it: run the
+program, build the document, whatever shows the problem.</li>
+<li>Press <strong>Good</strong> or <strong>Bad</strong>, or
+<strong>Skip</strong> if this snapshot can’t be tested. The tab shows
+Git’s progress, such as <em>Bisecting: 3 revisions left to test after
+this (roughly 2 steps)</em>, and the banner reminds you a bisect is
+running.</li>
+<li>When Git has narrowed it down, Sherpa shows <em>the first bad
+snapshot</em>. Look at it in step 8.</li>
+<li><strong>End bisect</strong> returns you to where you started.</li>
+</ol>
+<h2 id="worktrees-and-submodules-summit">22. Worktrees and submodules
+(Summit)</h2>
+<p><strong>Worktrees</strong> let one repository have several working
+folders at once, each on its own branch: for example, keep
+<code>main</code> building in one folder while you work on a feature in
+another, with no switching or stashing. <em>Add worktree</em> takes a
+folder and an existing or new branch. <em>Open in Sherpa</em> opens the
+selected worktree. <em>Remove worktree</em> deletes the folder after
+checking it has no unsaved changes.</p>
+<p><strong>Submodules</strong> embed another repository inside yours at
+a fixed snapshot: a shared library, say. <em>Add submodule</em> takes
+its address and a folder. <em>Update submodules</em>
+(<code>update --init --recursive</code>) fetches them all at the
+recorded snapshots, which you need after cloning a project that uses
+submodules.</p>
+<h2 id="gitignore-and-settings-climber">23. .gitignore and settings
+(Climber)</h2>
+<figure>
+<img src="images/adv-ignore.png"
+alt="The .gitignore and settings editors" />
+<figcaption aria-hidden="true">The .gitignore and settings
+editors</figcaption>
+</figure>
+<p><strong>.gitignore</strong> lists files Git should never offer to
+save: build output, editor junk, passwords. One pattern per line:
+<code>*.log</code> ignores every <code>.log</code> file,
+<code>build/</code> ignores the <code>build</code> folder,
+<code>!keep.log</code> makes an exception, and <code>#</code> starts a
+comment. Choose a <strong>template</strong> for your language or tools
+(Python, Node, Java, C/C++, Arduino/PlatformIO, KiCad, LaTeX, macOS,
+Windows, Linux, VS Code, JetBrains, and <em>Secrets</em>, which we
+recommend for every project), press <strong>Add</strong>, review the
+lines, then <strong>Save .gitignore</strong>. The <em>.gitignore</em>
+file itself should be saved in a snapshot so everyone shares it.</p>
+<p>Ignoring a file that is already in history doesn’t remove it from
+history. It only stops new changes being offered.</p>
+<p><strong>Settings</strong> lists Git’s configuration for this
+repository (<em>local</em>) and for your user (<em>global</em>). Select
+a setting to edit it, or type a key and value and press <strong>Set
+setting</strong>. <strong>Remove setting</strong> deletes it. Useful
+ones: <code>pull.rebase</code> (<code>true</code> to rebase instead of
+merge when getting updates), <code>core.autocrlf</code> (line endings on
+Windows), <code>init.defaultBranch</code>, <code>user.email</code> for
+one project only. Changes can be undone.</p>
+<h2 id="the-command-box-summit">24. The command box (Summit)</h2>
+<figure>
+<img src="images/adv-command.png" alt="The command box" />
+<figcaption aria-hidden="true">The command box</figcaption>
+</figure>
+<p>For anything Sherpa doesn’t have a button for, type a Git command in
+the <strong>Command box</strong>, without the leading <code>git</code>
+(for example <code>log --oneline -5</code> or
+<code>shortlog -sn</code>), and press <strong>Run command</strong>.
+Quoting works as in a shell. The output appears below and in the command
+log.</p>
+<p>The command box can do anything Git can, including destructive
+things, and Sherpa can’t know what a typed command will do. So Undo
+can’t reverse it, and says so. Recent positions (Chapter 19) remains
+your safety net.</p>
+<hr />
+<h1 id="part-iv-reference">Part IV — Reference</h1>
+<h2 id="troubleshooting">25. Troubleshooting</h2>
+<h3 id="sherpa-for-git-says-git-is-not-installed">Sherpa for Git says
+Git is not installed</h3>
+<p>Install Git (§2.1). On Windows, restart Sherpa after installing so it
+sees the new <code>PATH</code>. Check in a terminal that
+<code>git --version</code> works. If Git is installed somewhere unusual,
+make sure its folder is on your <code>PATH</code>.</p>
+<h3 id="a-change-i-made-doesnt-appear">A change I made doesn’t
+appear</h3>
+<p>Sherpa refreshes when files change and whenever you come back to its
+window. Press <strong>Refresh</strong> to force it. If the file still
+doesn’t appear, it may be ignored by a <code>.gitignore</code> pattern
+(Chapter 23).</p>
+<h3 id="please-tell-me-who-you-are">“Please tell me who you are”</h3>
+<p>Git has no name and email for you. Use <strong>Settings</strong> in
+the toolbar (§3).</p>
+<h3 id="sharing-fails-with-an-authentication-error">Sharing fails with
+an authentication error</h3>
+<p>See Connecting to GitHub (§12.2). The usual causes: using your GitHub
+password instead of a token, a token without <em>Contents: Read and
+write</em> permission or past its expiry date, or an SSH key that isn’t
+added to your account.</p>
+<h3 id="sharing-is-rejected-the-online-copy-has-new-snapshots">Sharing
+is rejected: the online copy has new snapshots</h3>
+<p>Someone shared first. Use <strong>Get updates</strong>, which Sherpa
+offers automatically, then share again.</p>
+<h3 id="refusing-to-merge-unrelated-histories">“Refusing to merge
+unrelated histories”</h3>
+<p>The online repository was created with its own first snapshot (a
+README or licence). Accept Sherpa’s offer to combine them (§12).</p>
+<h3 id="dubious-ownership">Dubious ownership</h3>
+<p>Git refuses to work in a repository owned by a <strong>different user
+account</strong> from the one you’re signed in as, with a message
+like:</p>
+<pre><code>fatal: detected dubious ownership in repository at &#39;/media/usb/project&#39;</code></pre>
+<p>This is a security feature. A repository’s settings can make Git run
+programs, so Git won’t trust a folder someone else controls. It commonly
+happens with:</p>
+<ul>
+<li>external drives and USB sticks (FAT32 and exFAT drives have no
+owners, and NTFS drives keep the owner from another computer);</li>
+<li>a project copied from another user account or from a backup;</li>
+<li>network shares, Windows Subsystem for Linux paths, or folders
+created with administrator rights.</li>
+</ul>
+<p>If you trust the folder, tell Git it’s safe. In a terminal (or in
+Sherpa’s command box at Summit level):</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> config <span class="at">--global</span> <span class="at">--add</span> safe.directory <span class="st">&quot;/media/usb/project&quot;</span></span></code></pre></div>
+<p>On Windows, use forward slashes:
+<code>git config --global --add safe.directory "D:/projects/recipes"</code>.
+Then open the project again. Only do this for folders you trust.
+Alternatively, fix the ownership of the folder so it belongs to your
+account.</p>
+<h3 id="line-endings-make-every-line-look-changed-windows">Line endings
+make every line look changed (Windows)</h3>
+<p>The files were saved with different line endings (Windows CRLF
+against Unix LF). Set <code>core.autocrlf</code> to <code>true</code> on
+Windows (Chapter 23), or agree a <code>.gitattributes</code> with your
+team.</p>
+<h3
+id="a-rebase-merge-revert-or-cherry-pick-is-in-progress-and-i-dont-know-why">A
+rebase, merge, revert or cherry-pick is “in progress” and I don’t know
+why</h3>
+<p>It was probably started outside Sherpa, or Sherpa was closed in the
+middle. The banner offers to continue or cancel. Cancelling returns
+everything to how it was before it started.</p>
+<h3 id="i-lost-a-snapshot">I lost a snapshot</h3>
+<p>Look in <strong>Recent positions</strong> (Chapter 19), and use
+<em>Create a branch here</em> on the line just before things went wrong.
+The automatic backups (§6.2) cover uncommitted changes thrown away
+through Sherpa in the last 30 days. At Summit,
+<code>log --all --oneline refs/gitsherpa/backup</code> in the command
+box lists them.</p>
+<h3 id="something-else-is-wrong">Something else is wrong</h3>
+<p>The command log shows exactly what Git was asked and what it replied.
+Copy it into a bug report at <a
+href="https://github.com/rajivtctech/GitSherpa/issues"
+class="uri">https://github.com/rajivtctech/GitSherpa/issues</a>. Before
+posting, remove anything private, such as file names or addresses.</p>
+<h2 id="error-messages-explained">26. Error messages explained</h2>
+<p>When Git fails, Sherpa translates the message into plain language at
+your level. The original message is always in the command log. These are
+all the situations it recognises:</p>
+<!-- BEGIN GENERATED: errors -->
+<p><strong>Unrelated histories.</strong> Your project and the online
+project were started separately, so Git doesn’t know how they fit
+together. This often happens when the GitHub project was created with a
+README file. Sherpa can combine them for you.<br />
+<em>In short:</em> Unrelated histories: retry with
+–allow-unrelated-histories.</p>
+<p><strong>Push rejected.</strong> The online copy has new snapshots you
+don’t have yet (perhaps from another computer or a teammate), so Git
+won’t overwrite them. Get the updates first, then share again. Sherpa
+can do both for you.<br />
+<em>In short:</em> Rejected: non-fast-forward. Pull/rebase first.</p>
+<p><strong>Divergent.</strong> Both you and the online copy have new
+snapshots, and Git needs to know how to combine them. Sherpa normally
+chooses for you. Try “Get updates” again.<br />
+<em>In short:</em> Divergent: set pull.rebase or pass
+–no-rebase/–rebase.</p>
+<p><strong>Merge conflict.</strong> Some of the same lines were changed
+in two places, and Git needs you to choose what to keep. The files
+involved are marked “conflict”. You can cancel and go back to how things
+were (“Cancel the merge”), or resolve them in step 7.<br />
+<em>In short:</em> Conflicts: resolve, or abort.</p>
+<p><strong>No upstream.</strong> This branch hasn’t been put online yet,
+so there’s nowhere to share it or get updates from. Use “Publish this
+branch” first.<br />
+<em>In short:</em> No upstream: push -u.</p>
+<p><strong>No remote.</strong> This project isn’t linked to an online
+copy yet. Use “Connect to an online copy” and paste the address of an
+empty project you created (for example on GitHub).<br />
+<em>In short:</em> No remote configured.</p>
+<p><strong>Remote exists.</strong> This project is already linked to an
+online copy called “origin”.<br />
+<em>In short:</em> Remote exists.</p>
+<p><strong>Unresolved index.</strong> A combination is still
+half-finished. Sort out the clashing files in step 7 and click Finish
+(or cancel it) before doing this.<br />
+<em>In short:</em> Unmerged paths / MERGE_HEAD exists.</p>
+<p><strong>Tag exists.</strong> There’s already a label with that name.
+Choose a different name.<br />
+<em>In short:</em> Tag exists.</p>
+<p><strong>No stash.</strong> That put-aside entry isn’t there any more.
+The list will refresh.<br />
+<em>In short:</em> No such stash entry.</p>
+<p><strong>Nothing to merge.</strong> Nothing to bring in: you already
+have everything from that branch.<br />
+<em>In short:</em> Already up to date.</p>
+<p><strong>Identity.</strong> Git needs to know your name and email
+before it can save a snapshot. They are written on every snapshot so
+others know who made it. Sherpa will ask you for them now. You only do
+this once.<br />
+<em>In short:</em> user.name / user.email not configured.</p>
+<p><strong>Nothing to commit.</strong> There is nothing picked to save
+yet. Go to step 4, “Pick what to save”, add the files you want, then
+come back and save.<br />
+<em>In short:</em> Index is empty: nothing to commit.</p>
+<p><strong>Would overwrite.</strong> Git stopped to protect your unsaved
+changes. Doing this would overwrite edits you haven’t saved in a
+snapshot yet. Save a snapshot of them first (steps 4 and 5), or throw
+them away in step 3, then try again.<br />
+<em>In short:</em> Local changes would be overwritten. Commit, stash, or
+discard first.</p>
+<p><strong>Branch exists.</strong> There is already a branch with that
+name. Choose a different name, or switch to the existing branch
+instead.<br />
+<em>In short:</em> Branch already exists.</p>
+<p><strong>Bad branch name.</strong> That name can’t be used for a
+branch. Use letters, numbers, dashes and slashes, with no spaces, for
+example <code>fix-login</code> or <code>feature/menu</code>.<br />
+<em>In short:</em> Invalid ref name (see git check-ref-format).</p>
+<p><strong>Branch not merged.</strong> This branch has snapshots that
+aren’t anywhere else yet, so deleting it would lose them. Git refused,
+to keep your work safe. Combine it into another branch first.<br />
+<em>In short:</em> Unmerged commits: -d refused (use -D to force).</p>
+<p><strong>Delete current branch.</strong> You can’t delete the branch
+you are working on. Switch to another branch first.<br />
+<em>In short:</em> Branch is checked out.</p>
+<p><strong>Auth.</strong> The server didn’t accept who you are. For
+GitHub over HTTPS you need a personal access token or Git Credential
+Manager. For SSH you need an SSH key added to your account. See
+“Connecting to GitHub” in the User Guide.<br />
+<em>In short:</em> Auth failed: check credential helper / SSH agent.</p>
+<p><strong>Repo not found.</strong> Nothing was found at that address.
+Check the web address is typed correctly. If the project is private, you
+may need to sign in or be given access.<br />
+<em>In short:</em> Remote repository not found (URL or access).</p>
+<p><strong>Destination exists.</strong> There’s already a folder with
+that name in the place you chose. Pick a different folder name, or
+another location.<br />
+<em>In short:</em> Destination exists and is not empty.</p>
+<p><strong>Network.</strong> Sherpa couldn’t reach the server. Check
+that you are connected to the internet and the address is right, then
+try again.<br />
+<em>In short:</em> Network / DNS error.</p>
+<p><strong>Pathspec.</strong> Git couldn’t find that file. It may have
+been moved, renamed or deleted since the list was shown. Sherpa will
+refresh the list.<br />
+<em>In short:</em> Pathspec matched nothing.</p>
+<p><strong>Index lock.</strong> Another program is using Git in this
+project right now (perhaps a terminal or your editor). Wait a moment and
+try again. If it keeps happening, close the other program.<br />
+<em>In short:</em> index.lock present: concurrent or crashed git
+process.</p>
+<p><strong>Dubious ownership.</strong> Git won’t open this folder
+because it belongs to a different user account (common on shared or
+external drives). If you trust it, Git can be told it’s safe. See
+“Dubious ownership” in the User Guide.<br />
+<em>In short:</em> Ownership check failed (safe.directory).</p>
+<p><strong>Not a repo.</strong> This folder isn’t a Git project yet, so
+there is no history to show. Use step 1 to open a different folder, or
+to start keeping history for this one.<br />
+<em>In short:</em> Not a git repository.</p>
+<!-- END GENERATED: errors -->
+<h2 id="every-button-command-reference">27. Every button: command
+reference</h2>
+<p>Every action Sherpa can perform, by step, with the level it first
+appears at, the Git command it runs (with example values in
+<code>&lt;angle brackets&gt;</code>), what it changes, and how it can be
+undone.</p>
+<!-- BEGIN GENERATED: actions -->
+<h4 id="step-1-get-a-project-1">Step 1: Get a project</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copy a project from the internet</td>
+<td>Basecamp</td>
+<td><code>git clone --progress &lt;url&gt; &lt;folder&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Create a new project</td>
+<td>Basecamp</td>
+<td><code>git init &lt;folder&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Open a project on this computer</td>
+<td>Basecamp</td>
+<td>(no git command)</td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-2-choose-where-to-work">Step 2: Choose where to work</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start a new branch</td>
+<td>Basecamp</td>
+<td><code>git switch -c &lt;branch&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Switch to another branch</td>
+<td>Basecamp</td>
+<td><code>git switch &lt;branch&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Delete a finished branch</td>
+<td>Trekker</td>
+<td><code>git branch -d &lt;branch&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Rename a branch</td>
+<td>Trekker</td>
+<td><code>git branch -m &lt;branch&gt; &lt;new-name&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-3-make-changes-1">Step 3: Make changes</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Move new file to trash</td>
+<td>Basecamp</td>
+<td>(no git command)</td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Open in editor</td>
+<td>Basecamp</td>
+<td>(no git command)</td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>Basecamp</td>
+<td>(no git command)</td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>See what changed</td>
+<td>Basecamp</td>
+<td><code>git diff -- &lt;file&gt;</code></td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>Throw away changes ⚠</td>
+<td>Basecamp</td>
+<td><code>git restore --worktree -- &lt;file&gt;</code></td>
+<td>this computer</td>
+<td>backup + Undo</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-4-pick-what-to-save-1">Step 4: Pick what to save</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add everything</td>
+<td>Basecamp</td>
+<td><code>git add --all</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Add to the next snapshot</td>
+<td>Basecamp</td>
+<td><code>git add -- &lt;file&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Take out of the next snapshot</td>
+<td>Basecamp</td>
+<td><code>git restore --staged -- &lt;file&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Stage selected lines</td>
+<td>Climber</td>
+<td><code>git apply --cached --recount -</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Unstage selected lines</td>
+<td>Climber</td>
+<td><code>git apply --cached --reverse --recount -</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-5-save-a-snapshot-1">Step 5: Save a snapshot</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save snapshot</td>
+<td>Basecamp</td>
+<td><code>git commit -m &lt;message&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Set your name and email</td>
+<td>Basecamp</td>
+<td>(no git command)</td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Fix the last snapshot</td>
+<td>Trekker</td>
+<td><code>git commit --amend -m &lt;message&gt;</code></td>
+<td>the online copy</td>
+<td>Undo last action</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-6-share-update-1">Step 6: Share &amp; update</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check for updates</td>
+<td>Basecamp</td>
+<td><code>git fetch --prune --progress</code></td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>Combine with the online project</td>
+<td>Basecamp</td>
+<td><code>git pull --progress --no-rebase --allow-unrelated-histories</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Connect to an online copy</td>
+<td>Basecamp</td>
+<td><code>git remote add origin &lt;url&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Get updates</td>
+<td>Basecamp</td>
+<td><code>git pull --progress</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Publish this branch</td>
+<td>Basecamp</td>
+<td><code>git push --progress -u origin &lt;branch&gt;</code></td>
+<td>the online copy</td>
+<td>cannot be undone</td>
+</tr>
+<tr>
+<td>Share my snapshots</td>
+<td>Basecamp</td>
+<td><code>git push --progress</code></td>
+<td>the online copy</td>
+<td>cannot be undone</td>
+</tr>
+<tr>
+<td>Add remote</td>
+<td>Climber</td>
+<td><code>git remote add &lt;name&gt; &lt;url&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Change remote URL</td>
+<td>Climber</td>
+<td><code>git remote set-url &lt;name&gt; &lt;url&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Remove remote</td>
+<td>Climber</td>
+<td><code>git remote remove &lt;name&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Rename remote</td>
+<td>Climber</td>
+<td><code>git remote rename &lt;name&gt; &lt;new-name&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-7-combine-work">Step 7: Combine work</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cancel the merge</td>
+<td>Basecamp</td>
+<td><code>git merge --abort</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Finish combining</td>
+<td>Basecamp</td>
+<td><code>git merge --continue</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Keep my version</td>
+<td>Basecamp</td>
+<td><code>git checkout --ours -- &lt;file&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Keep their version</td>
+<td>Basecamp</td>
+<td><code>git checkout --theirs -- &lt;file&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Mark as fixed</td>
+<td>Basecamp</td>
+<td><code>git add -- &lt;file&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Bring in another branch</td>
+<td>Trekker</td>
+<td><code>git merge --no-edit &lt;branch&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Abort rebase</td>
+<td>Climber</td>
+<td><code>git rebase --abort</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Cancel copying</td>
+<td>Climber</td>
+<td><code>git cherry-pick --abort</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Continue rebase</td>
+<td>Climber</td>
+<td><code>git rebase --continue</code></td>
+<td>the online copy</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Finish copying</td>
+<td>Climber</td>
+<td><code>git cherry-pick --continue</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Rebase onto</td>
+<td>Climber</td>
+<td><code>git rebase &lt;branch&gt;</code></td>
+<td>the online copy</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Skip this snapshot</td>
+<td>Climber</td>
+<td><code>git rebase --skip</code></td>
+<td>the online copy</td>
+<td>Undo last action</td>
+</tr>
+</tbody>
+</table>
+<h4 id="step-8-look-back-undo-1">Step 8: Look back &amp; undo</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cancel reversing</td>
+<td>Basecamp</td>
+<td><code>git revert --abort</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Finish reversing</td>
+<td>Basecamp</td>
+<td><code>git revert --continue</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Look inside a snapshot</td>
+<td>Basecamp</td>
+<td><code>git show --stat --patch &lt;commit&gt;</code></td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>Show history</td>
+<td>Basecamp</td>
+<td><code>git log --oneline --graph --decorate --max-count=500</code></td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>Reverse a snapshot</td>
+<td>Trekker</td>
+<td><code>git revert --no-edit &lt;commit&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Copy this snapshot here</td>
+<td>Climber</td>
+<td><code>git cherry-pick &lt;commit&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Move branch here (discard changes) ⚠</td>
+<td>Climber</td>
+<td><code>git reset --hard &lt;commit&gt;</code></td>
+<td>the online copy</td>
+<td>backup + Undo</td>
+</tr>
+<tr>
+<td>Move branch here (keep changes, unstaged)</td>
+<td>Climber</td>
+<td><code>git reset --mixed &lt;commit&gt;</code></td>
+<td>the online copy</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Move branch here (keep everything staged)</td>
+<td>Climber</td>
+<td><code>git reset --soft &lt;commit&gt;</code></td>
+<td>the online copy</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Rewrite history after this…</td>
+<td>Summit</td>
+<td><code>git rebase -i &lt;commit&gt;</code></td>
+<td>the online copy</td>
+<td>Undo last action</td>
+</tr>
+</tbody>
+</table>
+<h4 id="advanced-drawer">Advanced drawer</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Button</th>
+<th>From level</th>
+<th>Git command</th>
+<th>Changes</th>
+<th>Undo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bring back (keep copy)</td>
+<td>Trekker</td>
+<td><code>git stash apply 'stash@{0}'</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Bring back (remove copy)</td>
+<td>Trekker</td>
+<td><code>git stash pop 'stash@{0}'</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Delete put-aside changes ⚠</td>
+<td>Trekker</td>
+<td><code>git stash drop 'stash@{0}'</code></td>
+<td>this computer</td>
+<td>backup + Undo</td>
+</tr>
+<tr>
+<td>Label this snapshot</td>
+<td>Trekker</td>
+<td><code>git tag -a &lt;tag&gt; -m &lt;message&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>List put-aside changes</td>
+<td>Trekker</td>
+<td><code>git stash list</code></td>
+<td>nothing (read-only)</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>Put changes aside</td>
+<td>Trekker</td>
+<td><code>git stash push --include-untracked -m &lt;note&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Remove a label</td>
+<td>Trekker</td>
+<td><code>git tag -d &lt;tag&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Share a label</td>
+<td>Trekker</td>
+<td><code>git push origin tag &lt;tag&gt;</code></td>
+<td>the online copy</td>
+<td>cannot be undone</td>
+</tr>
+<tr>
+<td>Create a branch here</td>
+<td>Climber</td>
+<td><code>git branch &lt;branch&gt; &lt;commit&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Remove setting</td>
+<td>Climber</td>
+<td><code>git config --local --unset &lt;key&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Save .gitignore</td>
+<td>Climber</td>
+<td>(no git command)</td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Set setting</td>
+<td>Climber</td>
+<td><code>git config --local &lt;key&gt; &lt;value&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Add submodule</td>
+<td>Summit</td>
+<td><code>git submodule add &lt;url&gt; &lt;folder&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Add worktree</td>
+<td>Summit</td>
+<td><code>git worktree add &lt;folder&gt; &lt;branch&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Bad</td>
+<td>Summit</td>
+<td><code>git bisect bad</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>End bisect</td>
+<td>Summit</td>
+<td><code>git bisect reset</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Good</td>
+<td>Summit</td>
+<td><code>git bisect good</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Remove worktree</td>
+<td>Summit</td>
+<td><code>git worktree remove &lt;folder&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Run command</td>
+<td>Summit</td>
+<td><code>git &lt;command&gt;</code></td>
+<td>the online copy</td>
+<td>cannot be undone</td>
+</tr>
+<tr>
+<td>Skip</td>
+<td>Summit</td>
+<td><code>git bisect skip</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Start bisect</td>
+<td>Summit</td>
+<td><code>git bisect start HEAD &lt;commit&gt;</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+<tr>
+<td>Update submodules</td>
+<td>Summit</td>
+<td><code>git submodule update --init --recursive --progress</code></td>
+<td>this computer</td>
+<td>Undo last action</td>
+</tr>
+</tbody>
+</table>
+<p>⚠ marks actions that can lose work. Sherpa for Git always confirms
+them, at every level.</p>
+<p><strong>Undo column:</strong> <em>not needed</em>: ; <em>Undo last
+action</em>: This can be undone.; <em>backup + Undo</em>: Sherpa saves a
+backup before doing this. Undo last action brings it back.; <em>cannot
+be undone</em>: This cannot be fully undone once done.</p>
+<!-- END GENERATED: actions -->
+<h2 id="every-button-explained">28. Every button, explained</h2>
+<p>The Basecamp explanation of every action, as the help panel shows
+it.</p>
+<!-- BEGIN GENERATED: action-help -->
+<h4 id="get-a-project">Get a project</h4>
+<p><strong>Copy a project from the internet</strong> (Basecamp and up)
+Downloads a project from the internet (for example from GitHub) onto
+your computer, with its entire history.<br />
+<em>Think of it as:</em> Photocopying a whole book, including every
+earlier draft, and keeping a note of which library it came from so you
+can fetch new pages later.<br />
+<em>Changes:</em> A new folder appears on your computer containing the
+project files.<br />
+<em>Leaves alone:</em> The original online project is not changed in any
+way. Other folders on your computer are not touched.<br />
+<em>Undo:</em> Delete the new folder.<br />
+<em>Git:</em>
+<code>git clone --progress &lt;url&gt; &lt;folder&gt;</code></p>
+<p><strong>Create a new project</strong> (Basecamp and up) Starts
+keeping a history for a folder on your computer. From now on you can
+save snapshots of it.<br />
+<em>Think of it as:</em> Putting a fresh, empty photo album next to your
+project. Nothing is in the album yet. You’ll add the first photo when
+you save a snapshot.<br />
+<em>Changes:</em> A hidden folder named <code>.git</code> is created
+inside the folder you pick. That is where the history will live.<br />
+<em>Leaves alone:</em> Your files stay exactly as they are. Nothing is
+uploaded anywhere.<br />
+<em>Undo:</em> Delete the hidden <code>.git</code> folder and the folder
+is back to normal.<br />
+<em>Git:</em> <code>git init &lt;folder&gt;</code></p>
+<p><strong>Open a project on this computer</strong> (Basecamp and up)
+Opens a project on your computer that already has a history, so you can
+work with it here.<br />
+<em>Think of it as:</em> Opening a photo album you already have on the
+shelf.<br />
+<em>Changes:</em> Nothing. Sherpa only reads the project and shows it to
+you.<br />
+<em>Leaves alone:</em> Every file and every saved snapshot stays exactly
+as it is.<br />
+<em>Undo:</em> Nothing to undo. Close it or open another project
+whenever you like.</p>
+<h4 id="choose-where-to-work">Choose where to work</h4>
+<p><strong>Start a new branch</strong> (Basecamp and up) Starts a
+separate line of work with its own name, and moves you onto it, so you
+can try something without disturbing the main version.<br />
+<em>Think of it as:</em> Photocopying your essay to try a bold rewrite
+on the copy. If it works, you’ll bring the changes back. If not, the
+original is untouched.<br />
+<em>Changes:</em> A new branch name is created and becomes your current
+branch. New snapshots will go onto it.<br />
+<em>Leaves alone:</em> Your files stay exactly as they are, including
+changes you haven’t saved yet. The main branch is not changed.<br />
+<em>Undo:</em> Switch back to your previous branch. The new one can be
+deleted later.<br />
+<em>Git:</em> <code>git switch -c &lt;branch&gt;</code></p>
+<p><strong>Switch to another branch</strong> (Basecamp and up) Moves you
+to a different line of work. Your files change to match that
+branch.<br />
+<em>Think of it as:</em> Swapping one notebook on your desk for another.
+Each one keeps its own pages.<br />
+<em>Changes:</em> The files in your project folder change to the
+versions on the branch you pick.<br />
+<em>Leaves alone:</em> Nothing is lost. Each branch keeps all its own
+snapshots. Sherpa won’t let unsaved changes be overwritten without
+asking.<br />
+<em>Undo:</em> Switch back to the branch you were on.<br />
+<em>Git:</em> <code>git switch &lt;branch&gt;</code></p>
+<p><strong>Delete a finished branch</strong> (Trekker and up) Removes a
+branch name whose work has already been <a
+href="#glossary-merge">merged</a>. Git refuses if the branch has
+snapshots that exist nowhere else, so this is safe.<br />
+<em>Git:</em> <code>git branch -d &lt;branch&gt;</code></p>
+<p><strong>Rename a branch</strong> (Trekker and up) Gives a <a
+href="#glossary-branch">branch</a> a new name on your computer. If it
+has already been <a href="#glossary-push">pushed</a>, the old name stays
+on the <a href="#glossary-remote">remote</a> until you publish the new
+name and delete the old one there.<br />
+<em>Git:</em>
+<code>git branch -m &lt;branch&gt; &lt;new-name&gt;</code></p>
+<h4 id="make-changes">Make changes</h4>
+<p><strong>Move new file to trash</strong> (Basecamp and up) Removes a
+brand-new file you don’t want, by moving it to your computer’s trash or
+recycle bin.<br />
+<em>Think of it as:</em> Dropping a sheet you never filed into the
+wastepaper basket. You can still fish it out until the basket is
+emptied.<br />
+<em>Changes:</em> The file disappears from your project folder and
+appears in the trash.<br />
+<em>Leaves alone:</em> Other files and your saved snapshots are not
+touched.<br />
+<em>Undo:</em> Restore the file from your computer’s trash or recycle
+bin.</p>
+<p><strong>Open in editor</strong> (Basecamp and up) Opens the file in
+the program you normally use to edit it, so you can make changes.<br />
+<em>Think of it as:</em> Taking a page out of the folder to write on
+it.<br />
+<em>Changes:</em> Nothing by itself. Whatever you edit and save in that
+program will then show up here as a change.<br />
+<em>Leaves alone:</em> Sherpa doesn’t change the file. Your saved
+history is never affected by editing.<br />
+<em>Undo:</em> Close the editor without saving. If you saved by mistake,
+use “Throw away changes”.</p>
+<p><strong>Refresh</strong> (Basecamp and up) Checks the project folder
+again so the lists show your latest changes.<br />
+<em>Think of it as:</em> Glancing at your desk again to see what’s on it
+now.<br />
+<em>Changes:</em> Nothing. Sherpa just takes a fresh look.<br />
+<em>Leaves alone:</em> Everything stays as it is.<br />
+<em>Undo:</em> Nothing to undo.</p>
+<p><strong>See what changed</strong> (Basecamp and up) Shows you exactly
+what you’ve changed since the last snapshot, line by line.<br />
+<em>Think of it as:</em> A teacher’s red pen: crossed-out lines show
+what you removed, new lines in the margin show what you added.<br />
+<em>Changes:</em> Nothing. This only shows you information.<br />
+<em>Leaves alone:</em> Everything. Your files and history are not
+touched.<br />
+<em>Undo:</em> Nothing to undo.<br />
+<em>Git:</em> <code>git diff -- &lt;file&gt;</code></p>
+<p><strong>Throw away changes</strong> (Basecamp and up) Throws away the
+changes you made to the selected files and puts them back to how they
+were at the last snapshot.<br />
+<em>Think of it as:</em> Tearing up today’s draft and going back to
+yesterday’s clean copy, but Sherpa keeps the torn-up draft in a drawer,
+just in case.<br />
+<em>Changes:</em> The selected files go back to their last saved
+version. Your edits to them disappear from the folder.<br />
+<em>Leaves alone:</em> Other files are not touched. Saved snapshots are
+not touched. Files picked for the next snapshot (step 4) keep that
+picked version.<br />
+<em>Undo:</em> Click “Undo last action” straight away. Sherpa saved a
+backup of your changes before throwing them away.<br />
+<em>Git:</em> <code>git restore --worktree -- &lt;file&gt;</code></p>
+<h4 id="pick-what-to-save">Pick what to save</h4>
+<p><strong>Add everything</strong> (Basecamp and up) Picks every
+changed, new and deleted file to go into your next snapshot.<br />
+<em>Think of it as:</em> Sweeping every loose photo on the desk into the
+tray at once.<br />
+<em>Changes:</em> Every changed file moves to the “ready to save”
+list.<br />
+<em>Leaves alone:</em> No file is changed and no snapshot is saved
+yet.<br />
+<em>Undo:</em> Take files back out one at a time, or all together, with
+“Take out of the next snapshot”.<br />
+<em>Git:</em> <code>git add --all</code></p>
+<p><strong>Add to the next snapshot</strong> (Basecamp and up) Picks
+this file’s changes to go into your next snapshot.<br />
+<em>Think of it as:</em> Putting a photo into the tray of pictures
+you’ll glue into the album next. Nothing is glued in yet.<br />
+<em>Changes:</em> The file moves to the “ready to save” list.<br />
+<em>Leaves alone:</em> The file itself is not changed. No snapshot is
+saved yet. That happens in step 5.<br />
+<em>Undo:</em> Use “Take out of the next snapshot” to put it back.
+Nothing is lost.<br />
+<em>Git:</em> <code>git add -- &lt;file&gt;</code></p>
+<p><strong>Take out of the next snapshot</strong> (Basecamp and up)
+Takes this file back out of your next snapshot.<br />
+<em>Think of it as:</em> Lifting a photo back out of the tray. You still
+have the photo, it just won’t go in the album this time.<br />
+<em>Changes:</em> The file moves back to the “changed, not picked”
+list.<br />
+<em>Leaves alone:</em> Your edits to the file are kept exactly as they
+are.<br />
+<em>Undo:</em> Add it again with “Add to the next snapshot”.<br />
+<em>Git:</em> <code>git restore --staged -- &lt;file&gt;</code></p>
+<p><strong>Stage selected lines</strong> (Climber and up) Stage only the
+selected lines of the diff. With no selection, the whole hunk under the
+cursor. Builds a partial patch and runs
+<code>git apply --cached --recount</code>.<br />
+<em>Git:</em> <code>git apply --cached --recount -</code></p>
+<p><strong>Unstage selected lines</strong> (Climber and up) Unstage only
+the selected lines of the staged diff (or the hunk under the cursor).
+Reverse-applies a partial patch to the index.<br />
+<em>Git:</em> <code>git apply --cached --reverse --recount -</code></p>
+<h4 id="save-a-snapshot">Save a snapshot</h4>
+<p><strong>Save snapshot</strong> (Basecamp and up) Saves the picked
+changes as a new snapshot in your project’s history, with a message
+describing what you did.<br />
+<em>Think of it as:</em> Gluing the photos from the tray into the album
+and writing a caption under them.<br />
+<em>Changes:</em> A new snapshot is added to the current branch. The
+“ready to save” list becomes empty.<br />
+<em>Leaves alone:</em> Your files are not changed. Nothing is sent to
+the internet. That only happens when you Share (step 6).<br />
+<em>Undo:</em> Until you share it, the snapshot can be undone from “Look
+back &amp; undo” (step 8), and your changes come back as unsaved
+edits.<br />
+<em>Git:</em> <code>git commit -m &lt;message&gt;</code></p>
+<p><strong>Set your name and email</strong> (Basecamp and up) Tells Git
+your name and email address, so every snapshot you save is signed with
+them.<br />
+<em>Think of it as:</em> Writing your name on the inside cover of the
+album, so everyone knows whose captions they are reading.<br />
+<em>Changes:</em> Git remembers your name and email for future
+snapshots.<br />
+<em>Leaves alone:</em> No files change and no snapshots change. Nothing
+is sent anywhere until you share snapshots.<br />
+<em>Undo:</em> Change them again here at any time. Snapshots already
+saved keep the name they were saved with.</p>
+<p><strong>Fix the last snapshot</strong> (Trekker and up) Replaces the
+last <a href="#glossary-commit">commit</a> with a new one: staged
+changes are added and the message is replaced. It rewrites history, so
+only amend snapshots you haven’t <a href="#glossary-push">pushed</a>.
+Sherpa warns you if you have.<br />
+<em>Git:</em> <code>git commit --amend -m &lt;message&gt;</code></p>
+<h4 id="share-update">Share &amp; update</h4>
+<p><strong>Check for updates</strong> (Basecamp and up) Checks the
+online copy of your project for anything new, and downloads it so Sherpa
+can show you.<br />
+<em>Think of it as:</em> Checking the mailbox and reading the envelopes,
+without opening any or changing anything on your desk.<br />
+<em>Changes:</em> Sherpa learns about new snapshots on the server, and
+may show “behind” counts.<br />
+<em>Leaves alone:</em> Your files, your branches and your saved
+snapshots are all left exactly as they were. This is always safe.<br />
+<em>Undo:</em> Nothing to undo.<br />
+<em>Git:</em> <code>git fetch --prune --progress</code></p>
+<p><strong>Combine with the online project</strong> (Basecamp and up)
+Joins your project with the online project, when the two were started
+separately (for example, you created the GitHub project with a README
+file).<br />
+<em>Think of it as:</em> Two people each started a scrapbook on the same
+topic. This binds both into one book, keeping every page from
+each.<br />
+<em>Changes:</em> The online project’s files and snapshots are added to
+yours, joined by one new “combining” snapshot.<br />
+<em>Leaves alone:</em> None of your snapshots or files are
+removed.<br />
+<em>Undo:</em> Undo last action moves your project back to how it was
+before combining.<br />
+<em>Git:</em>
+<code>git pull --progress --no-rebase --allow-unrelated-histories</code></p>
+<p><strong>Connect to an online copy</strong> (Basecamp and up) Links
+this project on your computer to an online copy (for example a new,
+empty project you created on GitHub), so you can share your snapshots
+there.<br />
+<em>Think of it as:</em> Writing the address of the shared library
+inside your album, so you know where to post new pages.<br />
+<em>Changes:</em> Sherpa remembers the online address under the name
+“origin”. Nothing is uploaded yet. That happens when you share.<br />
+<em>Leaves alone:</em> Your files and snapshots are not changed.<br />
+<em>Undo:</em> Undo last action removes the link again.<br />
+<em>Git:</em> <code>git remote add origin &lt;url&gt;</code></p>
+<p><strong>Get updates</strong> (Basecamp and up) Brings the newest
+snapshots from the online copy into your branch, so you have everyone’s
+latest work.<br />
+<em>Think of it as:</em> Opening the mail and filing the new pages into
+your notebook in the right places.<br />
+<em>Changes:</em> New snapshots are added to your branch, and your files
+update to include other people’s changes.<br />
+<em>Leaves alone:</em> Your own saved snapshots are kept. Nothing you
+have is sent anywhere.<br />
+<em>Undo:</em> Look back &amp; undo (step 8) can return your branch to
+where it was before the pull.<br />
+<em>Git:</em> <code>git pull --progress</code></p>
+<p><strong>Publish this branch</strong> (Basecamp and up) Puts this
+branch online for the first time and links the two, so future sharing is
+one click.<br />
+<em>Think of it as:</em> Mailing your notebook’s first copy to the
+shared library and asking them to keep it in sync with yours.<br />
+<em>Changes:</em> A branch with the same name is created on the server
+and receives your snapshots.<br />
+<em>Leaves alone:</em> Your files and snapshots on this computer stay
+the same.<br />
+<em>Undo:</em> The online branch can be deleted later, but others may
+already have seen it.<br />
+<em>Git:</em>
+<code>git push --progress -u origin &lt;branch&gt;</code></p>
+<p><strong>Share my snapshots</strong> (Basecamp and up) Sends your new
+snapshots to the online copy of the project, so other people (and your
+other computers) can get them.<br />
+<em>Think of it as:</em> Posting your new album pages to everyone who
+shares the album. Once posted, others may already have copies.<br />
+<em>Changes:</em> The online copy gains your new snapshots.<br />
+<em>Leaves alone:</em> Your files and your snapshots on this computer
+stay the same.<br />
+<em>Undo:</em> This can’t be fully taken back, because others may
+already have downloaded it. To cancel a change, save a new snapshot that
+reverses it (Reverse a snapshot, step 8) and share that.<br />
+<em>Git:</em> <code>git push --progress</code></p>
+<p><strong>Add remote</strong> (Climber and up) Add another remote
+(e.g. <code>upstream</code> for the original of a fork).<br />
+<em>Git:</em> <code>git remote add &lt;name&gt; &lt;url&gt;</code></p>
+<p><strong>Change remote URL</strong> (Climber and up) Change a remote’s
+URL, for example switching from HTTPS to SSH, or after a repository
+moved.<br />
+<em>Git:</em>
+<code>git remote set-url &lt;name&gt; &lt;url&gt;</code></p>
+<p><strong>Remove remote</strong> (Climber and up) Remove a remote and
+its remote-tracking branches. Nothing on the server changes. Undo
+re-adds it with the same URL.<br />
+<em>Git:</em> <code>git remote remove &lt;name&gt;</code></p>
+<p><strong>Rename remote</strong> (Climber and up) Rename a remote. Its
+remote-tracking branches and upstream settings follow.<br />
+<em>Git:</em>
+<code>git remote rename &lt;name&gt; &lt;new-name&gt;</code></p>
+<h4 id="combine-work">Combine work</h4>
+<p><strong>Cancel the merge</strong> (Basecamp and up) Cancels combining
+and puts every file back exactly as it was before you started.<br />
+<em>Think of it as:</em> Deciding not to merge two drafts after all, and
+putting both back in their folders untouched.<br />
+<em>Changes:</em> The half-finished combination is thrown away,
+including any clashes you’ve already sorted out.<br />
+<em>Leaves alone:</em> Every snapshot you saved before is kept. Nothing
+online changes.<br />
+<em>Undo:</em> Start combining again (“Get updates” or “Bring in another
+branch”).<br />
+<em>Git:</em> <code>git merge --abort</code></p>
+<p><strong>Finish combining</strong> (Basecamp and up) Finishes
+combining, once every clashing file is marked as fixed, by saving one
+“combining” snapshot.<br />
+<em>Think of it as:</em> Stapling the merged pages together and writing
+“combined” on the cover.<br />
+<em>Changes:</em> A new snapshot is saved that joins both lines of
+work.<br />
+<em>Leaves alone:</em> Nothing is sent online until you share.<br />
+<em>Undo:</em> Undo last action takes this snapshot back. The files stay
+combined but unsaved.<br />
+<em>Git:</em> <code>git merge --continue</code></p>
+<p><strong>Keep my version</strong> (Basecamp and up) Settles this file
+by keeping your version and dropping the other side’s changes to
+it.<br />
+<em>Think of it as:</em> Two people edited the same paragraph. You keep
+your wording and set theirs aside.<br />
+<em>Changes:</em> The file becomes your version and is marked as
+fixed.<br />
+<em>Leaves alone:</em> Other files are not touched. The other side’s
+changes to other files are still combined in.<br />
+<em>Undo:</em> Undo last action brings the clash back, so you can choose
+again.<br />
+<em>Git:</em> <code>git checkout --ours -- &lt;file&gt;</code></p>
+<p><strong>Keep their version</strong> (Basecamp and up) Settles this
+file by taking the other side’s version and dropping your changes to
+it.<br />
+<em>Think of it as:</em> Two people edited the same paragraph. You
+accept their wording instead of yours.<br />
+<em>Changes:</em> The file becomes their version and is marked as
+fixed.<br />
+<em>Leaves alone:</em> Other files are not touched. Your changes to
+other files are kept.<br />
+<em>Undo:</em> Undo last action brings the clash back, so you can choose
+again.<br />
+<em>Git:</em> <code>git checkout --theirs -- &lt;file&gt;</code></p>
+<p><strong>Mark as fixed</strong> (Basecamp and up) Tells Sherpa you’ve
+finished sorting out this file by hand. Make sure no
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; or &gt;&gt;&gt;&gt;&gt;&gt;&gt; marker
+lines are left.<br />
+<em>Think of it as:</em> Ticking a paragraph off as “agreed” after
+rewriting it to include both people’s ideas.<br />
+<em>Changes:</em> The file is marked as fixed, with the content you
+wrote.<br />
+<em>Leaves alone:</em> Your edit is saved exactly as you wrote it.<br />
+<em>Undo:</em> Undo last action brings the clash markers back.<br />
+<em>Git:</em> <code>git add -- &lt;file&gt;</code></p>
+<p><strong>Bring in another branch</strong> (Trekker and up) Brings
+another <a href="#glossary-branch">branch</a>’s snapshots into the
+current one. If both changed the same lines, Git stops with a <a
+href="#glossary-conflict">conflict</a> and Sherpa guides you through
+it.<br />
+<em>Git:</em> <code>git merge --no-edit &lt;branch&gt;</code></p>
+<p><strong>Abort rebase</strong> (Climber and up) Stop the rebase and
+return the branch exactly to where it was before it started.<br />
+<em>Git:</em> <code>git rebase --abort</code></p>
+<p><strong>Cancel copying</strong> (Climber and up) Cancel the
+cherry-pick and restore the previous state.<br />
+<em>Git:</em> <code>git cherry-pick --abort</code></p>
+<p><strong>Continue rebase</strong> (Climber and up) After resolving the
+current commit’s conflicts (all staged), continue replaying the
+remaining commits.<br />
+<em>Git:</em> <code>git rebase --continue</code></p>
+<p><strong>Finish copying</strong> (Climber and up) After resolving
+conflicts, create the cherry-picked commit.<br />
+<em>Git:</em> <code>git cherry-pick --continue</code></p>
+<p><strong>Rebase onto</strong> (Climber and up) Replay this branch’s
+commits on top of the chosen branch, for a straight history. Rewrites
+the commits (new IDs): don’t rebase commits others already have.
+Conflicts open the resolver. Note that during a rebase “yours” is the
+commit being replayed.<br />
+<em>Git:</em> <code>git rebase &lt;branch&gt;</code></p>
+<p><strong>Skip this snapshot</strong> (Climber and up) Drop the commit
+currently being replayed and continue with the rest. Its changes are
+discarded from the rebased branch.<br />
+<em>Git:</em> <code>git rebase --skip</code></p>
+<h4 id="look-back-undo">Look back &amp; undo</h4>
+<p><strong>Cancel reversing</strong> (Basecamp and up) Cancels reversing
+a snapshot that ran into clashing changes, and puts everything back as
+it was.<br />
+<em>Think of it as:</em> Deciding not to erase that page after all, and
+smoothing it back down.<br />
+<em>Changes:</em> The half-finished reversal is cancelled. Files go back
+to how they were before you started.<br />
+<em>Leaves alone:</em> Your saved snapshots are not touched.<br />
+<em>Undo:</em> Start the reversal again from “Look back &amp;
+undo”.<br />
+<em>Git:</em> <code>git revert --abort</code></p>
+<p><strong>Finish reversing</strong> (Basecamp and up) Finishes
+reversing an old snapshot, once every clashing file is marked as
+fixed.<br />
+<em>Think of it as:</em> Finishing the corrections and filing the
+corrected page.<br />
+<em>Changes:</em> A new snapshot is saved that reverses the old
+one.<br />
+<em>Leaves alone:</em> The old snapshot stays in history. Nothing is
+sent online.<br />
+<em>Undo:</em> Undo last action takes the new snapshot back.<br />
+<em>Git:</em> <code>git revert --continue</code></p>
+<p><strong>Look inside a snapshot</strong> (Basecamp and up) Opens one
+snapshot so you can see its message, who made it, when, and exactly what
+it changed.<br />
+<em>Think of it as:</em> Taking one page out of the album to look at it
+closely.<br />
+<em>Changes:</em> Nothing. This only shows you information.<br />
+<em>Leaves alone:</em> Everything stays exactly as it is.<br />
+<em>Undo:</em> Nothing to undo.<br />
+<em>Git:</em> <code>git show --stat --patch &lt;commit&gt;</code></p>
+<p><strong>Show history</strong> (Basecamp and up) Shows the list of
+every snapshot saved in this project, newest first.<br />
+<em>Think of it as:</em> Flipping back through the album, page by page,
+reading each caption.<br />
+<em>Changes:</em> Nothing. This only shows you information.<br />
+<em>Leaves alone:</em> Everything stays exactly as it is.<br />
+<em>Undo:</em> Nothing to undo.<br />
+<em>Git:</em>
+<code>git log --oneline --graph --decorate --max-count=500</code></p>
+<p><strong>Reverse a snapshot</strong> (Trekker and up) Makes a new <a
+href="#glossary-commit">commit</a> that undoes the changes of the
+selected one. History isn’t rewritten, so it is safe even for snapshots
+you’ve already <a href="#glossary-push">pushed</a>.<br />
+<em>Git:</em> <code>git revert --no-edit &lt;commit&gt;</code></p>
+<p><strong>Copy this snapshot here</strong> (Climber and up) Apply the
+selected commit’s changes onto the current branch as a new commit.
+Conflicts open the resolver.<br />
+<em>Git:</em> <code>git cherry-pick &lt;commit&gt;</code></p>
+<p><strong>Move branch here (discard changes)</strong> (Climber and up)
+Move the current branch to the selected commit and make the files match
+it. Uncommitted changes are discarded (Sherpa backs them up first).
+Later commits stay reachable through the reflog.<br />
+<em>Git:</em> <code>git reset --hard &lt;commit&gt;</code></p>
+<p><strong>Move branch here (keep changes, unstaged)</strong> (Climber
+and up) Move the current branch to the selected commit. Changes from the
+later commits stay in your files, unstaged. Rewrites history.<br />
+<em>Git:</em> <code>git reset --mixed &lt;commit&gt;</code></p>
+<p><strong>Move branch here (keep everything staged)</strong> (Climber
+and up) Move the current branch to the selected commit. The commits
+after it disappear from the branch, but all their changes stay staged.
+Rewrites history: avoid once pushed.<br />
+<em>Git:</em> <code>git reset --soft &lt;commit&gt;</code></p>
+<p><strong>Rewrite history after this…</strong> (Summit and up)
+Interactive rebase of the commits after the selected one: reorder,
+reword, squash, fixup or drop. Sherpa writes the todo list
+(GIT_SEQUENCE_EDITOR). Reword becomes pick + exec commit –amend.<br />
+<em>Git:</em> <code>git rebase -i &lt;commit&gt;</code></p>
+<h4 id="advanced-drawer-1">Advanced drawer</h4>
+<p><strong>Bring back (keep copy)</strong> (Trekker and up) Brings a <a
+href="#glossary-stash">stashed</a> set of changes back into your files
+and keeps a copy on the shelf, in case you need it again.<br />
+<em>Git:</em> <code>git stash apply 'stash@{0}'</code></p>
+<p><strong>Bring back (remove copy)</strong> (Trekker and up) Brings a
+<a href="#glossary-stash">stashed</a> set of changes back into your
+files and removes it from the shelf. If it causes a <a
+href="#glossary-conflict">conflict</a>, the shelf copy is kept.<br />
+<em>Git:</em> <code>git stash pop 'stash@{0}'</code></p>
+<p><strong>Delete put-aside changes</strong> (Trekker and up) Deletes a
+<a href="#glossary-stash">stash</a> entry permanently. Sherpa saves a <a
+href="#glossary-safety-ref">backup</a> first, so Undo last action can
+bring it back.<br />
+<em>Git:</em> <code>git stash drop 'stash@{0}'</code></p>
+<p><strong>Label this snapshot</strong> (Trekker and up) Puts a
+permanent label, such as <code>v1.0</code>, on the current <a
+href="#glossary-commit">commit</a>, with a message. Tags are not shared
+until you push them.<br />
+<em>Git:</em> <code>git tag -a &lt;tag&gt; -m &lt;message&gt;</code></p>
+<p><strong>List put-aside changes</strong> (Trekker and up) Shows
+everything on the <a href="#glossary-stash">stash</a> shelf, newest
+first, with the note you gave each one.<br />
+<em>Git:</em> <code>git stash list</code></p>
+<p><strong>Put changes aside</strong> (Trekker and up) Puts your
+uncommitted changes, new files included, on a shelf (a <a
+href="#glossary-stash">stash</a>) and gives you a clean folder. Handy
+before switching branches or pulling.<br />
+<em>Git:</em>
+<code>git stash push --include-untracked -m &lt;note&gt;</code></p>
+<p><strong>Remove a label</strong> (Trekker and up) Removes a <a
+href="#glossary-tag">tag</a> from your computer. If it was already
+pushed, it stays on the <a href="#glossary-remote">remote</a> until
+deleted there too.<br />
+<em>Git:</em> <code>git tag -d &lt;tag&gt;</code></p>
+<p><strong>Share a label</strong> (Trekker and up) Sends a <a
+href="#glossary-tag">tag</a> to the <a
+href="#glossary-remote">remote</a>, so others see the label too. Other
+people may rely on a shared tag, so don’t move or delete it
+afterwards.<br />
+<em>Git:</em> <code>git push origin tag &lt;tag&gt;</code></p>
+<p><strong>Create a branch here</strong> (Climber and up) Create a
+branch at the selected reflog entry. The safe way to recover “lost”
+commits after a reset, rebase or deleted branch.<br />
+<em>Git:</em> <code>git branch &lt;branch&gt; &lt;commit&gt;</code></p>
+<p><strong>Remove setting</strong> (Climber and up) Remove a git config
+value from the chosen scope.<br />
+<em>Git:</em> <code>git config --local --unset &lt;key&gt;</code></p>
+<p><strong>Save .gitignore</strong> (Climber and up) Write the edited
+<code>.gitignore</code>. Already-tracked files stay tracked until you
+<code>git rm --cached</code> them.</p>
+<p><strong>Set setting</strong> (Climber and up) Set a git config value
+in this repository (–local) or for your user (–global).<br />
+<em>Git:</em>
+<code>git config --local &lt;key&gt; &lt;value&gt;</code></p>
+<p><strong>Add submodule</strong> (Summit and up) Add another repository
+as a submodule at the given path (records URL and commit in
+.gitmodules).<br />
+<em>Git:</em>
+<code>git submodule add &lt;url&gt; &lt;folder&gt;</code></p>
+<p><strong>Add worktree</strong> (Summit and up) Check out a branch into
+an additional folder that shares this repository. Work on two branches
+at once without stashing.<br />
+<em>Git:</em>
+<code>git worktree add &lt;folder&gt; &lt;branch&gt;</code></p>
+<p><strong>Bad</strong> (Summit and up) Mark the checked-out commit as
+bad (the problem is present).<br />
+<em>Git:</em> <code>git bisect bad</code></p>
+<p><strong>End bisect</strong> (Summit and up) End the bisect and return
+to the branch you started from.<br />
+<em>Git:</em> <code>git bisect reset</code></p>
+<p><strong>Good</strong> (Summit and up) Mark the checked-out commit as
+good (the problem is absent).<br />
+<em>Git:</em> <code>git bisect good</code></p>
+<p><strong>Remove worktree</strong> (Summit and up) Remove a linked
+worktree folder. git refuses if it has uncommitted changes.<br />
+<em>Git:</em> <code>git worktree remove &lt;folder&gt;</code></p>
+<p><strong>Run command</strong> (Summit and up) Run any git command in
+this repository (type it without the leading <code>git</code>). Output
+goes to the command log. It can’t be undone automatically: the reflog is
+your safety net.<br />
+<em>Git:</em> <code>git &lt;command&gt;</code></p>
+<p><strong>Skip</strong> (Summit and up) This commit can’t be tested
+(e.g. doesn’t build). Pick a nearby one.<br />
+<em>Git:</em> <code>git bisect skip</code></p>
+<p><strong>Start bisect</strong> (Summit and up) Binary-search history
+for the commit that introduced a problem: give a known-bad commit
+(default HEAD) and a known-good one, then mark each checked-out commit
+Good or Bad.<br />
+<em>Git:</em> <code>git bisect start HEAD &lt;commit&gt;</code></p>
+<p><strong>Update submodules</strong> (Summit and up) Initialise and
+update all submodules, recursively, to the commits recorded in this
+repository.<br />
+<em>Git:</em>
+<code>git submodule update --init --recursive --progress</code></p>
+<!-- END GENERATED: action-help -->
+<h2 id="glossary">29. Glossary</h2>
+<!-- BEGIN GENERATED: glossary -->
+<p><a id="glossary-branch"></a><strong>Branch</strong>: A separate line
+of work, so you can try things without disturbing the main version. A
+branch is a named timeline of <a href="#glossary-commit">snapshots</a>.
+The main one is usually called <code>main</code>. You start a new branch
+to work on a feature or fix. When it is ready, you <a
+href="#glossary-merge">merge</a> it back. Creating a branch is instant
+and costs nothing: it is just a label pointing at a commit.</p>
+<p><a id="glossary-clone"></a><strong>Clone</strong>: Download a
+complete copy of a repository, history included. Cloning copies every
+file and every <a href="#glossary-commit">snapshot</a> from a <a
+href="#glossary-remote">remote</a> to your computer, and remembers where
+it came from so you can <a href="#glossary-pull">pull</a> updates and <a
+href="#glossary-push">push</a> your own work later.</p>
+<p><a id="glossary-commit"></a><strong>Commit</strong>: A saved snapshot
+of your project, with a note saying what changed. A commit is a photo of
+all your files at one moment, plus a short message, your name, and the
+time. Commits are linked one after another into a timeline, so you can
+always go back and see, or restore, any earlier state. Each commit has a
+unique ID called a <a href="#glossary-hash">hash</a>.</p>
+<p><a id="glossary-conflict"></a><strong>Conflict</strong>: Two sets of
+changes to the same lines that Git can’t combine on its own. A conflict
+happens during a <a href="#glossary-merge">merge</a>, <a
+href="#glossary-pull">pull</a> or <a href="#glossary-rebase">rebase</a>
+when the same part of a file was changed differently on both sides. Git
+marks the spot and waits for you to decide: keep yours, keep theirs, or
+write a combination. Nothing is lost while you decide.</p>
+<p><a id="glossary-diff"></a><strong>Diff</strong>: A side-by-side view
+of what changed: lines removed and lines added. A diff compares two
+versions of a file. Removed lines are usually shown in red with a minus
+sign, added lines in green with a plus sign. Changed lines show up as
+one removed plus one added.</p>
+<p><a id="glossary-fetch"></a><strong>Fetch</strong>: Check the remote
+for new snapshots, without changing your files. Fetch downloads new <a
+href="#glossary-commit">snapshots</a> and branches from the <a
+href="#glossary-remote">remote</a> and shows you what is new. Your own
+files and branches are not touched. It is always safe.</p>
+<p><a id="glossary-hash"></a><strong>Hash</strong>: The unique ID of a
+commit, such as <code>3f9a2c1</code>. Git names every <a
+href="#glossary-commit">commit</a> with a long code made of letters and
+numbers, worked out from its contents. Usually the first seven
+characters are enough to identify it. If two commits have the same hash,
+they are the same commit.</p>
+<p><a id="glossary-head"></a><strong>Head</strong>: Where you are right
+now: the branch and snapshot your files come from. <code>HEAD</code> is
+Git’s name for “the current position”. Normally it points at a <a
+href="#glossary-branch">branch</a>, and new <a
+href="#glossary-commit">snapshots</a> are added to that branch. If HEAD
+points straight at an old commit instead (a “detached HEAD”), new
+snapshots don’t belong to any branch until you create one.</p>
+<p><a id="glossary-merge"></a><strong>Merge</strong>: Combine another
+branch’s work into the current branch. Merging takes the <a
+href="#glossary-commit">snapshots</a> from another <a
+href="#glossary-branch">branch</a> and joins them into yours. Usually
+Git does this automatically. If both branches changed the same lines,
+Git asks you to choose. That is a <a
+href="#glossary-conflict">conflict</a>.</p>
+<p><a id="glossary-pull"></a><strong>Pull</strong>: Bring the remote’s
+new snapshots into your branch. Pull is <a
+href="#glossary-fetch">fetch</a> followed by combining the downloaded
+work into your current <a href="#glossary-branch">branch</a> (by <a
+href="#glossary-merge">merge</a> or <a
+href="#glossary-rebase">rebase</a>, depending on your settings). If you
+and someone else changed the same lines, you may get a <a
+href="#glossary-conflict">conflict</a> to resolve.</p>
+<p><a id="glossary-push"></a><strong>Push</strong>: Send your new
+snapshots to the remote, so others can see them. Push uploads the <a
+href="#glossary-commit">snapshots</a> on your branch that the <a
+href="#glossary-remote">remote</a> doesn’t have yet. Once pushed, other
+people may download them, so a push is hard to take back. Instead of
+deleting, you make a new commit that reverses it (see <a
+href="#glossary-revert">revert</a>).</p>
+<p><a id="glossary-rebase"></a><strong>Rebase</strong>: Replay your
+snapshots on top of another branch, as if you had started from there.
+Rebase moves your <a href="#glossary-commit">snapshots</a> so they sit
+on top of the latest version of another <a
+href="#glossary-branch">branch</a>. The result is a straight, tidy
+history. It rewrites your snapshots (they get new <a
+href="#glossary-hash">IDs</a>), so don’t rebase snapshots you have
+already <a href="#glossary-push">pushed</a> and shared.</p>
+<p><a id="glossary-remote"></a><strong>Remote</strong>: A copy of the
+repository on another computer, usually a server like GitHub. A remote
+is another copy of your <a href="#glossary-repository">repository</a>
+that you exchange work with. The one you cloned from is called
+<code>origin</code> by default. You <a href="#glossary-push">push</a> to
+send your snapshots there and <a href="#glossary-pull">pull</a> to bring
+others’ snapshots back.</p>
+<p><a id="glossary-repository"></a><strong>Repository</strong>: A
+project folder that remembers its whole history. A repository (or
+“repo”) is an ordinary folder with a hidden <code>.git</code> folder
+inside it. The hidden folder holds every <a
+href="#glossary-commit">snapshot</a> ever saved, every <a
+href="#glossary-branch">branch</a>, and the settings. Delete the
+<code>.git</code> folder and the files stay, but the history is
+gone.</p>
+<p><a id="glossary-revert"></a><strong>Revert</strong>: Undo an old
+snapshot by adding a new one that does the opposite. Revert doesn’t
+delete history. It creates a new <a href="#glossary-commit">commit</a>
+that reverses the changes of an earlier one. That makes it safe even for
+snapshots you have already <a href="#glossary-push">pushed</a>.</p>
+<p><a id="glossary-safety-ref"></a><strong>Safety-ref</strong>: A hidden
+backup Sherpa makes before anything destructive. Before an action that
+can lose work, Sherpa saves the current state under
+<code>refs/gitsherpa/backup/…</code>. These backups stay on your
+computer, are never pushed, and are cleaned up after 30 days. “Undo last
+action” uses them.</p>
+<p><a id="glossary-staging"></a><strong>Staging</strong>: The “next
+snapshot” tray: changes you have picked to go into the next commit. Git
+doesn’t save every change automatically. You first pick which changes go
+into the next <a href="#glossary-commit">snapshot</a>. This picking area
+is called the staging area, or the index. It lets you save related
+changes together and leave unfinished work out. Staging is easy to
+undo.</p>
+<p><a id="glossary-stash"></a><strong>Stash</strong>: A shelf to put
+unfinished changes aside, so you can come back to them later. Stashing
+takes your uncommitted changes, saves them on a shelf, and gives you a
+clean <a href="#glossary-working-tree">working-tree</a>. Later you bring
+them back with apply (keeps a copy on the shelf) or pop (removes it from
+the shelf).</p>
+<p><a id="glossary-tag"></a><strong>Tag</strong>: A permanent label on a
+snapshot, such as <code>v1.0</code>. A tag marks an important <a
+href="#glossary-commit">commit</a>, typically a release. Unlike a <a
+href="#glossary-branch">branch</a>, a tag doesn’t move when new
+snapshots are added. Tags have to be <a href="#glossary-push">pushed</a>
+separately to share them.</p>
+<p><a id="glossary-upstream"></a><strong>Upstream</strong>: The remote
+branch your local branch is paired with. When your branch has an
+upstream, for example <code>origin/main</code>, Sherpa can tell you how
+many snapshots you are ahead (not yet pushed) or behind (not yet
+pulled), and push and pull know where to go.</p>
+<p><a id="glossary-working-tree"></a><strong>Working-tree</strong>: The
+files you actually see and edit in the project folder. The working tree
+is your project as it is on disk right now, including changes you
+haven’t saved into a <a href="#glossary-commit">snapshot</a> yet. Git
+compares it with the last snapshot to show you what changed.</p>
+<!-- END GENERATED: glossary -->
+<h2 id="files-settings-privacy-and-uninstalling">30. Files, settings,
+privacy and uninstalling</h2>
+<p><strong>Your preferences</strong> (level, recent projects, “don’t ask
+again” choices, window layout) are stored with Qt’s standard
+settings:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/TCTech/gitsherpa.conf</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>registry key
+<code>HKEY_CURRENT_USER\Software\TCTech\gitsherpa</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Preferences/com.tctech.gitsherpa.plist</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sherpa’s data folder</strong> holds the sign-in helper script
+and the practice project:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>~/.local/share/TCTech/gitsherpa/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%APPDATA%\TCTech\gitsherpa\</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/TCTech/gitsherpa/</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Inside each repository</strong>, Sherpa keeps backups under
+<code>refs/gitsherpa/backup/</code> and, before a project’s first
+snapshot only, in <code>.git/gitsherpa/backup/</code>. Both stay inside
+the hidden <code>.git</code> folder, are never shared, and are pruned
+after 30 days.</p>
+<p><strong>Your name and email</strong> are stored in Git’s own
+configuration (<code>~/.gitconfig</code>, or <code>.git/config</code>
+for one project), not by Sherpa.</p>
+<p><strong>Privacy.</strong> Sherpa for Git has no telemetry, no
+accounts and no update checks. It never stores passwords or tokens. It
+makes no network connections of its own: Git connects when you clone,
+check for updates, get updates or share. <strong>Help ▸ User
+Guide</strong> opens this guide in your web browser.</p>
+<p><strong>Uninstalling.</strong> Windows: delete the folder you
+unzipped, and the data folder above if you want. Linux: delete
+<code>~/.local/bin/gitsherpa</code>,
+<code>~/.local/share/applications/gitsherpa.desktop</code>,
+<code>~/.local/share/icons/hicolor/256x256/apps/gitsherpa.png</code> and
+the data and settings files above. From source: delete the folder. Your
+repositories are untouched: they are ordinary Git repositories and keep
+working with any Git tool.</p>
+<p><strong>Licence.</strong> Sherpa for Git is free software under the
+GNU General Public License, version 3. Source code, issue tracker and
+releases: <a href="https://github.com/rajivtctech/GitSherpa"
+class="uri">https://github.com/rajivtctech/GitSherpa</a>.</p>
+</body>
+</html>

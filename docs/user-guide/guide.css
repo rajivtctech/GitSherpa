@@ -1,0 +1,35 @@
+/* Sherpa for Git — User Guide. Used for the HTML build and (with @page) the A4 PDF. */
+@page { margin: 18mm 16mm 18mm 16mm;  /* size set per edition by build_guide.sh */
+  @bottom-left { content: "Sherpa for Git — User Guide"; font: 8pt 'Noto Sans', sans-serif; color: #777; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Noto Sans', sans-serif; color: #777; } }
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+html { font-family: 'Noto Sans', 'DejaVu Sans', sans-serif; font-size: 10pt; line-height: 1.5; color: #1a1a1a; }
+body { max-width: 52em; margin: 0 auto; padding: 0 1em; }
+@media print { body { max-width: none; padding: 0; } }
+header#title-block-header { display: none; }
+h1 { font-size: 20pt; color: #0b5d3b; border-bottom: 2pt solid #1f8a5b; padding-bottom: 3pt; margin-top: 0; }
+@media print { h1 { page-break-before: always; } h1:first-of-type { page-break-before: avoid; } }
+h2 { font-size: 14pt; color: #0b5d3b; margin-top: 18pt; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin-top: 14pt; page-break-after: avoid; }
+h4 { font-size: 10.5pt; margin-top: 12pt; page-break-after: avoid; color: #333; }
+p, li { orphans: 3; widows: 3; }
+a { color: #0b5d9b; text-decoration: none; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 8.8pt; page-break-inside: auto; }
+th, td { border: .5pt solid #bbb; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th { background: #e9f4ee; }
+tr { page-break-inside: avoid; }
+td code { font-size: 8pt; word-break: break-word; }
+code { font-family: 'Noto Sans Mono', 'DejaVu Sans Mono', monospace; font-size: 8.8pt; background: #f2f2f2; padding: 0 2pt; border-radius: 2pt; }
+pre { background: #f4f4f4; border: .5pt solid #ccc; padding: 6pt 8pt; font-size: 8.4pt; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 3pt solid #e0a100; margin: 8pt 0; padding: 2pt 10pt; background: #fff8e8; }
+hr { display: none; }
+figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
+img { max-width: 100%; height: auto; border: .5pt solid #ccc; }
+figcaption { font-size: 8.5pt; color: #555; margin-top: 3pt; font-style: italic; }
+td img { border: .5pt solid #ccc; }
+.subtitle { font-size: 13pt; color: #555; }
+/* WeasyPrint ignores <ol start>; the contents list continues its numbering across parts. */
+ol[start="7"] { counter-reset: list-item 6; }
+ol[start="15"] { counter-reset: list-item 14; }
+ol[start="25"] { counter-reset: list-item 24; }

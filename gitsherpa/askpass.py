@@ -32,6 +32,15 @@ def answer_for_test(prompt: str, spec: str) -> str | None:
     return values.get("password" if _is_secret(prompt) else "username")
 
 
+def _answer(text: str) -> None:
+    # A windowed (console-less) Windows build has sys.stdout = None, but git
+    # still hands it a pipe as handle 1, so write to the file descriptor.
+    data = (text + "\n").encode("utf-8")
+    if sys.stdout is not None:
+        sys.stdout.flush()
+    os.write(1, data)
+
+
 def main(argv: list[str]) -> int:
     prompt = argv[0] if argv else "Password:"
     spec = os.environ.get(TEST_ENV)
@@ -39,7 +48,7 @@ def main(argv: list[str]) -> int:
         ans = answer_for_test(prompt, spec)
         if ans is None:
             return 1
-        print(ans)
+        _answer(ans)
         return 0
 
     from PySide6.QtWidgets import QApplication, QInputDialog, QLineEdit
@@ -54,7 +63,7 @@ def main(argv: list[str]) -> int:
         QLineEdit.EchoMode.Password if secret else QLineEdit.EchoMode.Normal)
     if not ok:
         return 1  # git treats a failed askpass as "no credentials" and reports auth failure
-    print(text)
+    _answer(text)
     return 0
 
 

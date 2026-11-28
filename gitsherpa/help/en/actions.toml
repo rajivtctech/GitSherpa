@@ -29,13 +29,13 @@ unchanged = "The original online project is not changed in any way. Other folder
 undo = "Delete the new folder."
 
 ["repo.open"]
-l2 = "Opens a folder that is already a Git [[repository]]. GitSherpa also looks in the folders above it, so you can pick any folder inside the project."
+l2 = "Opens a folder that is already a Git [[repository]]. Sherpa also looks in the folders above it, so you can pick any folder inside the project."
 l3 = "Open an existing repository."
 l4 = "Open repository"
 ["repo.open".l1]
 what = "Opens a project on your computer that already has a history, so you can work with it here."
 analogy = "Opening a photo album you already have on the shelf."
-changes = "Nothing. GitSherpa only reads the project and shows it to you."
+changes = "Nothing. Sherpa only reads the project and shows it to you."
 unchanged = "Every file and every saved snapshot stays exactly as it is."
 undo = "Nothing to undo. Close it or open another project whenever you like."
 
@@ -53,14 +53,14 @@ unchanged = "Your files stay exactly as they are, including changes you haven't 
 undo = "Switch back to your previous branch. The new one can be deleted later."
 
 ["branch.switch"]
-l2 = "Changes your files to match another [[branch]]. If you have unsaved changes that would be overwritten, GitSherpa offers to put them aside first (a [[stash]])."
+l2 = "Changes your files to match another [[branch]]. If you have unsaved changes that would be overwritten, Sherpa offers to put them aside first (a [[stash]])."
 l3 = "Switch to another branch."
 l4 = "git switch"
 ["branch.switch".l1]
 what = "Moves you to a different line of work. Your files change to match that branch."
 analogy = "Swapping one notebook on your desk for another. Each one keeps its own pages."
 changes = "The files in your project folder change to the versions on the branch you pick."
-unchanged = "Nothing is lost. Each branch keeps all its own snapshots. GitSherpa won't let unsaved changes be overwritten without asking."
+unchanged = "Nothing is lost. Each branch keeps all its own snapshots. Sherpa won't let unsaved changes be overwritten without asking."
 undo = "Switch back to the branch you were on."
 
 ["branch.rename"]
@@ -94,19 +94,19 @@ l4 = "Open in editor"
 what = "Opens the file in the program you normally use to edit it, so you can make changes."
 analogy = "Taking a page out of the folder to write on it."
 changes = "Nothing by itself. Whatever you edit and save in that program will then show up here as a change."
-unchanged = "GitSherpa doesn't change the file. Your saved history is never affected by editing."
+unchanged = "Sherpa doesn't change the file. Your saved history is never affected by editing."
 undo = "Close the editor without saving. If you saved by mistake, use \"Throw away changes\"."
 
 ["changes.discard"]
-l2 = "Puts the selected files back to how they were in the last snapshot. Unsaved edits to them are lost, but GitSherpa saves a [[safety-ref|backup]] first, so Undo last action can bring them back."
+l2 = "Puts the selected files back to how they were in the last snapshot. Unsaved edits to them are lost, but Sherpa saves a [[safety-ref|backup]] first, so Undo last action can bring them back."
 l3 = "Restore the working-tree files from the index (backup taken)."
 l4 = "git restore (backup taken)"
 ["changes.discard".l1]
 what = "Throws away the changes you made to the selected files and puts them back to how they were at the last snapshot."
-analogy = "Tearing up today's draft and going back to yesterday's clean copy, but GitSherpa keeps the torn-up draft in a drawer, just in case."
+analogy = "Tearing up today's draft and going back to yesterday's clean copy, but Sherpa keeps the torn-up draft in a drawer, just in case."
 changes = "The selected files go back to their last saved version. Your edits to them disappear from the folder."
 unchanged = "Other files are not touched. Saved snapshots are not touched. Files picked for the next snapshot (step 4) keep that picked version."
-undo = "Click \"Undo last action\" straight away. GitSherpa saved a backup of your changes before throwing them away."
+undo = "Click \"Undo last action\" straight away. Sherpa saved a backup of your changes before throwing them away."
 
 # ─────────────────────────────── 4 Pick what to save ───────────────────────────
 
@@ -157,7 +157,7 @@ unchanged = "Your files are not changed. Nothing is sent to the internet. That o
 undo = "Until you share it, the snapshot can be undone from \"Look back & undo\" (step 8), and your changes come back as unsaved edits."
 
 ["commit.amend"]
-l2 = "Replaces the last [[commit]] with a new one: staged changes are added and the message is replaced. It rewrites history, so only amend snapshots you haven't [[push|pushed]]. GitSherpa warns you if you have."
+l2 = "Replaces the last [[commit]] with a new one: staged changes are added and the message is replaced. It rewrites history, so only amend snapshots you haven't [[push|pushed]]. Sherpa warns you if you have."
 l3 = "Amend HEAD with the index and the new message. Avoid after pushing."
 l4 = "git commit --amend"
 
@@ -168,9 +168,9 @@ l2 = "Downloads new snapshots and branches from the [[remote]] so you can see wh
 l3 = "Fetch from the remote and prune deleted remote branches."
 l4 = "git fetch --prune"
 ["sync.fetch".l1]
-what = "Checks the online copy of your project for anything new, and downloads it so GitSherpa can show you."
+what = "Checks the online copy of your project for anything new, and downloads it so Sherpa can show you."
 analogy = "Checking the mailbox and reading the envelopes, without opening any or changing anything on your desk."
-changes = "GitSherpa learns about new snapshots on the server, and may show \"behind\" counts."
+changes = "Sherpa learns about new snapshots on the server, and may show \"behind\" counts."
 unchanged = "Your files, your branches and your saved snapshots are all left exactly as they were. This is always safe."
 undo = "Nothing to undo."
 
@@ -210,7 +210,7 @@ undo = "The online branch can be deleted later, but others may already have seen
 # ─────────────────────────────── 7 Combine work ────────────────────────────────
 
 ["merge.branch"]
-l2 = "Brings another [[branch]]'s snapshots into the current one. If both changed the same lines, Git stops with a [[conflict]] and GitSherpa guides you through it."
+l2 = "Brings another [[branch]]'s snapshots into the current one. If both changed the same lines, Git stops with a [[conflict]] and Sherpa guides you through it."
 l3 = "Merge the branch into HEAD (fast-forward when possible)."
 l4 = "git merge"
 
@@ -291,7 +291,7 @@ l3 = "Apply the stash entry and drop it on success."
 l4 = "git stash pop"
 
 ["stash.drop"]
-l2 = "Deletes a [[stash]] entry permanently. GitSherpa saves a [[safety-ref|backup]] first, so Undo last action can bring it back."
+l2 = "Deletes a [[stash]] entry permanently. Sherpa saves a [[safety-ref|backup]] first, so Undo last action can bring it back."
 l3 = "Drop the stash entry (backup taken)."
 l4 = "git stash drop (backup taken)"
 
@@ -324,13 +324,13 @@ unchanged = "Other files and your saved snapshots are not touched."
 undo = "Restore the file from your computer's trash or recycle bin."
 
 ["repo.refresh"]
-l2 = "Re-reads the project's state from Git. GitSherpa also does this automatically when files change and when you switch back to its window."
+l2 = "Re-reads the project's state from Git. Sherpa also does this automatically when files change and when you switch back to its window."
 l3 = "Re-run status."
 l4 = "Refresh"
 ["repo.refresh".l1]
 what = "Checks the project folder again so the lists show your latest changes."
 analogy = "Glancing at your desk again to see what's on it now."
-changes = "Nothing. GitSherpa just takes a fresh look."
+changes = "Nothing. Sherpa just takes a fresh look."
 unchanged = "Everything stays as it is."
 undo = "Nothing to undo."
 
@@ -365,7 +365,7 @@ l4 = "remote add"
 ["remote.connect".l1]
 what = "Links this project on your computer to an online copy (for example a new, empty project you created on GitHub), so you can share your snapshots there."
 analogy = "Writing the address of the shared library inside your album, so you know where to post new pages."
-changes = "GitSherpa remembers the online address under the name \"origin\". Nothing is uploaded yet. That happens when you share."
+changes = "Sherpa remembers the online address under the name \"origin\". Nothing is uploaded yet. That happens when you share."
 unchanged = "Your files and snapshots are not changed."
 undo = "Undo last action removes the link again."
 
@@ -412,7 +412,7 @@ unchanged = "Other files are not touched. Your changes to other files are kept."
 undo = "Undo last action brings the clash back, so you can choose again."
 
 ["conflict.mark_resolved".l1]
-what = "Tells GitSherpa you've finished sorting out this file by hand. Make sure no <<<<<<< or >>>>>>> marker lines are left."
+what = "Tells Sherpa you've finished sorting out this file by hand. Make sure no <<<<<<< or >>>>>>> marker lines are left."
 analogy = "Ticking a paragraph off as \"agreed\" after rewriting it to include both people's ideas."
 changes = "The file is marked as fixed, with the content you wrote."
 unchanged = "Your edit is saved exactly as you wrote it."
@@ -456,7 +456,7 @@ l3 = "Stop the rebase and return the branch exactly to where it was before it st
 l4 = "rebase --abort"
 
 ["rebase.interactive"]
-l4 = "Interactive rebase of the commits after the selected one: reorder, reword, squash, fixup or drop. GitSherpa writes the todo list (GIT_SEQUENCE_EDITOR). Reword becomes pick + exec commit --amend."
+l4 = "Interactive rebase of the commits after the selected one: reorder, reword, squash, fixup or drop. Sherpa writes the todo list (GIT_SEQUENCE_EDITOR). Reword becomes pick + exec commit --amend."
 
 ["history.cherry_pick"]
 l3 = "Apply the selected commit's changes onto the current branch as a new commit. Conflicts open the resolver."
@@ -479,7 +479,7 @@ l3 = "Move the current branch to the selected commit. Changes from the later com
 l4 = "reset --mixed"
 
 ["history.reset_hard"]
-l3 = "Move the current branch to the selected commit and make the files match it. Uncommitted changes are discarded (GitSherpa backs them up first). Later commits stay reachable through the reflog."
+l3 = "Move the current branch to the selected commit and make the files match it. Uncommitted changes are discarded (Sherpa backs them up first). Later commits stay reachable through the reflog."
 l4 = "reset --hard (backup taken)"
 
 ["reflog.branch_here"]

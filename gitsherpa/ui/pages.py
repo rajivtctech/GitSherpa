@@ -155,7 +155,7 @@ class ProjectPage(StepPage):
         if resolve_repo(folder):
             self.win.executor.inform("Already a project",
                                      "That folder already keeps a history with Git, so "
-                                     "GitSherpa has simply opened it.")
+                                     "Sherpa has simply opened it.")
             self.win.open_repo(folder)
             return
         self.run("repo.init", {"folder": folder},
@@ -567,7 +567,7 @@ class CommitPage(StepPage):
             self.ready.setText(f"<b>{n} file{'s' if n != 1 else ''} ready to save:</b>")
         elif changed:
             self.ready.setText(f"<b>Nothing picked yet.</b> {changed} changed file"
-                               f"{'s' if changed != 1 else ''} not picked: GitSherpa will offer "
+                               f"{'s' if changed != 1 else ''} not picked: Sherpa will offer "
                                "to add them all when you save.")
         else:
             self.ready.setText("<b>Nothing to save.</b> Make some changes first (step 3).")
@@ -1586,7 +1586,7 @@ class AdvancedPage(StepPage):
         if st and st.clean:
             self.win.notify("There are no changes to put aside.")
             return
-        msg = self.stash_msg.text().strip() or "put aside with GitSherpa"
+        msg = self.stash_msg.text().strip() or "put aside with Sherpa"
         self.run("stash.save", {"message": msg}, lambda r: r.ok and self.stash_msg.clear())
 
     def _stash(self, action_id: str) -> None:

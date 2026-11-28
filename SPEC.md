@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | GITSHERPA-SPEC |
-| **Revision** | 1.4 |
+| **Revision** | 1.5 |
 | **Date** | 28 Nov 2026 |
 | **Author** | Rajiv Tyagi, T&C Technology |
 | **Status** | Agreed 28 Nov 2026. Changes from here on are made by revising this sheet. |
@@ -188,7 +188,7 @@ together with their help text.
 | D-1 | This specifications sheet, kept current. |
 | D-2 | Source code (GPLv3) in the public GitHub repository. |
 | D-3 | Release binaries: Linux and Windows single-file builds. |
-| D-4 | **User Guide** (verbose, beginner to expert): what Git and GitSherpa are, installation, first run, everyday workflow walkthrough, each step in depth, advanced features, troubleshooting, error reference, glossary, command reference. Markdown source, PDF (A4) and HTML builds, with screenshots. |
+| D-4 | **User Guide** (verbose, beginner to expert): what Git and GitSherpa are, installation, first run, everyday workflow walkthrough, each step in depth, advanced features, troubleshooting, error reference, glossary, command reference. Markdown source, PDF (A4, plus A5 and B5 copies) and HTML builds, with screenshots. The reference chapters are generated from the code (`docs/tools/gen_reference.py`). |
 | D-5 | README with screenshots, install instructions and contribution notes. |
 
 *Costing sheets: none. This is an internal open-source project, not customer work.*
@@ -228,6 +228,7 @@ together with their help text.
 |---|---|---|
 | 0.1 | 28 Nov 2026 | First draft |
 | 1.0 | 28 Nov 2026 | Agreed. O-1 resolved as (c). Help files in TOML. Help required only at levels where an element is visible. Remotes management moved to L3 in §4 to match §3 and F-23. |
+| 1.5 | 28 Nov 2026 | M6 delivered. F-11 completed: a first-run welcome window (Git check, level, identity), a practice project and a 10-page guided tour, all reachable again from a new Help menu. `--self-test` and `--version` options. PyInstaller builds for Linux and Windows through `release.yml`, self-tested on the runners. User Guide (D-4) in Markdown, HTML and PDF in A4, plus A5 and B5 copies; its reference chapters are generated from the registry and help files, and a test fails if they drift. The UI and help text now call the program "Sherpa for Git" or "Sherpa", never "GitSherpa" (O-1). |
 | 1.4 | 28 Nov 2026 | M5 delivered: F-20 to F-27 (line staging, rebase and interactive rebase, cherry-pick, reset, reflog, remotes, bisect, worktrees, submodules, .gitignore and config editors, command box), F-3 syntax highlighting (a regex highlighter for about 20 languages, keeping the diff backgrounds), and O-5 GUI askpass. Advanced drawer became tabbed. Undo covers the new actions. |
 | 1.3 | 28 Nov 2026 | M4 delivered: step 7 (merge, guided resolver), the Advanced drawer (stash, tags), guided prompts (operation in progress, detached HEAD, diverged from upstream, external rebase). Conflict tools moved to L1 (F-9). Undo now covers resolutions, finishing a merge or revert, stash save/drop and tag create/delete. Stash drop pins the entry under a safety ref. 4 more error explanations. |
 | 1.2 | 28 Nov 2026 | M3 delivered: step 6 live, history graph with inspect and revert, Undo last action, backup pruning (S-5). Brought forward: a conflict banner for half-finished merges and reverts, with cancel (part of H-6). Added actions: connect to an online copy (L1), combine unrelated histories, cancel a revert. F-6 and S-4 detailed. O-5 added. Minimum Python raised to 3.12 (N-1). |

@@ -32,6 +32,7 @@ include = ["gitsherpa*"]
 
 [tool.setuptools.package-data]
 "gitsherpa.help" = ["*/*.toml"]
+"gitsherpa.resources" = ["*.png", "*.svg", "*.ico"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

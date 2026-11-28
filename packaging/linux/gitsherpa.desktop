@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sherpa for Git
+GenericName=Git client
+Comment=A guided, workflow-first Git GUI, from beginner to expert
+Exec=gitsherpa %f
+Icon=gitsherpa
+Terminal=false
+Categories=Development;RevisionControl;
+Keywords=git;version control;commit;branch;
+StartupWMClass=gitsherpa

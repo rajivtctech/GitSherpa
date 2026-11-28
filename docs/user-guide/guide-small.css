@@ -1,0 +1,13 @@
+/* Overrides for the A5 and B5 builds (smaller pages: tighter margins, smaller type). */
+@page { margin: 13mm 11mm 15mm 11mm;
+  @bottom-left { font-size: 7pt; } @bottom-right { font-size: 7pt; } }
+html { font-size: 8.6pt; line-height: 1.42; }
+h1 { font-size: 15pt; }
+h2 { font-size: 12pt; margin-top: 14pt; }
+h3 { font-size: 10pt; }
+h4 { font-size: 9.2pt; }
+table { font-size: 7.4pt; }
+th, td { padding: 2pt 3pt; }
+td code, code { font-size: 7.2pt; }
+pre { font-size: 7pt; padding: 4pt 6pt; }
+figcaption { font-size: 7.4pt; }

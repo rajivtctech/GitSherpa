@@ -28,14 +28,14 @@ class Undo(Enum):
 
     NOT_NEEDED = "not_needed"  # read-only
     REVERSIBLE = "reversible"  # an ordinary git step undoes it
-    SAFETY_REF = "safety_ref"  # GitSherpa saves a backup first (SPEC S-2)
+    SAFETY_REF = "safety_ref"  # Sherpa saves a backup first (SPEC S-2)
     IRREVERSIBLE = "irreversible"  # e.g. once others may have fetched a push
 
 
 UNDO_NOTES: dict[Undo, str] = {
     Undo.NOT_NEEDED: "",
     Undo.REVERSIBLE: "This can be undone.",
-    Undo.SAFETY_REF: "GitSherpa saves a backup before doing this. Undo last action brings it back.",
+    Undo.SAFETY_REF: "Sherpa saves a backup before doing this. Undo last action brings it back.",
     Undo.IRREVERSIBLE: "This cannot be fully undone once done.",
 }
 

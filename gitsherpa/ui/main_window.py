@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QSettings, Qt
-from PySide6.QtGui import QAction, QGuiApplication
+from PySide6.QtCore import QFile, QSettings, QStandardPaths, Qt, QUrl
+from PySide6.QtGui import QAction, QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QListWidget,
-                               QListWidgetItem, QMainWindow, QMessageBox, QPlainTextEdit,
-                               QPushButton, QSplitter, QStackedWidget, QToolBar, QVBoxLayout,
-                               QWidget)
+                               QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPlainTextEdit,
+                               QPushButton, QSplitter, QStackedWidget, QToolBar, QToolButton,
+                               QVBoxLayout, QWidget)
 
-from .. import DISPLAY_NAME, __version__
+from .. import DISPLAY_NAME, __version__, practice
 from ..actions.registry import Action, ActionRegistry, default_registry
 from ..git.parsers import Status, parse_version
 from ..git.qrunner import CommandLog, GitRunner, LogEntry
@@ -29,6 +29,8 @@ from .help_panel import HelpPanel
 from .pages import StepPage, make_page
 
 MAX_RECENT = 10
+REPO_URL = "https://github.com/rajivtctech/GitSherpa"
+GUIDE_URL = REPO_URL + "/blob/main/docs/user-guide/USER_GUIDE.md"
 STEP_ROLE = Qt.ItemDataRole.UserRole
 KEY_ROLE = Qt.ItemDataRole.UserRole + 1
 
@@ -65,6 +67,7 @@ class MainWindow(QMainWindow):
         self.model = RepoModel(self.runner, self)
         self.executor = Executor(self)
         self.pages: dict[Step, StepPage] = {}
+        self.tour = None
 
         self.resize(1320, 840)
         self._build_toolbar()
@@ -131,6 +134,19 @@ class MainWindow(QMainWindow):
         self.log_action = add("Command log", "ui.command_log", None, checkable=True)
         self.log_action.setChecked(True)
         self.settings_action = add("Settings", "ui.settings", lambda: self.edit_identity())
+        tb.addSeparator()
+        self.help_button = set_help(QToolButton(self), "ui.help_menu")
+        self.help_button.setText("Help")
+        self.help_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(self.help_button)
+        menu.addAction("Welcome and level…", lambda: self.show_welcome())
+        menu.addAction("Guided tour (practice project)", lambda: self.start_tour())
+        menu.addAction("Start the practice project again", lambda: self.start_tour(fresh=True))
+        menu.addSeparator()
+        menu.addAction("User Guide (online)", self.open_guide)
+        menu.addAction(f"About {DISPLAY_NAME}", self.show_about)
+        self.help_button.setMenu(menu)
+        tb.addWidget(self.help_button)
 
     def _build_body(self) -> None:
         self.rail = set_help(QListWidget(self), "ui.rail")
@@ -167,7 +183,7 @@ class MainWindow(QMainWindow):
         self.log_view.setReadOnly(True)
         self.log_view.setObjectName("commandLog")
         self.log_view.setMaximumBlockCount(5000)
-        self.log_view.setPlaceholderText("Every git command GitSherpa runs for you is listed here.")
+        self.log_view.setPlaceholderText("Every git command Sherpa runs for you is listed here.")
         set_help(self.log_view, "ui.command_log")
         self.log_action.toggled.connect(self.log_view.setVisible)
 
@@ -440,6 +456,69 @@ class MainWindow(QMainWindow):
     def identity(self) -> tuple[str | None, str | None]:
         return self.model.config_get("user.name"), self.model.config_get("user.email")
 
+    # ---------------------------------------------------------------- welcome, tour (F-11)
+
+    def data_dir(self) -> Path:
+        return Path(QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.AppDataLocation))
+
+    def show_welcome(self) -> bool:
+        """The welcome window. Returns True if the user pressed Start."""
+        from .welcome import WelcomeDialog
+
+        name, email = self.identity()
+        dlg = self.make_dialog(WelcomeDialog, self.catalog, self.level, self.runner.git,
+                               need_identity=not (name and email))
+        accepted = dlg.exec() == WelcomeDialog.DialogCode.Accepted
+        self.settings.setValue("welcomeDone", True)
+        if not accepted:
+            return False
+        if dlg.level != self.level:
+            self._apply_level(dlg.level)
+        ident = dlg.identity()
+        if ident:
+            self.set_identity(*ident)
+        if dlg.tour.isChecked() and dlg.git_ok:
+            self.start_tour()
+        return True
+
+    def start_tour(self, fresh: bool = False) -> bool:
+        from .welcome import TourCard
+
+        try:
+            path = (practice.create(practice.location(self.data_dir()).parent, self.runner.git)
+                    if fresh else practice.ensure(self.data_dir(), self.runner.git))
+        except (OSError, practice.PracticeError) as e:
+            self.show_problem("Couldn't make the practice project", str(e))
+            return False
+        if not self.open_repo(path):
+            return False
+        if getattr(self, "tour", None) is not None:
+            self.tour.close()
+        self.tour = TourCard(self)
+        g = self.geometry()
+        self.tour.adjustSize()
+        self.tour.move(g.right() - self.tour.width() - 420, g.bottom() - self.tour.height() - 200)
+        self.tour.show()
+        return True
+
+    def show_problem(self, title: str, text: str) -> None:
+        QMessageBox.warning(self, title, text)
+
+    def open_guide(self) -> None:
+        QDesktopServices.openUrl(QUrl(GUIDE_URL))
+
+    def show_about(self) -> None:
+        QMessageBox.about(
+            self, f"About {DISPLAY_NAME}",
+            f"<h3>{DISPLAY_NAME} {__version__}</h3>"
+            "<p>A guided, workflow-first graphical front-end for Git, from beginner to expert.</p>"
+            f'<p>Free software under the GNU General Public License v3.<br>'
+            f'<a href="{REPO_URL}">{REPO_URL}</a></p>'
+            "<p><small>Git and the Git logo are trademarks of Software Freedom Conservancy. "
+            f"{DISPLAY_NAME} is an independent project, not affiliated with or endorsed by "
+            "the Git project or Software Freedom Conservancy.</small></p>")
+
     def ensure_identity(self) -> bool:
         name, email = self.identity()
         if name and email:
@@ -483,7 +562,7 @@ class MainWindow(QMainWindow):
         if self.runner.git is None:
             QMessageBox.critical(self, DISPLAY_NAME,
                                  "Git is not installed, or not on the PATH.\n\n"
-                                 "Install Git from https://git-scm.com and start GitSherpa again.")
+                                 "Install Git from https://git-scm.com and start Sherpa again.")
             return
 
         def done(result) -> None:

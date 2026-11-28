@@ -74,7 +74,7 @@ def _paths(params: dict) -> list[str]:
 
 def _restore_index(e: UndoEntry) -> UndoPlan:
     if not e.index_tree:
-        raise NotUndoable("GitSherpa couldn't record the picked files before this action.")
+        raise NotUndoable("Sherpa couldn't record the picked files before this action.")
     return UndoPlan(f"Put the \"ready to save\" list back as it was before \"{e.label}\".",
                     [["read-tree", e.index_tree]])
 
@@ -131,12 +131,12 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
     if a == "remote.remove":
         url = e.extra.get("url")
         if not url:
-            raise NotUndoable("GitSherpa didn't record the remote's URL.")
+            raise NotUndoable("Sherpa didn't record the remote's URL.")
         return UndoPlan(f"Re-add remote '{e.params['name']}'.", [["remote", "add", e.params["name"], url]])
     if a == "remote.set_url":
         url = e.extra.get("url")
         if not url:
-            raise NotUndoable("GitSherpa didn't record the old URL.")
+            raise NotUndoable("Sherpa didn't record the old URL.")
         return UndoPlan("Put the old URL back.", [["remote", "set-url", e.params["name"], url]])
     if a in ("config.set", "config.unset"):
         old = e.extra.get("old")
@@ -175,7 +175,7 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
     if a == "stash.drop":
         oid = e.extra.get("oid")
         if not oid:
-            raise NotUndoable("GitSherpa didn't record the deleted entry.")
+            raise NotUndoable("Sherpa didn't record the deleted entry.")
         return UndoPlan("Put the deleted entry back on the shelf.",
                         [["stash", "store", "-m", e.extra.get("message") or "restored", oid]])
     if a in ("stash.apply", "stash.pop"):
@@ -187,7 +187,7 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
     if a == "tag.delete":
         oid = e.extra.get("oid")
         if not oid:
-            raise NotUndoable("GitSherpa didn't record where the label pointed.")
+            raise NotUndoable("Sherpa didn't record where the label pointed.")
         return UndoPlan(f"Bring back the label '{e.params['name']}'.",
                         [["update-ref", f"refs/tags/{e.params['name']}", oid]])
     if a == "commit.create":
@@ -221,7 +221,7 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
     if a == "branch.delete":
         oid = e.extra.get("oid")
         if not oid:
-            raise NotUndoable("GitSherpa didn't record where the branch pointed.")
+            raise NotUndoable("Sherpa didn't record where the branch pointed.")
         return UndoPlan(f"Bring back branch '{e.params['name']}'.",
                         [["branch", e.params["name"], oid]])
     if a in ("sync.pull", "sync.pull_unrelated", "history.revert", "merge.branch"):

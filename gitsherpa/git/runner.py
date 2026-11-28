@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -119,6 +120,11 @@ class GitNotFoundError(RuntimeError):
     pass
 
 
+# A windowed (frozen) build on Windows has no console, so every console child
+# such as git would flash a window of its own. QProcess avoids this itself.
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
+
+
 def run_git(
     args: list[str],
     cwd: str | Path | None = None,
@@ -141,6 +147,7 @@ def run_git(
         capture_output=True,
         env=git_env(env),
         timeout=timeout,
+        creationflags=NO_WINDOW,
     )
     return GitResult(
         args=list(args),

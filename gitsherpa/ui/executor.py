@@ -182,7 +182,7 @@ class Executor(QObject):
                 model.path, action.id, paths, unborn)
         except BackupError as e:
             self.inform("Stopped for safety",
-                        "GitSherpa couldn't make a backup before this action, so it did nothing.\n\n"
+                        "Sherpa couldn't make a backup before this action, so it did nothing.\n\n"
                         f"Reason: {e}")
             return False
         return True
@@ -247,7 +247,7 @@ class Executor(QObject):
             self.win.notify("Wait for the current action to finish, then undo.")
             return False
         if not self.undo_stack or not self.win.model.is_open:
-            self.inform("Nothing to undo", "There's nothing GitSherpa can undo right now.")
+            self.inform("Nothing to undo", "There's nothing Sherpa can undo right now.")
             return False
         entry = self.undo_stack[-1]
         try:

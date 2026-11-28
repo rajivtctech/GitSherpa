@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f8a5b"/><stop offset="1" stop-color="#0b5d3b"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#sky)"/>
+  <!-- mountain -->
+  <path d="M28 212 L104 84 L136 132 L160 100 L228 212 Z" fill="#e9f4ee"/>
+  <path d="M104 84 L124 117 L112 110 L100 122 L91 106 Z" fill="#ffffff"/>
+  <path d="M160 100 L176 127 L166 121 L157 130 L150 116 Z" fill="#ffffff"/>
+  <!-- the trail: a git branch climbing to the summit -->
+  <g fill="none" stroke="#e0a100" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 200 C 92 176, 120 168, 112 140 C 106 120, 100 108, 104 92"/>
+    <path d="M112 140 C 130 150, 152 150, 160 128"/>
+  </g>
+  <g fill="#e0a100" stroke="#0b5d3b" stroke-width="5">
+    <circle cx="78" cy="200" r="11"/>
+    <circle cx="112" cy="140" r="11"/>
+    <circle cx="160" cy="128" r="10"/>
+    <circle cx="104" cy="88" r="12"/>
+  </g>
+</svg>
