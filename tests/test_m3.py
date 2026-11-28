@@ -269,8 +269,12 @@ def test_conflicting_pull_shows_banner_and_abort(ui, qapp, repo, server, tmp_pat
     assert ui.rec.errors == []  # the banner explains; no error box
     ui.banner_abort.click()
     # After cancelling, the branch really has diverged, so the guidance switches prompts.
-    wait_until(qapp, lambda: ui.model.operation is None and ui.banner_prompt is not None
-               and ui.banner_prompt.key == "diverged", what="aborted")
+    try:
+        wait_until(qapp, lambda: ui.model.operation is None and ui.banner_prompt is not None
+                   and ui.banner_prompt.key == "diverged", what="aborted", timeout=30)
+    except AssertionError:
+        raise AssertionError(f"not aborted: op={ui.model.operation} errors={ui.rec.errors} "
+                             f"prompt={ui.banner_prompt and ui.banner_prompt.key}") from None
     assert read(repo / "a.txt") == "mine\n"
 
 

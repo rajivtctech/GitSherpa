@@ -8,7 +8,9 @@ can be rebuilt from scratch at any time.
 
 from __future__ import annotations
 
+import os
 import shutil
+import stat
 from pathlib import Path
 
 from .git.runner import run_git
@@ -49,6 +51,19 @@ class PracticeError(RuntimeError):
     pass
 
 
+def remove_tree(path: Path) -> None:
+    """shutil.rmtree that also removes read-only files.
+
+    Git writes its object files read-only, and on Windows a read-only file
+    can't be deleted until that flag is cleared.
+    """
+    def clear_and_retry(func, p, _exc):
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+
+    shutil.rmtree(path, onexc=clear_and_retry)
+
+
 def create(parent: Path, git: str | None = None) -> Path:
     """Build a fresh practice project under `parent` and return its folder.
 
@@ -56,7 +71,7 @@ def create(parent: Path, git: str | None = None) -> Path:
     """
     folder = Path(parent) / FOLDER_NAME
     if folder.exists():
-        shutil.rmtree(folder)
+        remove_tree(folder)
     folder.mkdir(parents=True)
 
     def g(*args: str) -> None:

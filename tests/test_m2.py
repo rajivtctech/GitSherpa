@@ -24,6 +24,19 @@ def read(path: Path) -> str | None:
         return None
 
 
+def write(path: Path, text: str, timeout: float = 10.0) -> None:
+    """Write for tests: on Windows a background `git status` may briefly hold the file open."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            path.write_text(text, newline="\n")
+            return
+        except PermissionError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.05)
+
+
 def wait_until(qapp, cond, timeout=15.0, what="condition"):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -239,7 +252,7 @@ def test_discard_takes_backup_first(ui, qapp, repo):
 def test_destructive_still_confirmed_at_climber(ui, qapp, repo):
     ui._apply_level(Level.CLIMBER)
     open_and_wait(qapp, ui, repo)
-    (repo / "a.txt").write_text("x\n")
+    write(repo / "a.txt", "x\n")
     refresh_and_wait(qapp, ui)
     page = ui.pages[Step.CHANGES]
     page.list.item(0).setSelected(True)
