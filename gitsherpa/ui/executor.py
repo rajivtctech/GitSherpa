@@ -284,15 +284,18 @@ class Executor(QObject):
                   on_done: Callable[[bool], None] | None = None) -> None:
         """Run git commands one after another, stopping at the first failure."""
         steps = list(steps)
+        self.in_flight += 1  # counts as one action until the last step finishes
 
         def next_step(prev: GitResult | None = None) -> None:
             if prev is not None and not prev.ok:
+                self.in_flight -= 1
                 self.inform(f"{label}: didn't work",
                             (self.explain(prev) or "") + "\n\n" + (prev.err or prev.out).strip())
                 if on_done:
                     on_done(False)
                 return
             if not steps:
+                self.in_flight -= 1
                 if on_done:
                     on_done(True)
                 return

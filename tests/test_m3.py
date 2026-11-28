@@ -86,13 +86,14 @@ def test_undo_stage_restores_exact_index(ui, qapp, repo):
     (repo / "a.txt").write_text("staged earlier\nplus more\n")
     (repo / "b.txt").write_text("b")
     open_and_wait(qapp, ui, repo)
-    before = git(repo, "write-tree")
+    # ls-files -s is read-only; write-tree would take index.lock and race the app.
+    before = git(repo, "ls-files", "-s")
     done = []
     ui.executor.run("stage.all", None, done.append)
     wait_until(qapp, lambda: done, what="stage all")
-    assert git(repo, "write-tree") != before
+    assert git(repo, "ls-files", "-s") != before
     do_undo(ui, qapp)
-    wait_until(qapp, lambda: git(repo, "write-tree") == before, what="index restored")
+    wait_until(qapp, lambda: git(repo, "ls-files", "-s") == before, what="index restored")
 
 
 def test_undo_discard_brings_changes_back(ui, qapp, repo):

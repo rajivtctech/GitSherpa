@@ -245,14 +245,14 @@ def test_reset_mixed_undo_restores_index(ui, qapp, repo):
     commit(repo, "b.txt", "b\n", "second")
     lf(repo / "a.txt", "staged\n")
     git(repo, "add", "a.txt")
-    tree = git(repo, "write-tree").strip()
+    index_before = git(repo, "ls-files", "-s")  # read-only (write-tree would lock the index)
     ui._apply_level(Level.CLIMBER)
     open_and_wait(qapp, ui, repo)
     done = []
     ui.executor.run("history.reset_mixed", {"commit": "HEAD~1"}, done.append)
     wait_until(qapp, lambda: done, what="mixed reset")
     do_undo(ui, qapp)
-    wait_until(qapp, lambda: git(repo, "write-tree").strip() == tree, what="index back")
+    wait_until(qapp, lambda: git(repo, "ls-files", "-s") == index_before, what="index back")
 
 
 def test_reflog_branch_here_recovers_commit(ui, qapp, repo, monkeypatch):
