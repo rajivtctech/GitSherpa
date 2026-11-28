@@ -30,7 +30,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest   # tests (headless; set QT_QPA_PLATFORM=offscreen if needed)
 ```
 
-Requires Python 3.11+ and Git 2.30+.
+Requires Python 3.12+ and Git 2.30+.
 
 ## Help text
 

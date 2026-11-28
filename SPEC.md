@@ -149,7 +149,7 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 
 | ID | Requirement |
 |---|---|
-| N-1 | **Stack:** Python ≥ 3.11, PySide6 (Qt 6). No GitPython/pygit2. Git is driven through `QProcess`/`subprocess` with machine-readable output (`--porcelain=v2`, `-z`, `--format=`). |
+| N-1 | **Stack:** Python ≥ 3.12 (raised from 3.11 in Rev 1.2: PySide6 6.12 on Python 3.11 aborts with a `bool_dealloc` reference-count error after the test run; 3.12 made `True`/`False` immortal), PySide6 (Qt 6). No GitPython/pygit2. Git is driven through `QProcess`/`subprocess` with machine-readable output (`--porcelain=v2`, `-z`, `--format=`). |
 | N-2 | **Requires** git ≥ 2.30 on PATH. GitSherpa detects and reports the version. |
 | N-3 | **Responsive:** git commands run off the UI thread. Long operations (clone, fetch, push) show progress and can be cancelled. |
 | N-4 | **Performance target:** status refresh ≤ 300 ms on a repository with 10,000 tracked files on the dev laptop. History graph pages in 500-commit chunks. |
@@ -228,5 +228,5 @@ together with their help text.
 |---|---|---|
 | 0.1 | 28 Nov 2026 | First draft |
 | 1.0 | 28 Nov 2026 | Agreed. O-1 resolved as (c). Help files in TOML. Help required only at levels where an element is visible. Remotes management moved to L3 in §4 to match §3 and F-23. |
-| 1.2 | 28 Nov 2026 | M3 delivered: step 6 live, history graph with inspect and revert, Undo last action, backup pruning (S-5). Brought forward: a conflict banner for half-finished merges and reverts, with cancel (part of H-6). Added actions: connect to an online copy (L1), combine unrelated histories, cancel a revert. F-6 and S-4 detailed. O-5 added. |
+| 1.2 | 28 Nov 2026 | M3 delivered: step 6 live, history graph with inspect and revert, Undo last action, backup pruning (S-5). Brought forward: a conflict banner for half-finished merges and reverts, with cancel (part of H-6). Added actions: connect to an online copy (L1), combine unrelated histories, cancel a revert. F-6 and S-4 detailed. O-5 added. Minimum Python raised to 3.12 (N-1). |
 | 1.1 | 28 Nov 2026 | M2 delivered. Brought forward from later milestones: the identity part of F-11, the error-translation framework (H-7, 14 entries), and safety backups for discard (S-2; undo stays in M3). F-3 language syntax highlighting deferred to M5. Added actions: move an untracked file to the system trash, refresh, set identity. |
