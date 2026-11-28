@@ -197,8 +197,9 @@ def test_connect_publish_push_fetch_pull(ui, qapp, repo, server, tmp_path, monke
     git(repo, "commit", "-q", "-m", "mine")
     refresh_and_wait(qapp, ui)
     page.push()
-    wait_until(qapp, lambda: git(server, "rev-parse", "main") == git(repo, "rev-parse", "HEAD"),
-               what="pushed")
+    # Wait for the app's completion callback too, not just for git to finish.
+    wait_until(qapp, lambda: git(server, "rev-parse", "main") == git(repo, "rev-parse", "HEAD")
+               and ui.executor.undo_label == "Share my snapshots", what="pushed")
     assert ui.rec.errors == []
     assert {"remote.connect", "sync.publish", "sync.pull", "sync.push"} <= set(ui.rec.cards)
     # Push is a barrier: Undo explains rather than reaching past it.
