@@ -219,7 +219,7 @@ together with their help text.
 | O-1 | **Name vs. Git trademark.** The Git Trademark Policy (git-scm.com/about/trademark) requires written permission from Software Freedom Conservancy to use "Git" inside a new word ("GitSherpa") for a public product. Using "*Sherpa* for Git" is allowed without permission. Options: (a) email trademark@sfconservancy.org asking for permission for "GitSherpa"; (b) publish as **"Sherpa for Git"** with the repository and binary named `gitsherpa`; (c) choose another name. | **Resolved 28 Nov 2026: option (c).** Publish now as "Sherpa for Git" (`gitsherpa`). Request permission for "GitSherpa" from SFC, and rename if it is granted. |
 | O-2 | User-level names (Basecamp / Trekker / Climber / Summit). | Agreed: keep |
 | O-3 | Hindi help text. | Agreed: after v1 |
-| O-4 | Send the trademark permission request to trademark@sfconservancy.org. | Open, Rajiv |
+| O-4 | Send the trademark permission request to trademark@sfconservancy.org. | **Sent 28 Nov 2026** by Rajiv. Awaiting SFC's reply. If "GitSherpa" is granted, rename the product (display name, help text, guide, release names); if refused, stay "Sherpa for Git". |
 | O-5 | GUI credential prompt (GIT_ASKPASS / SSH_ASKPASS) for HTTPS remotes with no credential helper, and for SSH passphrases. Credentials go straight to git and are never stored (S-6). A user's own GIT_ASKPASS is respected. | **Done in M5.** Tested on Linux with `git credential fill`, and on Windows 11 (Git for Windows 2.56.1, windowed PyInstaller build) by `--self-test` in the VM and on the CI runner, 28 Nov 2026. |
 
 ## 13. Revision history
