@@ -161,6 +161,16 @@ class Executor(QObject):
         paths = params.get("paths", ())
         paths = [paths] if isinstance(paths, str) else list(paths)
         unborn = bool(model.status and model.status.branch.unborn)
+        if action.id == "stash.drop":  # pin the stash commit itself
+            from ..safety import backup_commit
+            try:
+                self.last_backup = backup_commit(
+                    lambda args: model.run_sync(args, f"Safety backup before {action.label}"),
+                    params["ref"], action.id)
+            except BackupError as e:
+                self.inform("Stopped for safety", f"Couldn't back up first, so nothing was done.\n\n{e}")
+                return False
+            return True
         try:
             self.last_backup = backup_worktree(
                 lambda args: model.run_sync(args, f"Safety backup before {action.label}"),
@@ -189,6 +199,14 @@ class Executor(QObject):
         if action.id == "branch.delete":
             r = self._quiet_run(["rev-parse", "-q", "--verify", f"refs/heads/{params['name']}"])
             entry.extra["oid"] = r.out.strip() if r.ok else None
+        elif action.id == "tag.delete":
+            r = self._quiet_run(["rev-parse", "-q", "--verify", f"refs/tags/{params['name']}"])
+            entry.extra["oid"] = r.out.strip() if r.ok else None
+        elif action.id == "stash.drop":
+            r = self._quiet_run(["rev-parse", "-q", "--verify", params["ref"]])
+            entry.extra["oid"] = r.out.strip() if r.ok else None
+            entry.extra["message"] = self._quiet_run(["log", "-1", "--format=%s",
+                                                       params["ref"]]).out.strip()
         return entry
 
     def _finish_undo(self, entry: UndoEntry, result: GitResult) -> None:

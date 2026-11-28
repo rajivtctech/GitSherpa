@@ -379,3 +379,52 @@ analogy = "Deciding not to erase that page after all, and smoothing it back down
 changes = "The half-finished reversal is cancelled. Files go back to how they were before you started."
 unchanged = "Your saved snapshots are not touched."
 undo = "Start the reversal again from \"Look back & undo\"."
+
+# ─────────────────────────────── Added in M4 ───────────────────────────────────
+# L1 text for the conflict tools (now visible at Basecamp).
+
+["merge.abort".l1]
+what = "Cancels combining and puts every file back exactly as it was before you started."
+analogy = "Deciding not to merge two drafts after all, and putting both back in their folders untouched."
+changes = "The half-finished combination is thrown away, including any clashes you've already sorted out."
+unchanged = "Every snapshot you saved before is kept. Nothing online changes."
+undo = "Start combining again (\"Get updates\" or \"Bring in another branch\")."
+
+["merge.continue".l1]
+what = "Finishes combining, once every clashing file is marked as fixed, by saving one \"combining\" snapshot."
+analogy = "Stapling the merged pages together and writing \"combined\" on the cover."
+changes = "A new snapshot is saved that joins both lines of work."
+unchanged = "Nothing is sent online until you share."
+undo = "Undo last action takes this snapshot back. The files stay combined but unsaved."
+
+["conflict.keep_mine".l1]
+what = "Settles this file by keeping your version and dropping the other side's changes to it."
+analogy = "Two people edited the same paragraph. You keep your wording and set theirs aside."
+changes = "The file becomes your version and is marked as fixed."
+unchanged = "Other files are not touched. The other side's changes to other files are still combined in."
+undo = "Undo last action brings the clash back, so you can choose again."
+
+["conflict.keep_theirs".l1]
+what = "Settles this file by taking the other side's version and dropping your changes to it."
+analogy = "Two people edited the same paragraph. You accept their wording instead of yours."
+changes = "The file becomes their version and is marked as fixed."
+unchanged = "Other files are not touched. Your changes to other files are kept."
+undo = "Undo last action brings the clash back, so you can choose again."
+
+["conflict.mark_resolved".l1]
+what = "Tells GitSherpa you've finished sorting out this file by hand. Make sure no <<<<<<< or >>>>>>> marker lines are left."
+analogy = "Ticking a paragraph off as \"agreed\" after rewriting it to include both people's ideas."
+changes = "The file is marked as fixed, with the content you wrote."
+unchanged = "Your edit is saved exactly as you wrote it."
+undo = "Undo last action brings the clash markers back."
+
+["history.revert_continue"]
+l2 = "Once every [[conflict|conflicted]] file is fixed, saves the reversing snapshot and finishes the [[revert]]."
+l3 = "git revert --continue."
+l4 = "revert --continue"
+["history.revert_continue".l1]
+what = "Finishes reversing an old snapshot, once every clashing file is marked as fixed."
+analogy = "Finishing the corrections and filing the corrected page."
+changes = "A new snapshot is saved that reverses the old one."
+unchanged = "The old snapshot stays in history. Nothing is sent online."
+undo = "Undo last action takes the new snapshot back."

@@ -18,6 +18,7 @@ from ..git.qrunner import CommandLog, GitRunner, LogEntry
 from ..git.runner import MIN_GIT_VERSION, run_git
 from ..help.catalog import HelpCatalog, default_catalog
 from ..levels import RAIL_STEPS, STEP_LABELS, Level, Step
+from ..guidance import guidance
 from ..repo import RepoModel
 from ..safety import prune_backups
 from .confirm import ConfirmationCard
@@ -177,39 +178,58 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(outer)
 
     def _build_banner(self) -> QWidget:
-        """Guided prompt for a half-finished merge or revert (SPEC H-6)."""
+        """Guided prompt for the repository's situation (SPEC H-6)."""
         box = QFrame(self)
         box.setObjectName("opBanner")
-        box.setStyleSheet("QFrame#opBanner { background: rgba(255,170,0,0.18); "
-                          "border: 1px solid #b26a00; border-radius: 4px; }")
         lay = QHBoxLayout(box)
         self.banner_text = QLabel(box)
         self.banner_text.setWordWrap(True)
-        self.banner_abort = set_help(QPushButton("Cancel and go back", box), "ui.banner_abort")
-        self.banner_abort.clicked.connect(self._abort_operation)
         lay.addWidget(self.banner_text, 1)
-        lay.addWidget(self.banner_abort)
+        self.banner_buttons: list[QPushButton] = []
+        for _ in range(2):
+            btn = set_help(QPushButton(box), "ui.banner")  # replaced per prompt
+            btn.clicked.connect(lambda _=False, b=btn: self._on_banner(b.property("intent")))
+            lay.addWidget(btn)
+            self.banner_buttons.append(btn)
+        self.banner_abort = self.banner_buttons[1]  # kept for tests and callers
         box.hide()
         return box
 
     def _update_banner(self) -> None:
-        op = self.model.operation if self.model.is_open else None
-        st = self.model.status
-        if op not in ("merge", "revert"):
+        prompt = None
+        if self.model.is_open:
+            prompt = guidance(self.model.status, self.model.operation, self.level,
+                              self.model.operation_subject())
+        self.banner_prompt = prompt
+        if prompt is None:
             self.banner.hide()
             return
-        n = len(st.conflicted) if st else 0
-        what = "combining work" if op == "merge" else "reversing a snapshot"
-        if self.level <= Level.TREKKER:
-            text = (f"<b>GitSherpa is in the middle of {what}.</b> "
-                    + (f"{n} file{'s' if n != 1 else ''} have clashing changes (marked "
-                       "\"conflict\"). " if n else "")
-                    + "You can cancel and go back to exactly how things were, or resolve the "
-                      "clashes. A guided resolver arrives in step 7 in a later release.")
-        else:
-            text = f"<b>{op} in progress</b>, {n} conflicted."
-        self.banner_text.setText(text)
+        colour = ("rgba(255,170,0,0.18)", "#b26a00") if prompt.severity == "warn" else \
+                 ("rgba(31,119,180,0.14)", "#1f77b4")
+        self.banner.setStyleSheet(f"QFrame#opBanner {{ background: {colour[0]}; "
+                                  f"border: 1px solid {colour[1]}; border-radius: 4px; }}")
+        self.banner_text.setText(prompt.html)
+        for i, btn in enumerate(self.banner_buttons):
+            if i < len(prompt.buttons):
+                label, key, intent = prompt.buttons[i]
+                btn.setText(label)
+                set_help(btn, key)
+                btn.setProperty("intent", intent)
+                btn.show()
+            else:
+                btn.hide()
         self.banner.show()
+
+    def _on_banner(self, intent: str) -> None:
+        if intent == "abort":
+            self._abort_operation()
+        elif intent == "goto_combine":
+            self.goto_step(Step.COMBINE)
+        elif intent == "goto_branch":
+            self.goto_step(Step.BRANCH)
+        elif intent == "get_updates":
+            self.goto_step(Step.SYNC)
+            self.pages[Step.SYNC].get_updates()
 
     def _abort_operation(self) -> None:
         op = self.model.operation
@@ -272,7 +292,8 @@ class MainWindow(QMainWindow):
             Step.STAGE: f"{len(st.staged)} picked" if st.staged else "",
             Step.SYNC: " ".join(x for x in (f"↑{st.branch.ahead}" if st.branch.ahead else "",
                                             f"↓{st.branch.behind}" if st.branch.behind else "") if x),
-            Step.COMBINE: f"{len(st.conflicted)} conflict" if st.conflicted else "",
+            Step.COMBINE: (f"{len(st.conflicted)} clash" + ("es" if len(st.conflicted) != 1 else ""))
+                          if st.conflicted else "",
         }.get(step, "")
 
     def _update_rail(self) -> None:

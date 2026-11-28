@@ -210,6 +210,40 @@ class RepoModel(QObject):
                 out[parts[0]] = parts[1]
         return out
 
+    def stash_entries(self) -> list[tuple[str, str, int]]:
+        """(ref, message, unix time), newest first."""
+        r = run_git(["stash", "list", "--format=%gd%x1f%gs%x1f%ct"], self.path, git=self.runner.git)
+        out = []
+        for line in r.out.splitlines():
+            f = line.split("\x1f")
+            if len(f) == 3:
+                out.append((f[0], f[1], int(f[2] or 0)))
+        return out
+
+    def tags(self) -> list[tuple[str, str, str]]:
+        """(name, short commit id, message), newest first."""
+        r = run_git(["for-each-ref", "--sort=-creatordate",
+                     "--format=%(refname:short)%1f%(objectname:short)%1f%(contents:subject)",
+                     "refs/tags"], self.path, git=self.runner.git)
+        return [tuple(line.split("\x1f", 2)) for line in r.out.splitlines()  # type: ignore[misc]
+                if line.count("\x1f") == 2]
+
+    def conflict_version(self, path: str, stage: int) -> bytes | None:
+        """A conflicted file's version: 1 = common ancestor, 2 = yours, 3 = theirs.
+        None if that side has no version (the file was added or deleted there)."""
+        r = run_git(["show", f":{stage}:{path}"], self.path, git=self.runner.git)
+        return r.stdout if r.ok else None
+
+    def operation_subject(self) -> str:
+        """First line of the prepared message, e.g. "Merge branch 'feature' into main"."""
+        if self.git_dir is None:
+            return ""
+        f = self.git_dir / "MERGE_MSG"
+        try:
+            return f.read_text(errors="replace").splitlines()[0] if f.is_file() else ""
+        except (OSError, IndexError):
+            return ""
+
     def credential_helper(self, url: str) -> str | None:
         """The credential helper git would use for `url`, or None."""
         r = run_git(["config", "--get-urlmatch", "credential.helper", url], self.path,

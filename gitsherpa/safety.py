@@ -66,6 +66,17 @@ def backup_worktree(run: RunSync, repo: Path, action_id: str,
     return ref
 
 
+def backup_commit(run: RunSync, rev: str, action_id: str) -> str:
+    """Pin an existing commit (for example a stash entry) under a backup ref."""
+    r = run(["rev-parse", "-q", "--verify", rev])
+    if not r.ok:
+        raise BackupError(f"{rev} not found")
+    ref = BACKUP_PREFIX + _stamp(action_id)
+    if not run(["update-ref", "-m", f"gitsherpa: before {action_id}", ref, r.out.strip()]).ok:
+        raise BackupError("git update-ref failed")
+    return ref
+
+
 def list_backups(run: RunSync) -> list[tuple[str, str]]:
     """(ref, oid) pairs, newest first."""
     r = run(["for-each-ref", "--sort=-refname", "--format=%(refname) %(objectname)", BACKUP_PREFIX])

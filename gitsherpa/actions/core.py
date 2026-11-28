@@ -125,17 +125,25 @@ CORE_ACTIONS: list[Action] = [
            undo=Undo.REVERSIBLE,
            builder=lambda branch: ["merge", "--no-edit", branch],
            example={"branch": "<branch>"}),
-    Action("merge.abort", Step.COMBINE, "Cancel the merge", L2, Effect.LOCAL,
+    # Conflicts reach Basecamp users through a plain "Get updates", so the
+    # resolution tools are L1 even though starting a merge is L2 (SPEC Rev 1.3).
+    Action("merge.abort", Step.COMBINE, "Cancel the merge", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE, builder=lambda: ["merge", "--abort"]),
-    Action("merge.continue", Step.COMBINE, "Finish the merge", L2, Effect.LOCAL,
+    Action("merge.continue", Step.COMBINE, "Finish combining", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE, builder=lambda: ["merge", "--continue"]),
-    Action("conflict.keep_mine", Step.COMBINE, "Keep my version", L2, Effect.LOCAL,
+    # When one side deleted the file there is no version to check out:
+    # keeping the deletion means `git rm`.
+    Action("conflict.keep_mine", Step.COMBINE, "Keep my version", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE,
-           builder=lambda paths: ["checkout", "--ours", "--", *_seq(paths)], example=FILE),
-    Action("conflict.keep_theirs", Step.COMBINE, "Keep their version", L2, Effect.LOCAL,
+           builder=lambda paths, remove=False: (["rm", "--quiet", "--", *_seq(paths)] if remove
+                                                else ["checkout", "--ours", "--", *_seq(paths)]),
+           example=FILE),
+    Action("conflict.keep_theirs", Step.COMBINE, "Keep their version", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE,
-           builder=lambda paths: ["checkout", "--theirs", "--", *_seq(paths)], example=FILE),
-    Action("conflict.mark_resolved", Step.COMBINE, "Mark as fixed", L2, Effect.LOCAL,
+           builder=lambda paths, remove=False: (["rm", "--quiet", "--", *_seq(paths)] if remove
+                                                else ["checkout", "--theirs", "--", *_seq(paths)]),
+           example=FILE),
+    Action("conflict.mark_resolved", Step.COMBINE, "Mark as fixed", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE,
            builder=lambda paths: ["add", "--", *_seq(paths)], example=FILE),
 
@@ -151,6 +159,8 @@ CORE_ACTIONS: list[Action] = [
            builder=lambda commit: ["revert", "--no-edit", commit],
            example={"commit": "<commit>"}),
 
+    Action("history.revert_continue", Step.HISTORY, "Finish reversing", L1, Effect.LOCAL,
+           undo=Undo.REVERSIBLE, builder=lambda: ["revert", "--continue"]),
     Action("history.revert_abort", Step.HISTORY, "Cancel reversing", L1, Effect.LOCAL,
            undo=Undo.REVERSIBLE, builder=lambda: ["revert", "--abort"]),
 

@@ -970,6 +970,390 @@ class HistoryPage(StepPage):
         self.run("history.revert", {"commit": c.oid}, done, show_errors=False)
 
 
+# ─────────────────────────────── 7 Combine work ────────────────────────────────
+
+MARKERS = ("<<<<<<< ", "=======", ">>>>>>> ")
+
+
+def has_markers(text: str) -> bool:
+    return any(line.startswith(MARKERS) or line == "=======" for line in text.splitlines())
+
+
+def _decode(data: bytes | None) -> str | None:
+    return None if data is None else data.decode("utf-8", errors="replace")
+
+
+class CombinePage(StepPage):
+    def build(self, content: QWidget) -> None:
+        from PySide6.QtWidgets import QComboBox
+
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(0, 0, 0, 0)
+
+        # Start a merge (L2+).
+        self.merge_box = QWidget()
+        ml = QHBoxLayout(self.merge_box)
+        ml.setContentsMargins(0, 0, 0, 0)
+        ml.addWidget(QLabel("Bring changes from:"))
+        self.pick = set_help(QComboBox(), "ui.merge_pick")
+        self.pick.setMinimumWidth(240)
+        ml.addWidget(self.pick)
+        ml.addWidget(self.button("merge.branch", self.merge))
+        ml.addStretch(1)
+        self.merge_box.setVisible(self.win.registry.get("merge.branch").visible_at(self.win.level))
+        lay.addWidget(self.merge_box)
+
+        self.idle = QLabel()
+        self.idle.setWordWrap(True)
+        lay.addWidget(self.idle)
+
+        # The resolver.
+        self.resolver = QWidget()
+        rl = QVBoxLayout(self.resolver)
+        rl.setContentsMargins(0, 0, 0, 0)
+        self.op_label = QLabel()
+        self.op_label.setWordWrap(True)
+        rl.addWidget(self.op_label)
+        split = QSplitter(Qt.Orientation.Horizontal)
+        left = QWidget()
+        ll = QVBoxLayout(left)
+        ll.setContentsMargins(0, 0, 0, 0)
+        ll.addWidget(QLabel("<b>Files with clashes</b>"))
+        self.files = set_help(QListWidget(), "ui.conflict_list")
+        self.files.currentItemChanged.connect(lambda cur, _p: self._show(cur))
+        ll.addWidget(self.files, 1)
+        split.addWidget(left)
+
+        right = QWidget()
+        rr = QVBoxLayout(right)
+        rr.setContentsMargins(0, 0, 0, 0)
+        panes = QHBoxLayout()
+        self.yours = self._pane("Yours (this branch)", "ui.conflict_yours", panes)
+        self.theirs = self._pane("Theirs (coming in)", "ui.conflict_theirs", panes)
+        rr.addLayout(panes, 1)
+        rr.addWidget(QLabel("<b>Result</b>: edit it so it reads the way you want, removing the "
+                            "&lt;&lt;&lt;&lt;&lt;&lt;&lt;, ======= and &gt;&gt;&gt;&gt;&gt;&gt;&gt; lines"))
+        self.result = set_help(QPlainTextEdit(), "ui.conflict_result")
+        from .widgets import mono_font
+        self.result.setFont(mono_font())
+        rr.addWidget(self.result, 1)
+        btns = QHBoxLayout()
+        self.mine_btn = self.button("conflict.keep_mine", lambda: self.keep("conflict.keep_mine", 2))
+        self.theirs_btn = self.button("conflict.keep_theirs", lambda: self.keep("conflict.keep_theirs", 3))
+        self.save_btn = self.button("conflict.mark_resolved", self.save_result)
+        self.save_btn.setText("Save result and mark as fixed")
+        for b in (self.mine_btn, self.theirs_btn, self.save_btn):
+            btns.addWidget(b)
+        rr.addLayout(btns)
+        split.addWidget(right)
+        split.setSizes([240, 620])
+        rl.addWidget(split, 1)
+
+        fin = QHBoxLayout()
+        self.finish_merge = self.button("merge.continue", self.finish)
+        self.finish_revert = self.button("history.revert_continue", self.finish)
+        self.abort_merge = self.button("merge.abort", lambda: self.run("merge.abort"))
+        self.abort_revert = self.button("history.revert_abort", lambda: self.run("history.revert_abort"))
+        for b in (self.finish_merge, self.finish_revert, self.abort_merge, self.abort_revert):
+            fin.addWidget(b)
+        fin.addStretch(1)
+        rl.addLayout(fin)
+        lay.addWidget(self.resolver, 1)
+        lay.addStretch(0)
+        self._seen: set[str] = set()
+
+    def _pane(self, title: str, key: str, row: QHBoxLayout) -> QPlainTextEdit:
+        from .widgets import mono_font
+        box = QVBoxLayout()
+        box.addWidget(QLabel(f"<b>{title}</b>"))
+        pane = set_help(QPlainTextEdit(), key)
+        pane.setReadOnly(True)
+        pane.setFont(mono_font())
+        box.addWidget(pane)
+        row.addLayout(box)
+        return pane
+
+    # ------------------------------------------------------------ state
+
+    def on_branches(self, branches) -> None:
+        current = self.win.model.current_branch
+        keep = self.pick.currentText()
+        self.pick.blockSignals(True)
+        self.pick.clear()
+        for b in branches:
+            if b.name == current or (b.is_remote and b.name.endswith("/HEAD")):
+                continue
+            self.pick.addItem(b.name)
+        if keep:
+            i = self.pick.findText(keep)
+            if i >= 0:
+                self.pick.setCurrentIndex(i)
+        self.pick.blockSignals(False)
+
+    def on_status(self, status: Status) -> None:
+        op = self.win.model.operation
+        in_op = op in ("merge", "revert")
+        self.resolver.setVisible(in_op)
+        self.idle.setVisible(not in_op)
+        self.merge_box.setEnabled(not in_op and not status.branch.unborn)
+        if not in_op:
+            self._seen.clear()
+            self.idle.setText(
+                "Nothing to combine right now. If getting updates ever runs into clashing "
+                "changes, you'll sort them out here, file by file."
+                if self.win.level <= Level.TREKKER else "No merge in progress.")
+            return
+        conflicted = {e.path for e in status.conflicted}
+        self._seen |= conflicted
+        subject = self.win.model.operation_subject()
+        n = len(conflicted)
+        self.op_label.setText(
+            (f"<b>{subject or ('Combining work' if op == 'merge' else 'Reversing a snapshot')}</b><br>")
+            + (f"{n} file{'s' if n != 1 else ''} still clash{'' if n != 1 else 'es'}. Pick one, then "
+               "keep your version, keep theirs, or edit the result." if n else
+               "All clashes are sorted out. Click Finish to save the result."))
+        sel = self.files.currentItem().data(Qt.ItemDataRole.UserRole) if self.files.currentItem() else None
+        self.files.blockSignals(True)
+        self.files.clear()
+        for path in sorted(self._seen):
+            fixed = path not in conflicted
+            it = QListWidgetItem(f"{path}    ({'fixed ✓' if fixed else 'clash'})")
+            it.setData(Qt.ItemDataRole.UserRole, path)
+            it.setData(Qt.ItemDataRole.UserRole + 1, fixed)
+            self.files.addItem(it)
+            if path == sel:
+                self.files.setCurrentItem(it)
+        self.files.blockSignals(False)
+        if self.files.currentItem() is None:
+            first = next((i for i in range(self.files.count())
+                          if not self.files.item(i).data(Qt.ItemDataRole.UserRole + 1)), None)
+            if first is not None:
+                self.files.setCurrentRow(first)
+        self._show(self.files.currentItem())
+        self.finish_merge.setVisible(op == "merge")
+        self.abort_merge.setVisible(op == "merge")
+        self.finish_revert.setVisible(op == "revert")
+        self.abort_revert.setVisible(op == "revert")
+        for b in (self.finish_merge, self.finish_revert):
+            b.setEnabled(n == 0)
+
+    def selected_path(self) -> str | None:
+        it = self.files.currentItem()
+        return it.data(Qt.ItemDataRole.UserRole) if it else None
+
+    def _show(self, item) -> None:
+        path = item.data(Qt.ItemDataRole.UserRole) if item else None
+        fixed = bool(item.data(Qt.ItemDataRole.UserRole + 1)) if item else True
+        for b in (self.mine_btn, self.theirs_btn, self.save_btn):
+            b.setEnabled(bool(path) and not fixed)
+        if not path:
+            for w in (self.yours, self.theirs, self.result):
+                w.clear()
+            return
+        m = self.win.model
+        if fixed:
+            self.yours.setPlainText("(fixed)")
+            self.theirs.setPlainText("(fixed)")
+        else:
+            ours, theirs = _decode(m.conflict_version(path, 2)), _decode(m.conflict_version(path, 3))
+            self.yours.setPlainText(ours if ours is not None else "(this file was deleted on your side)")
+            self.theirs.setPlainText(theirs if theirs is not None else "(this file was deleted on their side)")
+        f = self.repo / path
+        try:
+            self.result.setPlainText(f.read_text(encoding="utf-8", errors="replace"))
+        except FileNotFoundError:
+            self.result.setPlainText("")
+        self.result.setReadOnly(fixed)
+
+    # ------------------------------------------------------------ actions
+
+    def merge(self) -> None:
+        branch = self.pick.currentText()
+        if not branch:
+            self.win.notify("There is no other branch to bring in.")
+            return
+
+        def done(r):
+            if r.ok:
+                self.win.notify(f"Brought in '{branch}'.", success=True)
+            elif self.win.model.operation == "merge":
+                self.win.model.refresh()  # the resolver takes over
+            else:
+                self.win.executor.show_error(self.win.registry.get("merge.branch"), r)
+
+        self.run("merge.branch", {"branch": branch}, done, show_errors=False)
+
+    def keep(self, action_id: str, stage: int) -> None:
+        path = self.selected_path()
+        if not path:
+            return
+        remove = self.win.model.conflict_version(path, stage) is None  # that side deleted it
+        def resolved(r):
+            if r.ok and not remove:
+                self.run("conflict.mark_resolved", {"paths": [path]}, confirm=False)
+        self.run(action_id, {"paths": [path], "remove": remove}, resolved)
+
+    def save_result(self) -> None:
+        path = self.selected_path()
+        if not path:
+            return
+        text = self.result.toPlainText()
+        if has_markers(text) and not self.win.executor.ask(
+                "Clash markers are still there",
+                "The result still contains <<<<<<<, ======= or >>>>>>> lines. They would be "
+                "saved into the file as they are.\n\nMark it as fixed anyway?"):
+            return
+        target = self.repo / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if text and not text.endswith("\n"):
+            text += "\n"
+        target.write_text(text, encoding="utf-8", newline="")
+        self.run("conflict.mark_resolved", {"paths": [path]})
+
+    def finish(self) -> None:
+        op = self.win.model.operation
+        aid = "merge.continue" if op == "merge" else "history.revert_continue"
+        self.run(aid, {}, lambda r: r.ok and self.win.notify("Combined and saved.", success=True))
+
+
+# ─────────────────────────────── Advanced drawer ───────────────────────────────
+
+class AdvancedPage(StepPage):
+    def build(self, content: QWidget) -> None:
+        lay = QVBoxLayout(content)
+        lay.setContentsMargins(0, 0, 0, 0)
+        cols = QHBoxLayout()
+
+        st = QVBoxLayout()
+        st.addWidget(QLabel("<b>Put-aside changes</b> (stash)"))
+        self.stash_list = set_help(QListWidget(), "ui.stash_list")
+        self.stash_list.currentItemChanged.connect(lambda cur, _p: self._show_stash(cur))
+        st.addWidget(self.stash_list, 1)
+        row = QHBoxLayout()
+        self.stash_msg = set_help(QLineEdit(), "ui.stash_message")
+        self.stash_msg.setPlaceholderText("note, e.g. half-done menu")
+        row.addWidget(self.stash_msg, 1)
+        row.addWidget(self.button("stash.save", self.stash_save))
+        st.addLayout(row)
+        sb = QGridLayout()
+        sb.addWidget(self.button("stash.apply", lambda: self._stash("stash.apply")), 0, 0)
+        sb.addWidget(self.button("stash.pop", lambda: self._stash("stash.pop")), 0, 1)
+        sb.addWidget(self.button("stash.drop", lambda: self._stash("stash.drop")), 1, 0)
+        sb.addWidget(self.button("stash.list", self.refresh_lists), 1, 1)
+        st.addLayout(sb)
+        cols.addLayout(st, 1)
+
+        tg = QVBoxLayout()
+        tg.addWidget(QLabel("<b>Labels</b> (tags)"))
+        self.tag_list = set_help(QListWidget(), "ui.tag_list")
+        tg.addWidget(self.tag_list, 1)
+        tr = QHBoxLayout()
+        self.tag_name = set_help(QLineEdit(), "ui.tag_name")
+        self.tag_name.setPlaceholderText("v1.0")
+        self.tag_msg = set_help(QLineEdit(), "ui.tag_message")
+        self.tag_msg.setPlaceholderText("what this label marks")
+        tr.addWidget(self.tag_name)
+        tr.addWidget(self.tag_msg, 1)
+        tg.addLayout(tr)
+        tb = QHBoxLayout()
+        tb.addWidget(self.button("tag.create", self.tag_create))
+        tb.addWidget(self.button("tag.push", self.tag_push))
+        tb.addWidget(self.button("tag.delete", self.tag_delete))
+        tg.addLayout(tb)
+        cols.addLayout(tg, 1)
+        lay.addLayout(cols, 1)
+        self.diff = DiffView()
+        self.diff.show_headers = self.win.level >= Level.CLIMBER
+        lay.addWidget(self.diff, 1)
+
+    def on_status(self, status: Status) -> None:
+        self.refresh_lists()
+
+    def refresh_lists(self) -> None:
+        m = self.win.model
+        if not m.is_open:
+            return
+        sel = self._sel(self.stash_list)
+        self.stash_list.blockSignals(True)
+        self.stash_list.clear()
+        from datetime import datetime
+        for ref, msg, t in m.stash_entries():
+            it = QListWidgetItem(f"{msg}    ({datetime.fromtimestamp(t):%d %b %H:%M})")
+            it.setData(Qt.ItemDataRole.UserRole, ref)
+            self.stash_list.addItem(it)
+            if ref == sel:
+                self.stash_list.setCurrentItem(it)
+        self.stash_list.blockSignals(False)
+        tsel = self._sel(self.tag_list)
+        self.tag_list.clear()
+        for name, oid, msg in m.tags():
+            it = QListWidgetItem(f"{name}    {oid}    {msg}")
+            it.setData(Qt.ItemDataRole.UserRole, name)
+            self.tag_list.addItem(it)
+            if name == tsel:
+                self.tag_list.setCurrentItem(it)
+
+    @staticmethod
+    def _sel(lst: QListWidget) -> str | None:
+        it = lst.currentItem()
+        return it.data(Qt.ItemDataRole.UserRole) if it else None
+
+    def _show_stash(self, item) -> None:
+        ref = item.data(Qt.ItemDataRole.UserRole) if item else None
+        if not ref:
+            self.diff.show_message("Select an entry to see what's in it.")
+            return
+        self.win.runner.start(["stash", "show", "-p", ref],
+                              lambda r: self.diff.show_diff(r.out, item.text().split("    ")[0]),
+                              label="Show stash", quiet=True)
+
+    def stash_save(self) -> None:
+        st = self.win.model.status
+        if st and st.clean:
+            self.win.notify("There are no changes to put aside.")
+            return
+        msg = self.stash_msg.text().strip() or "put aside with GitSherpa"
+        self.run("stash.save", {"message": msg}, lambda r: r.ok and self.stash_msg.clear())
+
+    def _stash(self, action_id: str) -> None:
+        ref = self._sel(self.stash_list)
+        if not ref:
+            self.win.notify("Select an entry in the list first.")
+            return
+        self.run(action_id, {"ref": ref})
+
+    def tag_create(self) -> None:
+        name = self.tag_name.text().strip()
+        if not name:
+            self.tag_name.setFocus()
+            self.win.notify("Type a label name first, e.g. v1.0.")
+            return
+        if not run_git(["check-ref-format", f"refs/tags/{name}"], self.repo).ok:
+            self.win.executor.inform("Can't use that name", "Use letters, numbers, dots and "
+                                     "dashes, with no spaces, e.g. v1.0 or release-2.")
+            return
+        msg = self.tag_msg.text().strip() or name
+        self.run("tag.create", {"name": name, "message": msg},
+                 lambda r: r.ok and (self.tag_name.clear(), self.tag_msg.clear()))
+
+    def tag_push(self) -> None:
+        name = self._sel(self.tag_list)
+        remotes = self.win.model.remotes()
+        if not name or not remotes:
+            self.win.notify("Select a label, and connect to an online copy first (step 6).")
+            return
+        remote = "origin" if "origin" in remotes else next(iter(remotes))
+        self.run("tag.push", {"remote": remote, "name": name},
+                 lambda r: r.ok and self.win.notify(f"Label '{name}' shared.", success=True))
+
+    def tag_delete(self) -> None:
+        name = self._sel(self.tag_list)
+        if not name:
+            self.win.notify("Select a label first.")
+            return
+        self.run("tag.delete", {"name": name})
+
+
 class PreviewPage(StepPage):
     """Steps not yet live (6, 7, 8, Advanced): buttons preview their command."""
 
@@ -1001,6 +1385,8 @@ PAGE_CLASSES = {
     Step.COMMIT: CommitPage,
     Step.SYNC: SyncPage,
     Step.HISTORY: HistoryPage,
+    Step.COMBINE: CombinePage,
+    Step.ADVANCED: AdvancedPage,
 }
 
 

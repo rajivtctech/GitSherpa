@@ -101,8 +101,39 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
         raise StateChanged("The project has changed since then (perhaps in another program), so "
                           "undoing now could lose work. Use \"Look back & undo\" instead.")
     a = e.action_id
-    if a in ("stage.add", "stage.unstage", "stage.all", "conflict.mark_resolved"):
+    if a in ("stage.add", "stage.unstage", "stage.all"):
         return _restore_index(e)
+    if a in ("conflict.keep_mine", "conflict.keep_theirs", "conflict.mark_resolved"):
+        paths = _paths(e.params)
+        if e.params.get("remove"):
+            raise NotUndoable("The file was removed to settle the clash. Use \"Cancel and go "
+                              "back\" to start the combination again.")
+        # checkout -m rebuilds the conflicted file, markers and all, from the
+        # three versions git keeps while a merge is in progress.
+        return UndoPlan("Bring back the clash in " + ", ".join(paths) + " so you can choose again.",
+                        [["checkout", "-m", "--", *paths]])
+    if a in ("merge.continue", "history.revert_continue"):
+        return _reset_to_before(e, "the combining snapshot (the files stay combined)")
+    if a == "stash.save":
+        return UndoPlan("Bring back the changes you put aside.", [["stash", "pop"]])
+    if a == "stash.drop":
+        oid = e.extra.get("oid")
+        if not oid:
+            raise NotUndoable("GitSherpa didn't record the deleted entry.")
+        return UndoPlan("Put the deleted entry back on the shelf.",
+                        [["stash", "store", "-m", e.extra.get("message") or "restored", oid]])
+    if a in ("stash.apply", "stash.pop"):
+        raise NotUndoable("Bringing changes back can't be reversed automatically. To set them "
+                          "aside again, use \"Put changes aside\". Throwing them away "
+                          "(step 3) also keeps a backup.")
+    if a == "tag.create":
+        return UndoPlan(f"Remove the label '{e.params['name']}'.", [["tag", "-d", e.params["name"]]])
+    if a == "tag.delete":
+        oid = e.extra.get("oid")
+        if not oid:
+            raise NotUndoable("GitSherpa didn't record where the label pointed.")
+        return UndoPlan(f"Bring back the label '{e.params['name']}'.",
+                        [["update-ref", f"refs/tags/{e.params['name']}", oid]])
     if a == "commit.create":
         return _reset_to_before(e, f"the snapshot \"{e.params.get('message', '').splitlines()[0]}\"")
     if a == "commit.amend":
@@ -162,4 +193,4 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
 # Actions the executor records for undo (others are read-only or app-level).
 UNDOABLE_BARRIERS = {"sync.push", "sync.publish", "tag.push", "changes.trash_new",
                      "repo.init", "repo.clone"}
-INDEX_ACTIONS = {"stage.add", "stage.unstage", "stage.all", "conflict.mark_resolved"}
+INDEX_ACTIONS = {"stage.add", "stage.unstage", "stage.all"}

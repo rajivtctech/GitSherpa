@@ -355,3 +355,83 @@ l1 = "Loads the next batch of older snapshots."
 l2 = "Load the next page of history."
 l3 = "Next page."
 l4 = "More"
+
+# ─────────────────────────────── Added in M4 ───────────────────────────────────
+
+["ui.guide_resolve"]
+l1 = "Takes you to step 7, where you sort out the clashing files one at a time and then finish."
+l2 = "Open the conflict resolver in step 7."
+l3 = "Go to the resolver."
+l4 = "Resolve"
+
+["ui.guide_branches"]
+l1 = "Takes you to step 2, where you can start a new branch here (to keep anything you save) or switch back to a branch."
+l2 = "Go to step 2: create a [[branch]] at this snapshot, or switch to one."
+l3 = "Go to branches."
+l4 = "Branches"
+
+["ui.merge_pick"]
+l1 = "Choose the branch whose work you want to bring into the branch you're on."
+l2 = "[[branch|Branch]] to [[merge]] into the current one (local or remote)."
+l3 = "Merge source."
+l4 = "Source"
+
+["ui.conflict_list"]
+l1 = "Files where the same lines were changed on both sides. \"clash\" means you still need to choose. \"fixed ✓\" means it's sorted. Click a file to work on it."
+l2 = "Conflicted paths in this [[merge]]: clash = unresolved, fixed = staged."
+l3 = "Conflicted paths."
+l4 = "Conflicts"
+
+["ui.conflict_yours"]
+l1 = "Your version of the file: how it looks on the branch you're on."
+l2 = "\"Ours\" (stage 2): the current branch's version."
+l3 = "Stage 2 (ours)."
+l4 = "Ours"
+
+["ui.conflict_theirs"]
+l1 = "Their version of the file: how it looks in the work being brought in."
+l2 = "\"Theirs\" (stage 3): the incoming version."
+l3 = "Stage 3 (theirs)."
+l4 = "Theirs"
+
+["ui.conflict_result"]
+l1 = "The file as it is now, with both versions marked. Between <<<<<<< and ======= is yours, between ======= and >>>>>>> is theirs. Edit it so it reads the way you want, delete the three marker lines, then click \"Save result and mark as fixed\"."
+l2 = "Working-tree file with conflict markers. Edit, remove the markers, then save and mark it resolved."
+l3 = "Edit the working copy, then save and stage it."
+l4 = "Result"
+
+["ui.stash_list"]
+l1 = "Changes you've put aside for later, newest first. Select one to see what's in it."
+l2 = "[[stash|Stash]] entries, newest first. Select one to preview it."
+l3 = "Stash list."
+l4 = "Stash"
+
+["ui.stash_message"]
+l1 = "A short note to remind you what these changes were, for example \"half-done menu\"."
+l2 = "Message for the stash entry."
+l3 = "Stash message."
+l4 = "Message"
+
+["ui.tag_list"]
+l1 = "Labels on important snapshots, such as releases, newest first."
+l2 = "[[tag|Tags]], newest first. Select one to share or delete it."
+l3 = "Tags."
+l4 = "Tags"
+
+["ui.tag_name"]
+l1 = "The label's name, for example v1.0. Use letters, numbers, dots and dashes, with no spaces."
+l2 = "Tag name, e.g. v1.2.0."
+l3 = "Tag name."
+l4 = "Name"
+
+["ui.tag_message"]
+l1 = "A short description of what this label marks, for example \"First public release\"."
+l2 = "Annotation message."
+l3 = "Tag message."
+l4 = "Message"
+
+["ui.banner"]
+l1 = "GitSherpa noticed something about your project that needs attention. This bar explains what it is and offers the next step."
+l2 = "Guided prompt for the repository's current situation."
+l3 = "Situation prompt."
+l4 = "Prompt"

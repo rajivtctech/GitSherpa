@@ -50,6 +50,34 @@ l2 = "Remote 'origin' already exists."
 l3 = "Remote exists."
 l4 = "Remote exists."
 
+[unresolved_index]
+match = "you need to resolve your current index first|committing is not possible because you have unmerged files|merging is not possible because you have unmerged files|you have not concluded your merge|merge_head exists"
+l1 = "A combination is still half-finished. Sort out the clashing files in step 7 and click Finish (or cancel it) before doing this."
+l2 = "Unresolved merge in progress. Resolve or abort it first (step 7)."
+l3 = "Unmerged paths / MERGE_HEAD exists."
+l4 = "Merge in progress."
+
+[tag_exists]
+match = "tag '.*' already exists"
+l1 = "There's already a label with that name. Choose a different name."
+l2 = "That tag already exists."
+l3 = "Tag exists."
+l4 = "Tag exists."
+
+[no_stash]
+match = "no stash entries found|is not a valid reference|is not a stash-like commit"
+l1 = "That put-aside entry isn't there any more. The list will refresh."
+l2 = "Stash entry not found. Refreshing."
+l3 = "No such stash entry."
+l4 = "No stash."
+
+[nothing_to_merge]
+match = "already up to date"
+l1 = "Nothing to bring in: you already have everything from that branch."
+l2 = "Already up to date."
+l3 = "Already up to date."
+l4 = "Up to date."
+
 [identity]
 match = "please tell me who you are|unable to auto-detect email address|empty ident name"
 l1 = "Git needs to know your name and email before it can save a snapshot. They are written on every snapshot so others know who made it. GitSherpa will ask you for them now. You only do this once."

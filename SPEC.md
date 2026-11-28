@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | GITSHERPA-SPEC |
-| **Revision** | 1.2 |
+| **Revision** | 1.3 |
 | **Date** | 28 Nov 2026 |
 | **Author** | Rajiv Tyagi, T&C Technology |
 | **Status** | Agreed 28 Nov 2026. Changes from here on are made by revising this sheet. |
@@ -101,7 +101,7 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 | H-3 | An L1 blurb follows a fixed template: **What this does** · **Think of it like…** (analogy) · **What will change** · **What won't change** · **How to undo**. |
 | H-4 | Before any action that changes anything, a **confirmation card** (shown according to the level, see §3) repeats the blurb, shows the exact command and offers *Do it* / *Cancel* / *Don't ask again for this action* (L3+ only). |
 | H-5 | A **glossary** (commit, branch, remote, HEAD, staging…) is linked from blurbs. Every term defined in plain language with a small diagram where useful. |
-| H-6 | **Guided prompts.** When the repository is in a notable state (merge conflict, detached HEAD, diverged from remote, nothing staged, no upstream), a banner explains the situation and lists the next steps at the current level. |
+| H-6 | **Guided prompts** (a banner above every step, from a pure `guidance()` function). When the repository is in a notable state (merge conflict, detached HEAD, diverged from remote, nothing staged, no upstream), a banner explains the situation and lists the next steps at the current level. |
 | H-7 | **Error translation.** Common git error messages are matched and explained in plain language, with a suggested fix. The raw output is always available. |
 | H-8 | A unit test fails if any registered action or help key lacks text for any level at which it is visible, if any `[[term]]` glossary link fails to resolve, or if any selectable widget in the window has no help key. This enforces H-1 and H-2. |
 | H-9 | Help text is translatable. English ships first. The file layout allows other languages, Hindi included, later. |
@@ -119,7 +119,7 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 | F-6 | Fetch, pull (merge or rebase, per config; merge when neither `pull.rebase` nor `pull.ff` is set, so git ≥ 2.33 never refuses a divergent pull), push, set upstream. Ahead/behind counts on the rail. Guided recovery: a rejected push offers "get updates, then share"; unrelated histories (a hosted repo created with a README) offer to combine them; a credential-helper hint appears for HTTPS remotes with no helper set. At L1, "Connect to an online copy" (`remote add origin`) is offered when there is no remote. Full remote management stays at L3 (F-23). |
 | F-7 | History graph (branch lanes) with commit inspection: message, author, files, diff. |
 | F-8 | Revert a commit. Merge a branch. |
-| F-9 | Guided conflict resolver: per-file *keep mine / keep theirs / edit*, a three-pane view, mark resolved, continue or abort. |
+| F-9 | Guided conflict resolver: per-file *keep mine / keep theirs / edit*, a three-pane view (yours from stage 2, theirs from stage 3, the editable result), mark resolved with a warning if markers remain, then continue or abort. Covers merges, conflicting pulls and reverts, and modify/delete conflicts (keeping a deletion runs `git rm`). The resolution tools are visible at L1 whenever a conflict exists, because conflicts reach L1 through "Get updates". Starting a merge stays at L2. Each resolution can be undone with `checkout -m`. |
 | F-10 | Stash (save, list, apply, pop, drop) and tags (create, list, push, delete). |
 | F-11 | First-run wizard: check git is installed and its version, set `user.name`/`user.email` if missing, choose a level, with an optional 2-minute guided tour on a sandbox repository. |
 
@@ -228,5 +228,6 @@ together with their help text.
 |---|---|---|
 | 0.1 | 28 Nov 2026 | First draft |
 | 1.0 | 28 Nov 2026 | Agreed. O-1 resolved as (c). Help files in TOML. Help required only at levels where an element is visible. Remotes management moved to L3 in §4 to match §3 and F-23. |
+| 1.3 | 28 Nov 2026 | M4 delivered: step 7 (merge, guided resolver), the Advanced drawer (stash, tags), guided prompts (operation in progress, detached HEAD, diverged from upstream, external rebase). Conflict tools moved to L1 (F-9). Undo now covers resolutions, finishing a merge or revert, stash save/drop and tag create/delete. Stash drop pins the entry under a safety ref. 4 more error explanations. |
 | 1.2 | 28 Nov 2026 | M3 delivered: step 6 live, history graph with inspect and revert, Undo last action, backup pruning (S-5). Brought forward: a conflict banner for half-finished merges and reverts, with cancel (part of H-6). Added actions: connect to an online copy (L1), combine unrelated histories, cancel a revert. F-6 and S-4 detailed. O-5 added. Minimum Python raised to 3.12 (N-1). |
 | 1.1 | 28 Nov 2026 | M2 delivered. Brought forward from later milestones: the identity part of F-11, the error-translation framework (H-7, 14 entries), and safety backups for discard (S-2; undo stays in M3). F-3 language syntax highlighting deferred to M5. Added actions: move an untracked file to the system trash, refresh, set identity. |

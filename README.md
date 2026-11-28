@@ -15,10 +15,10 @@ A guided, workflow-first desktop GUI for Git, for everyone from complete beginne
 - **Real Git underneath.** It drives your installed `git`, so it works alongside the command
   line and any other tool.
 
-**Status:** M3. Steps 1–6 and 8 work: create, clone or open a project; branches; changes
-with diffs; picking and saving snapshots; connecting, publishing, pushing and pulling, with
-guided fixes for the usual problems; a history graph with inspect and revert; and **Undo last
-action**. Step 7 (merge and the conflict resolver) arrives in M4. See [SPEC.md](SPEC.md) for the full specification and
+**Status:** M4. All eight workflow steps work, including combining branches and a guided
+conflict resolver (keep mine, keep theirs, or edit the result), plus stash and tags in the
+Advanced drawer, guided prompts for tricky situations, and **Undo last action**. Next up: the
+Climber/Summit power tools (M5), then the User Guide and release builds (M6). See [SPEC.md](SPEC.md) for the full specification and
 milestones.
 
 ## Run from source
