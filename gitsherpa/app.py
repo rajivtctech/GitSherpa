@@ -27,7 +27,17 @@ def main(argv: list[str] | None = None) -> int:
     help_filter.help_requested.connect(win.help.show_key)
     app.installEventFilter(help_filter)
     win.show()
-    return app.exec()
+    code = app.exec()
+    # Tear down deterministically before interpreter shutdown (see tests/conftest.py).
+    app.removeEventFilter(help_filter)
+    win.model.close(emit=False)
+    win.deleteLater()
+    from PySide6.QtCore import QCoreApplication, QEvent
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    del win
+    import gc
+    gc.collect()
+    return code
 
 
 if __name__ == "__main__":

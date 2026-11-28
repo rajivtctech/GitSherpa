@@ -45,3 +45,26 @@ def qapp():
     app.setOrganizationName("TCTech-tests")
     app.setApplicationName("gitsherpa-tests")
     yield app
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Destroy leftover Qt objects while Python is still fully alive.
+
+    Left to interpreter shutdown, PySide objects are torn down in arbitrary
+    order. On Python 3.11 (where True/False are not yet immortal) that has
+    crashed with "bool_dealloc" after every test had passed.
+    """
+    import gc
+
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance()
+    if app is None:
+        return
+    for w in app.topLevelWidgets():
+        w.close()
+        w.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    app.processEvents()
+    gc.collect()
