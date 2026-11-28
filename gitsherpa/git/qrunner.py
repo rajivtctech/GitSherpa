@@ -46,7 +46,8 @@ class GitProcess(QObject):
     finished = Signal(object)  # GitResult
 
     def __init__(self, git: str, args: list[str], cwd: str | None,
-                 input_bytes: bytes | None = None, parent: QObject | None = None):
+                 input_bytes: bytes | None = None, parent: QObject | None = None,
+                 env: dict[str, str] | None = None):
         super().__init__(parent)
         self.args = list(args)
         self.cwd = cwd
@@ -63,10 +64,10 @@ class GitProcess(QObject):
         self._proc.setArguments([*BASE_OPTIONS, *args])
         if cwd:
             self._proc.setWorkingDirectory(cwd)
-        env = QProcessEnvironment()
-        for k, v in git_env().items():
-            env.insert(k, v)
-        self._proc.setProcessEnvironment(env)
+        penv = QProcessEnvironment()
+        for k, v in git_env(env).items():
+            penv.insert(k, v)
+        self._proc.setProcessEnvironment(penv)
         self._proc.readyReadStandardOutput.connect(self._on_stdout)
         self._proc.readyReadStandardError.connect(self._on_stderr)
         self._proc.finished.connect(self._on_finished)
@@ -136,10 +137,10 @@ class GitRunner(QObject):
 
     def start(self, args: list[str], on_done=None, *, label: str = "",
               input_bytes: bytes | None = None, cwd: str | None = None,
-              quiet: bool = False) -> GitProcess:
+              quiet: bool = False, env: dict[str, str] | None = None) -> GitProcess:
         if self.git is None:
             raise GitNotFoundError("git was not found on PATH")
-        p = GitProcess(self.git, args, cwd or self.repo, input_bytes, self)
+        p = GitProcess(self.git, args, cwd or self.repo, input_bytes, self, env=env)
         self._running.add(p)
 
         def done(result: GitResult) -> None:

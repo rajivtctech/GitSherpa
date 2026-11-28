@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Document** | GITSHERPA-SPEC |
-| **Revision** | 1.3 |
+| **Revision** | 1.4 |
 | **Date** | 28 Nov 2026 |
 | **Author** | Rajiv Tyagi, T&C Technology |
 | **Status** | Agreed 28 Nov 2026. Changes from here on are made by revising this sheet. |
@@ -97,7 +97,7 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 | ID | Requirement |
 |---|---|
 | H-1 | Every selectable UI element has a registered **help key**. Hovering over it or giving it keyboard focus shows its blurb in the Help Panel. Mouse is not required (accessibility). |
-| H-2 | Each help key has text for every level at which its element is visible (an element first shown at L3 needs L3 and L4 text). The text is held in data files (`help/<lang>/*.toml`, read with the standard-library `tomllib`, so there is no extra dependency), not in code. |
+| H-2 | Each help key has text for every level at which its element is visible (UI keys for expert-only widgets declare `min_level`) (an element first shown at L3 needs L3 and L4 text). The text is held in data files (`help/<lang>/*.toml`, read with the standard-library `tomllib`, so there is no extra dependency), not in code. |
 | H-3 | An L1 blurb follows a fixed template: **What this does** · **Think of it like…** (analogy) · **What will change** · **What won't change** · **How to undo**. |
 | H-4 | Before any action that changes anything, a **confirmation card** (shown according to the level, see §3) repeats the blurb, shows the exact command and offers *Do it* / *Cancel* / *Don't ask again for this action* (L3+ only). |
 | H-5 | A **glossary** (commit, branch, remote, HEAD, staging…) is linked from blurbs. Every term defined in plain language with a small diagram where useful. |
@@ -113,7 +113,7 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 |---|---|
 | F-1 | Create a repository (`git init`), clone (HTTPS and SSH) with progress, open an existing folder. Keep a recent-projects list. |
 | F-2 | Show working-tree status (parsed `git status --porcelain=v2 -z`), refreshed on window focus and through a filesystem watcher on the root, `.git`, first-level folders and the folders of changed files. Folder watches don't report in-place file edits, so the refresh on window activation is the main trigger. |
-| F-3 | Side-by-side and inline diff viewer with diff colouring. Binary and large files are detected and summarised, not rendered. File headers are hidden below L3. Language syntax highlighting is deferred to M5. |
+| F-3 | Side-by-side and inline diff viewer with diff colouring and syntax highlighting (keywords, strings, comments, numbers, tags and keys, by file extension; it switches language at each file header in multi-file diffs). Binary and large files are detected and summarised, not rendered. File headers are hidden below L3. |
 | F-4 | Stage/unstage files. Commit with message guidance: a 50/72 character hint and an empty-message guard. |
 | F-5 | Create, switch, rename and delete branches. Warn about uncommitted changes before switching, with an offer to stash them. |
 | F-6 | Fetch, pull (merge or rebase, per config; merge when neither `pull.rebase` nor `pull.ff` is set, so git ≥ 2.33 never refuses a divergent pull), push, set upstream. Ahead/behind counts on the rail. Guided recovery: a rejected push offers "get updates, then share"; unrelated histories (a hosted repo created with a README) offer to combine them; a credential-helper hint appears for HTTPS remotes with no helper set. At L1, "Connect to an online copy" (`remote add origin`) is offered when there is no remote. Full remote management stays at L3 (F-23). |
@@ -126,14 +126,14 @@ Toolbar: [Repo ▾] [Branch ▾] [Level: Basecamp ▾] [Undo last action] [Setti
 ### 6.2 Advanced (L3–L4)
 | ID | Requirement |
 |---|---|
-| F-20 | Hunk- and line-level staging and unstaging. |
-| F-21 | Rebase onto a branch. Interactive rebase with a drag-and-drop todo list (pick/reword/squash/fixup/drop). |
-| F-22 | Cherry-pick, reset (soft/mixed/hard, guarded), reflog browser. |
+| F-20 | Hunk- and line-level staging and unstaging: select lines in the inline diff, or put the cursor in a hunk. GitSherpa builds a partial patch and applies it with `git apply --cached --recount` (add `--reverse` to unstage). New, untracked files are staged whole. |
+| F-21 | Rebase onto a branch (L3). Conflicts open the step 7 resolver, which swaps its labels and the "keep mine" mapping, because during a rebase stage 3 is your replayed commit. Interactive rebase (L4) with a drag-and-drop todo list (pick/reword/squash/fixup/drop), written through `GIT_SEQUENCE_EDITOR`. Reword becomes `pick` + `exec git commit --amend -F <file>`. Ranges containing merges are refused. |
+| F-22 | Cherry-pick (conflicts resolved in step 7). Reset soft/mixed/hard from History or Recent positions: hard is destructive and backed up, and every mode can be undone (mixed restores the index tree, hard re-applies the backup with `stash apply --index`). Reflog browser ("Recent positions") with "create a branch here" for recovery. |
 | F-23 | Manage remotes (add, rename, remove, change URL). |
 | F-24 | Bisect assistant (good/bad/skip with progress). |
-| F-25 | Worktrees and submodules (list, add, update). |
-| F-26 | `.gitignore` editor with templates. Repository and global config editor. |
-| F-27 | Raw command box: runs any `git` command in the repository and shows the output in the log. |
+| F-25 | Worktrees (list, add with an existing or new branch, remove, open in GitSherpa) and submodules (list, add, update --init --recursive). |
+| F-26 | `.gitignore` editor with 13 starter templates, and a config editor for local/global values. Both at L3. Config changes can be undone. |
+| F-27 | Raw command box (L4): runs any `git` command in the repository (shell-style quoting) and shows the output. It's a barrier for Undo; the reflog is the safety net. |
 
 ### 6.3 Safety
 | ID | Requirement |
@@ -220,7 +220,7 @@ together with their help text.
 | O-2 | User-level names (Basecamp / Trekker / Climber / Summit). | Agreed: keep |
 | O-3 | Hindi help text. | Agreed: after v1 |
 | O-4 | Send the trademark permission request to trademark@sfconservancy.org. | Open, Rajiv |
-| O-5 | A GUI credential prompt (GIT_ASKPASS helper) for HTTPS remotes with no credential helper. It would pass credentials to git without storing them, consistent with S-6. | Proposed, for M5 |
+| O-5 | GUI credential prompt (GIT_ASKPASS / SSH_ASKPASS) for HTTPS remotes with no credential helper, and for SSH passphrases. Credentials go straight to git and are never stored (S-6). A user's own GIT_ASKPASS is respected. | **Done in M5.** Tested on Linux with `git credential fill`. Windows runs the same sh wrapper through Git for Windows but is untested in-house. |
 
 ## 13. Revision history
 
@@ -228,6 +228,7 @@ together with their help text.
 |---|---|---|
 | 0.1 | 28 Nov 2026 | First draft |
 | 1.0 | 28 Nov 2026 | Agreed. O-1 resolved as (c). Help files in TOML. Help required only at levels where an element is visible. Remotes management moved to L3 in §4 to match §3 and F-23. |
+| 1.4 | 28 Nov 2026 | M5 delivered: F-20 to F-27 (line staging, rebase and interactive rebase, cherry-pick, reset, reflog, remotes, bisect, worktrees, submodules, .gitignore and config editors, command box), F-3 syntax highlighting (a regex highlighter for about 20 languages, keeping the diff backgrounds), and O-5 GUI askpass. Advanced drawer became tabbed. Undo covers the new actions. |
 | 1.3 | 28 Nov 2026 | M4 delivered: step 7 (merge, guided resolver), the Advanced drawer (stash, tags), guided prompts (operation in progress, detached HEAD, diverged from upstream, external rebase). Conflict tools moved to L1 (F-9). Undo now covers resolutions, finishing a merge or revert, stash save/drop and tag create/delete. Stash drop pins the entry under a safety ref. 4 more error explanations. |
 | 1.2 | 28 Nov 2026 | M3 delivered: step 6 live, history graph with inspect and revert, Undo last action, backup pruning (S-5). Brought forward: a conflict banner for half-finished merges and reverts, with cancel (part of H-6). Added actions: connect to an online copy (L1), combine unrelated histories, cancel a revert. F-6 and S-4 detailed. O-5 added. Minimum Python raised to 3.12 (N-1). |
 | 1.1 | 28 Nov 2026 | M2 delivered. Brought forward from later milestones: the identity part of F-11, the error-translation framework (H-7, 14 entries), and safety backups for discard (S-2; undo stays in M3). F-3 language syntax highlighting deferred to M5. Added actions: move an untracked file to the system trash, refresh, set identity. |

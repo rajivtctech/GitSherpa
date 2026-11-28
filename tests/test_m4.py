@@ -44,7 +44,7 @@ def test_guidance_situations():
     assert d.key == "diverged" and d.buttons[0][2] == "get_updates"
     short = guidance(_status(conflicts=1), "merge", Level.SUMMIT)
     assert len(short.html) < 60  # experts get the one-liner
-    assert guidance(_status(), "rebase", Level.BASECAMP).key == "rebase"
+    assert guidance(_status(), "rebase", Level.BASECAMP).key == "operation"  # resolver handles it (M5)
 
 
 def test_marker_detection():

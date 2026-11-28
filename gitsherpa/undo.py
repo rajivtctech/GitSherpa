@@ -101,8 +101,64 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
         raise StateChanged("The project has changed since then (perhaps in another program), so "
                           "undoing now could lose work. Use \"Look back & undo\" instead.")
     a = e.action_id
-    if a in ("stage.add", "stage.unstage", "stage.all"):
+    if a in ("stage.add", "stage.unstage", "stage.all", "stage.hunk", "stage.unstage_hunk"):
         return _restore_index(e)
+    if a in ("rebase.onto", "rebase.interactive", "history.cherry_pick"):
+        return UndoPlan(f"Move your branch back to where it was before \"{e.label}\". "
+                        "Unsaved changes are kept.", [["reset", "--keep", e.before.head or "HEAD"]])
+    if a in ("rebase.continue", "rebase.skip", "cherry.continue"):
+        raise NotUndoable("To go back past a finished rebase or copy, use Advanced → Recent "
+                          "positions: create a branch at the entry before it, or move there.")
+    if a == "history.reset_soft":
+        return UndoPlan("Move the branch back to where it was.", [["reset", "--soft", e.before.head]])
+    if a == "history.reset_mixed":
+        steps = [["reset", "--soft", e.before.head]]
+        if e.index_tree:
+            steps.append(["read-tree", e.index_tree])
+        return UndoPlan("Move the branch back and restore what was staged.", steps)
+    if a == "history.reset_hard":
+        steps = [["reset", "--hard", e.before.head]]
+        if e.backup and e.backup.startswith(BACKUP_PREFIX):
+            # The backup is a stash-like commit, so `stash apply` can restore it.
+            steps.append(["stash", "apply", "--index", e.backup])
+        return UndoPlan("Move the branch back and restore the discarded changes.", steps)
+    if a == "reflog.branch_here":
+        return UndoPlan(f"Remove branch '{e.params['name']}'.", [["branch", "-D", e.params["name"]]])
+    if a == "remote.add":
+        return UndoPlan(f"Remove remote '{e.params['name']}'.", [["remote", "remove", e.params["name"]]])
+    if a == "remote.rename":
+        return UndoPlan("Rename it back.", [["remote", "rename", e.params["new"], e.params["old"]]])
+    if a == "remote.remove":
+        url = e.extra.get("url")
+        if not url:
+            raise NotUndoable("GitSherpa didn't record the remote's URL.")
+        return UndoPlan(f"Re-add remote '{e.params['name']}'.", [["remote", "add", e.params["name"], url]])
+    if a == "remote.set_url":
+        url = e.extra.get("url")
+        if not url:
+            raise NotUndoable("GitSherpa didn't record the old URL.")
+        return UndoPlan("Put the old URL back.", [["remote", "set-url", e.params["name"], url]])
+    if a in ("config.set", "config.unset"):
+        old = e.extra.get("old")
+        scope, key = e.params["scope"], e.params["key"]
+        if old is None:
+            if a == "config.unset":
+                raise NotUndoable("There was no value to restore.")
+            return UndoPlan(f"Remove {key} again.", [["config", scope, "--unset", key]])
+        return UndoPlan(f"Set {key} back to its old value.", [["config", scope, key, old]])
+    if a.startswith("bisect."):
+        raise NotUndoable("Bisect steps aren't undone one by one. \"End bisect\" returns you to "
+                          "where you started.")
+    if a == "worktree.add":
+        return UndoPlan("Remove the new worktree folder.", [["worktree", "remove", e.params["path"]]])
+    if a in ("worktree.remove", "submodule.add", "submodule.update"):
+        raise NotUndoable(f"\"{e.label}\" can't be undone automatically.")
+    if a == "gitignore.save":
+        raise NotUndoable(".gitignore is an ordinary file: edit it again, or throw away its "
+                          "changes in step 3.")
+    if a == "raw.command":
+        raise NotUndoable("Commands typed in the command box can't be undone automatically. "
+                          "The reflog (Advanced → Recent positions) is your safety net.")
     if a in ("conflict.keep_mine", "conflict.keep_theirs", "conflict.mark_resolved"):
         paths = _paths(e.params)
         if e.params.get("remove"):
@@ -192,5 +248,6 @@ def plan_undo(e: UndoEntry, current: RepoSnapshot) -> UndoPlan:
 
 # Actions the executor records for undo (others are read-only or app-level).
 UNDOABLE_BARRIERS = {"sync.push", "sync.publish", "tag.push", "changes.trash_new",
-                     "repo.init", "repo.clone"}
-INDEX_ACTIONS = {"stage.add", "stage.unstage", "stage.all"}
+                     "repo.init", "repo.clone", "gitignore.save", "raw.command"}
+INDEX_ACTIONS = {"stage.add", "stage.unstage", "stage.all", "stage.hunk", "stage.unstage_hunk",
+                 "history.reset_mixed"}

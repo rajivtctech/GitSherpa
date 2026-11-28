@@ -435,3 +435,146 @@ l1 = "GitSherpa noticed something about your project that needs attention. This 
 l2 = "Guided prompt for the repository's current situation."
 l3 = "Situation prompt."
 l4 = "Prompt"
+
+# ─────────────────────────────── Added in M5 (Climber / Summit widgets) ────────
+# min_level: the widget is only shown from that level, so lower levels need no text.
+
+["ui.guide_bisect"]
+l1 = "Takes you to the Bisect tool, where you mark the checked-out snapshot as good or bad."
+l2 = "Open Advanced → Bisect."
+l3 = "Go to Bisect."
+l4 = "Bisect"
+
+["ui.advanced_tabs"]
+min_level = 2
+l2 = "Advanced tools, grouped in tabs. More tabs appear at Climber and Summit."
+l3 = "Advanced tools: stash and tags, reflog, settings (and bisect, worktrees and the command box at Summit)."
+l4 = "Advanced"
+
+["ui.remote_list"]
+min_level = 3
+l3 = "Configured remotes and their fetch URLs. Select one to rename it, change its URL or remove it."
+l4 = "Remotes"
+
+["ui.reset_button"]
+min_level = 3
+l3 = "Move the current branch to the selected snapshot: soft (keep staged), mixed (keep changes unstaged) or hard (discard, backed up first)."
+l4 = "git reset"
+
+["ui.rebase_todo"]
+min_level = 4
+l4 = "Rebase todo list, oldest first. Drag or use ▲▼ to reorder. Set pick/reword/squash/fixup/drop for the selected row."
+
+["ui.todo_action"]
+min_level = 4
+l4 = "Set the action for the selected commit. Squash and fixup fold it into the commit above. Reword asks for the new message."
+
+["ui.todo_move"]
+min_level = 4
+l4 = "Move the selected commit up or down in the todo list."
+
+["ui.reflog_tab"]
+min_level = 3
+l3 = "Recent positions of HEAD (the reflog). Your undo history for anything git did, including resets and rebases."
+l4 = "Reflog"
+
+["ui.reflog_list"]
+min_level = 3
+l3 = "Reflog entries, newest first: selector, commit, time and what moved HEAD. Select one to branch or reset to it."
+l4 = "Reflog"
+
+["ui.settings_tab"]
+min_level = 3
+l3 = "Edit .gitignore (with starter templates) and git config values (local or global)."
+l4 = "Settings"
+
+["ui.gitignore_editor"]
+min_level = 3
+l3 = ".gitignore patterns, one per line. `#` starts a comment, a trailing `/` matches folders, a leading `!` re-includes a file."
+l4 = ".gitignore"
+
+["ui.gitignore_template"]
+min_level = 3
+l3 = "Starter patterns for common languages, tools and operating systems."
+l4 = "Template"
+
+["ui.gitignore_add"]
+min_level = 3
+l3 = "Append the chosen template (once) to the editor. Review it, then save."
+l4 = "Add"
+
+["ui.config_list"]
+min_level = 3
+l3 = "Local, global and worktree config values. Select one to edit it below."
+l4 = "Config"
+
+["ui.config_scope"]
+min_level = 3
+l3 = "--local writes .git/config (this repository). --global writes your ~/.gitconfig."
+l4 = "Scope"
+
+["ui.config_key"]
+min_level = 3
+l3 = "Setting name, section.key, e.g. pull.rebase, core.autocrlf, init.defaultBranch."
+l4 = "Key"
+
+["ui.config_value"]
+min_level = 3
+l3 = "New value for the setting."
+l4 = "Value"
+
+["ui.bisect_tab"]
+min_level = 4
+l4 = "Binary search for a regression: start with a bad and a good commit, then mark each checked-out commit."
+
+["ui.bisect_bad"]
+min_level = 4
+l4 = "A commit that has the problem (default HEAD)."
+
+["ui.bisect_good"]
+min_level = 4
+l4 = "A commit (or tag) where the problem was absent."
+
+["ui.worktree_tab"]
+min_level = 4
+l4 = "Linked worktrees (several checkouts sharing one repository) and submodules."
+
+["ui.worktree_list"]
+min_level = 4
+l4 = "Worktrees: path and checked-out branch. The first entry is the main worktree."
+
+["ui.worktree_path"]
+min_level = 4
+l4 = "Folder for the new worktree (relative paths are resolved from the repository root)."
+
+["ui.worktree_branch"]
+min_level = 4
+l4 = "Branch to check out there (or the name for a new branch)."
+
+["ui.worktree_new"]
+min_level = 4
+l4 = "Create the branch (worktree add -b)."
+
+["ui.worktree_open"]
+min_level = 4
+l4 = "Open the selected worktree as the current project."
+
+["ui.submodule_list"]
+min_level = 4
+l4 = "Submodules: path, recorded commit and state."
+
+["ui.submodule_url"]
+min_level = 4
+l4 = "Repository URL of the submodule."
+
+["ui.submodule_path"]
+min_level = 4
+l4 = "Where to place the submodule inside this repository."
+
+["ui.command_tab"]
+min_level = 4
+l4 = "Type any git command. It runs in this repository and is logged. No undo."
+
+["ui.raw_input"]
+min_level = 4
+l4 = "git arguments, shell-style quoting (shlex). Press Enter to run."

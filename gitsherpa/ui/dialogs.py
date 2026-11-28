@@ -163,3 +163,117 @@ class ProgressDialog(QDialog):
     def add_line(self, line: str) -> None:
         self.label.setText(line)
         self.lines.appendPlainText(line)
+
+
+class ResetDialog(QDialog):
+    """Choose how to move the branch (F-22): soft, mixed or hard."""
+
+    MODES = (("history.reset_soft", "Keep everything staged"),
+             ("history.reset_mixed", "Keep the changes in my files, unstaged"),
+             ("history.reset_hard", "Discard all changes after this point (backed up first)"))
+
+    def __init__(self, catalog: HelpCatalog, level: Level, target: str,
+                 parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setWindowTitle("Move branch here")
+        self.setMinimumWidth(520)
+        lay = QVBoxLayout(self)
+        lab = QLabel(f"Move the current branch to <b>{target}</b>. Snapshots after it disappear "
+                     "from the branch. They stay in Recent positions (the reflog) for a while.")
+        lab.setWordWrap(True)
+        lay.addWidget(lab)
+        self.radios: dict[str, QRadioButton] = {}
+        for aid, text in self.MODES:
+            rb = set_help(QRadioButton(text, self), f"action.{aid}")
+            lay.addWidget(rb)
+            self.radios[aid] = rb
+        self.radios["history.reset_mixed"].setChecked(True)
+        lay.addWidget(_buttons(self, "Move branch"))
+
+    @property
+    def action_id(self) -> str:
+        return next(aid for aid, rb in self.radios.items() if rb.isChecked())
+
+
+class InteractiveRebaseDialog(QDialog):
+    """Edit a rebase todo list (F-21): reorder, reword, squash, fixup, drop."""
+
+    def __init__(self, items, parent: QWidget | None = None):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QAbstractItemView, QListWidget
+
+        super().__init__(parent)
+        self.setWindowTitle("Rewrite history")
+        self.setMinimumSize(640, 420)
+        self.items = list(items)  # TodoItem, oldest first
+        self.list = set_help(QListWidget(self), "ui.rebase_todo")
+        self.list.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.list.setFont(mono_font())
+        lay = QVBoxLayout(self)
+        intro = QLabel("Oldest snapshot at the top. Drag to reorder, or select one and choose "
+                       "what to do with it. Squash and fixup merge a snapshot into the one "
+                       "above it.")
+        intro.setWordWrap(True)
+        lay.addWidget(intro)
+        lay.addWidget(self.list, 1)
+        row = QHBoxLayout()
+        for action in ("pick", "reword", "squash", "fixup", "drop"):
+            b = set_help(QPushButton(action.capitalize(), self), "ui.todo_action")
+            b.clicked.connect(lambda _=False, a=action: self.set_action(a))
+            row.addWidget(b)
+        up = set_help(QPushButton("▲", self), "ui.todo_move")
+        down = set_help(QPushButton("▼", self), "ui.todo_move")
+        up.clicked.connect(lambda: self.move(-1))
+        down.clicked.connect(lambda: self.move(1))
+        row.addWidget(up)
+        row.addWidget(down)
+        lay.addLayout(row)
+        lay.addWidget(_buttons(self, "Rewrite"))
+        self._role = Qt.ItemDataRole.UserRole
+        self._refresh()
+
+    def _refresh(self) -> None:
+        from PySide6.QtWidgets import QListWidgetItem
+
+        cur = self.list.currentRow()
+        self.list.clear()
+        for it in self.items:
+            text = it.message.splitlines()[0] if it.action == "reword" and it.message else it.subject
+            row = QListWidgetItem(f"{it.action:<7} {it.oid[:7]}  {text}")
+            row.setData(self._role, it)
+            self.list.addItem(row)
+        self.list.setCurrentRow(max(0, min(cur, self.list.count() - 1)))
+
+    def _sync_order(self) -> None:
+        """Pick up any drag-and-drop reordering."""
+        self.items = [self.list.item(i).data(self._role) for i in range(self.list.count())]
+
+    def set_action(self, action: str, message: str | None = None) -> None:
+        from PySide6.QtWidgets import QInputDialog
+
+        self._sync_order()
+        row = self.list.currentRow()
+        if row < 0:
+            return
+        it = self.items[row]
+        if action == "reword" and message is None:
+            text, ok = QInputDialog.getMultiLineText(self, "New message", "Message:", it.subject)
+            if not ok or not text.strip():
+                return
+            message = text.strip()
+        it.action = action
+        it.message = message if action == "reword" else None
+        self._refresh()
+
+    def move(self, delta: int) -> None:
+        self._sync_order()
+        row = self.list.currentRow()
+        new = row + delta
+        if 0 <= row < len(self.items) and 0 <= new < len(self.items):
+            self.items[row], self.items[new] = self.items[new], self.items[row]
+            self._refresh()
+            self.list.setCurrentRow(new)
+
+    def result_items(self):
+        self._sync_order()
+        return self.items

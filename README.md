@@ -15,10 +15,11 @@ A guided, workflow-first desktop GUI for Git, for everyone from complete beginne
 - **Real Git underneath.** It drives your installed `git`, so it works alongside the command
   line and any other tool.
 
-**Status:** M4. All eight workflow steps work, including combining branches and a guided
-conflict resolver (keep mine, keep theirs, or edit the result), plus stash and tags in the
-Advanced drawer, guided prompts for tricky situations, and **Undo last action**. Next up: the
-Climber/Summit power tools (M5), then the User Guide and release builds (M6). See [SPEC.md](SPEC.md) for the full specification and
+**Status:** M5. All eight steps work for beginners, and the Climber/Summit tools are in:
+line-by-line staging, rebase and interactive rebase, cherry-pick, reset, the reflog
+("Recent positions"), remotes, bisect, worktrees, submodules, `.gitignore` and config editors,
+and a raw command box. Diffs are syntax-highlighted, and a sign-in window appears when Git needs
+credentials. Next: the User Guide and release builds (M6). See [SPEC.md](SPEC.md) for the full specification and
 milestones.
 
 ## Run from source

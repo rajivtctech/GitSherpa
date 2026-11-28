@@ -36,6 +36,7 @@ _LINK = re.compile(r"\[\[([a-z0-9 _-]+)(?:\|([^\]]+))?\]\]")
 class HelpEntry:
     key: str
     texts: dict[Level, str | dict[str, str]] = field(default_factory=dict)
+    min_level: Level = Level.BASECAMP  # UI keys for expert-only widgets set this
 
     def for_level(self, level: Level) -> tuple[Level, str | dict[str, str]] | None:
         """Text for `level`, else the nearest level that has text, preferring
@@ -83,7 +84,7 @@ class HelpCatalog:
     def _add(self, key: str, table: dict) -> None:
         if key in self.entries:
             raise ValueError(f"duplicate help key {key!r}")
-        entry = HelpEntry(key)
+        entry = HelpEntry(key, min_level=Level(int(table.get("min_level", 1))))
         for lv in Level:
             val = table.get(f"l{int(lv)}")
             if val is not None:
@@ -189,7 +190,8 @@ class HelpCatalog:
             if entry is None:
                 found.append(f"{key}: no help entry")
                 continue
-            found += [f"{key}: missing l{int(lv)}" for lv in Level if lv not in entry.texts]
+            found += [f"{key}: missing l{int(lv)}" for lv in Level
+                      if lv >= entry.min_level and lv not in entry.texts]
         for key, entry in self.entries.items():
             if key.startswith("action.") and key not in action_keys:
                 found.append(f"{key}: help for an action that is not registered")

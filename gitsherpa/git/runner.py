@@ -25,6 +25,9 @@ BASE_OPTIONS: tuple[str, ...] = (
     "-c", "core.pager=cat",
 )
 
+# Set by the app at startup (SPEC O-5): the GUI credential prompt wrapper.
+ASKPASS: str | None = None
+
 _PLACEHOLDER = re.compile(r"^<[a-z][a-z0-9 _-]*>$")
 _SAFE = re.compile(r"^[A-Za-z0-9_@%+=:,./^~-]+$")
 
@@ -47,6 +50,11 @@ def git_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     # git's own sh, so it works on Windows too. `merge --continue` keeps the
     # prepared message; a bare `commit` with no -m aborts on the empty message.
     env["GIT_EDITOR"] = ":"
+    # GUI sign-in prompt, unless the user already set their own.
+    if ASKPASS and "GIT_ASKPASS" not in os.environ:
+        env["GIT_ASKPASS"] = ASKPASS
+        env.setdefault("SSH_ASKPASS", ASKPASS)
+        env.setdefault("SSH_ASKPASS_REQUIRE", "force")  # no terminal, so always use it
     if extra:
         env.update(extra)
     return env
@@ -118,6 +126,7 @@ def run_git(
     input_bytes: bytes | None = None,
     git: str | None = None,
     timeout: float | None = None,
+    env: dict[str, str] | None = None,
 ) -> GitResult:
     """Run git synchronously. Never raises on a non-zero exit; check result.ok."""
     exe = git or find_git()
@@ -130,7 +139,7 @@ def run_git(
         cwd=str(cwd) if cwd is not None else None,
         input=input_bytes,
         capture_output=True,
-        env=git_env(),
+        env=git_env(env),
         timeout=timeout,
     )
     return GitResult(

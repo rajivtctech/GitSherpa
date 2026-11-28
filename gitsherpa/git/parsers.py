@@ -401,3 +401,208 @@ def side_by_side(diff: str) -> list[DiffRow]:
         # "\ No newline at end of file" and anything else: ignore
     flush()
     return rows
+
+
+# ---------------------------------------------------------------- partial patches (F-20)
+
+def partial_patch(diff: str, selected: set[int], reverse: bool = False) -> str | None:
+    """A patch containing only the selected +/- lines of a one-file diff.
+
+    `selected` holds indices into diff.split("\\n"). Forward (staging): an
+    unselected "+" is dropped and an unselected "-" becomes context. Reverse
+    (unstaging, applied with --reverse): an unselected "+" becomes context and
+    an unselected "-" is dropped. Returns None if nothing selected changes anything.
+    """
+    lines = diff.split("\n")
+    i = 0
+    header: list[str] = []
+    while i < len(lines) and not lines[i].startswith("@@"):
+        header.append(lines[i])
+        i += 1
+    if not any(h.startswith("--- ") for h in header):
+        return None
+    out: list[str] = []
+    while i < len(lines):
+        if not lines[i].startswith("@@"):
+            i += 1
+            continue
+        hunk_header = lines[i]
+        i += 1
+        body: list[str] = []
+        changed = False
+        kept_last = True
+        while i < len(lines) and not lines[i].startswith(("@@", "diff --git ")):
+            ln = lines[i]
+            idx = i
+            i += 1
+            if not ln:
+                continue
+            tag = ln[0]
+            if tag == "\\":  # "\ No newline at end of file" belongs to the previous line
+                if kept_last:
+                    body.append(ln)
+                continue
+            if tag == " ":
+                body.append(ln)
+                kept_last = True
+            elif tag == "+":
+                if idx in selected:
+                    body.append(ln)
+                    changed = True
+                    kept_last = True
+                elif reverse:
+                    body.append(" " + ln[1:])
+                    kept_last = True
+                else:
+                    kept_last = False
+            elif tag == "-":
+                if idx in selected:
+                    body.append(ln)
+                    changed = True
+                    kept_last = True
+                elif not reverse:
+                    body.append(" " + ln[1:])
+                    kept_last = True
+                else:
+                    kept_last = False
+        if changed:
+            out.append(hunk_header)
+            out.extend(body)
+    if not out:
+        return None
+    return "\n".join(header + out) + "\n"
+
+
+def hunk_line_range(diff: str, line_index: int) -> set[int]:
+    """Indices of the +/- lines in the hunk that contains `line_index`."""
+    lines = diff.split("\n")
+    start = line_index
+    while start >= 0 and not lines[start].startswith("@@"):
+        start -= 1
+    if start < 0:
+        return set()
+    out = set()
+    j = start + 1
+    while j < len(lines) and not lines[j].startswith(("@@", "diff --git ")):
+        if lines[j][:1] in ("+", "-"):
+            out.add(j)
+        j += 1
+    return out
+
+
+# ---------------------------------------------------------------- interactive rebase (F-21)
+
+TODO_ACTIONS = ("pick", "reword", "squash", "fixup", "drop")
+
+
+@dataclass
+class TodoItem:
+    action: str
+    oid: str
+    subject: str
+    message: str | None = None  # new message, for reword
+
+
+def build_todo(items: list[TodoItem], message_file) -> str:
+    """The rebase todo list. `message_file(item)` returns a path holding a reword message.
+
+    Reword becomes `pick` + `exec git commit --amend -F <file>`, because git
+    would otherwise open an editor (and GitSherpa's editor is a no-op).
+    """
+    import shlex
+
+    kept = [it for it in items if it.action != "drop"]
+    if kept and kept[0].action in ("squash", "fixup"):
+        raise ValueError("The first snapshot can't be squashed or fixed up into one before it.")
+    out = []
+    for it in items:
+        if it.action not in TODO_ACTIONS:
+            raise ValueError(f"unknown action {it.action}")
+        if it.action == "reword":
+            out.append(f"pick {it.oid} {it.subject}")
+            out.append("exec git commit --amend --allow-empty --quiet -F "
+                       + shlex.quote(str(message_file(it))))
+        else:
+            out.append(f"{it.action} {it.oid} {it.subject}")
+    return "\n".join(out) + "\n"
+
+
+# ---------------------------------------------------------------- reflog, worktrees, submodules, config
+
+@dataclass
+class ReflogEntry:
+    selector: str  # HEAD@{3}
+    oid: str
+    subject: str  # "commit: Add menu", "reset: moving to HEAD~1"
+    time: int
+
+
+REFLOG_ARGS = ["reflog", "show", "--format=%gd%x1f%H%x1f%gs%x1f%ct", "-n", "200", "HEAD"]
+
+
+def parse_reflog(text: str) -> list[ReflogEntry]:
+    out = []
+    for line in text.splitlines():
+        f = line.split("\x1f")
+        if len(f) == 4:
+            out.append(ReflogEntry(f[0], f[1], f[2], int(f[3] or 0)))
+    return out
+
+
+@dataclass
+class Worktree:
+    path: str
+    head: str | None
+    branch: str | None
+    bare: bool = False
+    detached: bool = False
+
+
+def parse_worktrees(text: str) -> list[Worktree]:
+    """`git worktree list --porcelain`."""
+    out: list[Worktree] = []
+    cur: Worktree | None = None
+    for line in text.splitlines() + [""]:
+        if not line:
+            if cur:
+                out.append(cur)
+            cur = None
+            continue
+        key, _, val = line.partition(" ")
+        if key == "worktree":
+            cur = Worktree(val, None, None)
+        elif cur is not None:
+            if key == "HEAD":
+                cur.head = val
+            elif key == "branch":
+                cur.branch = val.removeprefix("refs/heads/")
+            elif key == "bare":
+                cur.bare = True
+            elif key == "detached":
+                cur.detached = True
+    return out
+
+
+def parse_submodules(text: str) -> list[tuple[str, str, str]]:
+    """`git submodule status` -> (state, oid, path). State: ' ' ok, '-' not initialised,
+    '+' different commit checked out, 'U' conflict."""
+    out = []
+    for line in text.splitlines():
+        if len(line) < 42:
+            continue
+        state, rest = line[0], line[1:]
+        oid, _, tail = rest.partition(" ")
+        path = tail.split(" (")[0]
+        out.append((state, oid, path))
+    return out
+
+
+def parse_config(text: str) -> list[tuple[str, str, str]]:
+    """`git config --list --show-scope` -> (scope, key, value)."""
+    out = []
+    for line in text.splitlines():
+        scope, _, kv = line.partition("\t")
+        key, _, value = kv.partition("=")
+        if key:
+            out.append((scope, key, value))
+    return out

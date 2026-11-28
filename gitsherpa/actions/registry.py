@@ -145,9 +145,11 @@ def default_registry() -> ActionRegistry:
     """The application's registry, with the core actions registered."""
     global _default
     if _default is None:
+        from .advanced import register_advanced
         from .core import register_core
 
         reg = ActionRegistry()
         register_core(reg)
+        register_advanced(reg)
         _default = reg
     return _default

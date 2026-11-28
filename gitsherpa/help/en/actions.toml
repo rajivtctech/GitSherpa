@@ -428,3 +428,118 @@ analogy = "Finishing the corrections and filing the corrected page."
 changes = "A new snapshot is saved that reverses the old one."
 unchanged = "The old snapshot stays in history. Nothing is sent online."
 undo = "Undo last action takes the new snapshot back."
+
+# ─────────────────────────────── Added in M5 (Climber / Summit) ────────────────
+
+["stage.hunk"]
+l3 = "Stage only the selected lines of the diff. With no selection, the whole hunk under the cursor. Builds a partial patch and runs `git apply --cached --recount`."
+l4 = "apply --cached (partial)"
+
+["stage.unstage_hunk"]
+l3 = "Unstage only the selected lines of the staged diff (or the hunk under the cursor). Reverse-applies a partial patch to the index."
+l4 = "apply --cached -R (partial)"
+
+["rebase.onto"]
+l3 = "Replay this branch's commits on top of the chosen branch, for a straight history. Rewrites the commits (new IDs): don't rebase commits others already have. Conflicts open the resolver. Note that during a rebase \"yours\" is the commit being replayed."
+l4 = "git rebase <upstream>"
+
+["rebase.continue"]
+l3 = "After resolving the current commit's conflicts (all staged), continue replaying the remaining commits."
+l4 = "rebase --continue"
+
+["rebase.skip"]
+l3 = "Drop the commit currently being replayed and continue with the rest. Its changes are discarded from the rebased branch."
+l4 = "rebase --skip"
+
+["rebase.abort"]
+l3 = "Stop the rebase and return the branch exactly to where it was before it started."
+l4 = "rebase --abort"
+
+["rebase.interactive"]
+l4 = "Interactive rebase of the commits after the selected one: reorder, reword, squash, fixup or drop. GitSherpa writes the todo list (GIT_SEQUENCE_EDITOR). Reword becomes pick + exec commit --amend."
+
+["history.cherry_pick"]
+l3 = "Apply the selected commit's changes onto the current branch as a new commit. Conflicts open the resolver."
+l4 = "git cherry-pick"
+
+["cherry.continue"]
+l3 = "After resolving conflicts, create the cherry-picked commit."
+l4 = "cherry-pick --continue"
+
+["cherry.abort"]
+l3 = "Cancel the cherry-pick and restore the previous state."
+l4 = "cherry-pick --abort"
+
+["history.reset_soft"]
+l3 = "Move the current branch to the selected commit. The commits after it disappear from the branch, but all their changes stay staged. Rewrites history: avoid once pushed."
+l4 = "reset --soft"
+
+["history.reset_mixed"]
+l3 = "Move the current branch to the selected commit. Changes from the later commits stay in your files, unstaged. Rewrites history."
+l4 = "reset --mixed"
+
+["history.reset_hard"]
+l3 = "Move the current branch to the selected commit and make the files match it. Uncommitted changes are discarded (GitSherpa backs them up first). Later commits stay reachable through the reflog."
+l4 = "reset --hard (backup taken)"
+
+["reflog.branch_here"]
+l3 = "Create a branch at the selected reflog entry. The safe way to recover \"lost\" commits after a reset, rebase or deleted branch."
+l4 = "git branch <name> <commit>"
+
+["remote.add"]
+l3 = "Add another remote (e.g. `upstream` for the original of a fork)."
+l4 = "remote add"
+
+["remote.rename"]
+l3 = "Rename a remote. Its remote-tracking branches and upstream settings follow."
+l4 = "remote rename"
+
+["remote.remove"]
+l3 = "Remove a remote and its remote-tracking branches. Nothing on the server changes. Undo re-adds it with the same URL."
+l4 = "remote remove"
+
+["remote.set_url"]
+l3 = "Change a remote's URL, for example switching from HTTPS to SSH, or after a repository moved."
+l4 = "remote set-url"
+
+["bisect.start"]
+l4 = "Binary-search history for the commit that introduced a problem: give a known-bad commit (default HEAD) and a known-good one, then mark each checked-out commit Good or Bad."
+
+["bisect.good"]
+l4 = "Mark the checked-out commit as good (the problem is absent)."
+
+["bisect.bad"]
+l4 = "Mark the checked-out commit as bad (the problem is present)."
+
+["bisect.skip"]
+l4 = "This commit can't be tested (e.g. doesn't build). Pick a nearby one."
+
+["bisect.reset"]
+l4 = "End the bisect and return to the branch you started from."
+
+["worktree.add"]
+l4 = "Check out a branch into an additional folder that shares this repository. Work on two branches at once without stashing."
+
+["worktree.remove"]
+l4 = "Remove a linked worktree folder. git refuses if it has uncommitted changes."
+
+["submodule.add"]
+l4 = "Add another repository as a submodule at the given path (records URL and commit in .gitmodules)."
+
+["submodule.update"]
+l4 = "Initialise and update all submodules, recursively, to the commits recorded in this repository."
+
+["gitignore.save"]
+l3 = "Write the edited `.gitignore`. Already-tracked files stay tracked until you `git rm --cached` them."
+l4 = "Save .gitignore"
+
+["config.set"]
+l3 = "Set a git config value in this repository (--local) or for your user (--global)."
+l4 = "git config"
+
+["config.unset"]
+l3 = "Remove a git config value from the chosen scope."
+l4 = "config --unset"
+
+["raw.command"]
+l4 = "Run any git command in this repository (type it without the leading `git`). Output goes to the command log. It can't be undone automatically: the reflog is your safety net."

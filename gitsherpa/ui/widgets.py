@@ -82,27 +82,171 @@ class FileList(QListWidget):
         return [self.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.count())]
 
 
+# ─────────────────────────────── Syntax highlighting (F-3) ─────────────────────
+# Small regex highlighter: keywords, strings, comments and numbers for common
+# languages, chosen by file extension. No dependency: the aim is readability,
+# not a full lexer.
+
+import re as _re  # noqa: E402
+
+_KW = {
+    "py": "False None True and as assert async await break class continue def del elif else "
+          "except finally for from global if import in is lambda nonlocal not or pass raise "
+          "return try while with yield match case self",
+    "c": "auto break case char const continue default do double else enum extern float for goto "
+         "if inline int long register return short signed sizeof static struct switch typedef "
+         "union unsigned void volatile while bool true false nullptr class public private "
+         "protected virtual template typename namespace using new delete this override uint8_t "
+         "uint16_t uint32_t int8_t int16_t int32_t size_t setup loop",
+    "js": "break case catch class const continue debugger default delete do else export extends "
+          "finally for function if import in instanceof let new return super switch this throw "
+          "try typeof var void while with yield async await null true false undefined of",
+    "java": "abstract boolean break byte case catch char class const continue default do double "
+            "else enum extends final finally float for if implements import instanceof int "
+            "interface long new package private protected public return short static super "
+            "switch synchronized this throw throws try void volatile while true false null var",
+    "go": "break case chan const continue default defer else fallthrough for func go goto if "
+          "import interface map package range return select struct switch type var nil true false",
+    "rs": "as break const continue crate else enum extern false fn for if impl in let loop match "
+          "mod move mut pub ref return self Self static struct super trait true type unsafe use "
+          "where while async await dyn",
+    "sh": "if then else elif fi for while do done case esac in function return local export "
+          "echo exit set unset",
+}
+_EXT = {
+    "py": "py", "pyw": "py", "c": "c", "h": "c", "cpp": "c", "cc": "c", "hpp": "c", "ino": "c",
+    "cs": "java", "java": "java", "kt": "java", "js": "js", "mjs": "js", "ts": "js", "tsx": "js",
+    "jsx": "js", "go": "go", "rs": "rs", "sh": "sh", "bash": "sh", "html": "html", "htm": "html",
+    "xml": "html", "svg": "html", "css": "css", "json": "json", "yml": "yaml", "yaml": "yaml",
+    "toml": "yaml", "ini": "yaml", "md": "md",
+}
+_HASH_COMMENT = {"py", "sh", "yaml"}
+_SLASH_COMMENT = {"c", "js", "java", "go", "rs", "css"}
+_STR = _re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'')
+_NUM = _re.compile(r"\b(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b")
+_TAG = _re.compile(r"</?[A-Za-z][\w:-]*|/?>")
+_ATTR = _re.compile(r'\b[\w:-]+(?==)')
+_KEY = _re.compile(r'^\s*"?[\w.-]+"?\s*(?=[:=])')
+_LANGS = sorted(set(_EXT.values()))
+
+
+def language_for(path: str | None) -> str | None:
+    if not path or "." not in path:
+        return None
+    return _EXT.get(path.rsplit(".", 1)[-1].lower())
+
+
 class _DiffHighlighter(QSyntaxHighlighter):
+    """Diff backgrounds plus per-language token colours.
+
+    The block state carries the current file's language from each
+    "diff --git a/x b/x" header to the lines below it.
+    """
+
     def __init__(self, doc):
         super().__init__(doc)
-        self.add = QTextCharFormat()
+        self.default_lang: str | None = None
+        self._kw_re = {k: _re.compile(r"\b(?:" + "|".join(v.split()) + r")\b") for k, v in _KW.items()}
+        mk = QTextCharFormat
+        self.add, self.dele, self.hunk, self.meta = mk(), mk(), mk(), mk()
         self.add.setBackground(QColor(46, 160, 67, 56))
-        self.dele = QTextCharFormat()
         self.dele.setBackground(QColor(248, 81, 73, 56))
-        self.hunk = QTextCharFormat()
         self.hunk.setForeground(QColor(HUNK_FG))
-        self.meta = QTextCharFormat()
         self.meta.setFontWeight(QFont.Weight.Bold)
+        self.tok = {}
+        for name, colour, italic in (("kw", "#8250df", False), ("str", "#0a6e31", False),
+                                     ("com", "#6e7781", True), ("num", "#0550ae", False),
+                                     ("tag", "#116329", False), ("key", "#953800", False)):
+            f = mk()
+            f.setForeground(QColor(colour))
+            f.setFontItalic(italic)
+            self.tok[name] = f
+
+    def set_default_language(self, lang: str | None) -> None:
+        self.default_lang = lang
+        self.rehighlight()
+
+    def _lang(self) -> str | None:
+        prev = self.previousBlockState()
+        return _LANGS[prev] if 0 <= prev < len(_LANGS) else self.default_lang
 
     def highlightBlock(self, text: str) -> None:  # noqa: N802 (Qt API)
-        if text.startswith("@@"):
-            self.setFormat(0, len(text), self.hunk)
-        elif text.startswith(("+++", "---", "diff --git", "index ", "new file", "deleted file")):
+        lang = self._lang()
+        if text.startswith("diff --git "):
+            lang = language_for(text.rsplit(" b/", 1)[-1])
             self.setFormat(0, len(text), self.meta)
-        elif text.startswith("+"):
-            self.setFormat(0, len(text), self.add)
-        elif text.startswith("-"):
-            self.setFormat(0, len(text), self.dele)
+        elif text.startswith("@@"):
+            self.setFormat(0, len(text), self.hunk)
+        elif text.startswith(("+++", "---", "index ", "new file", "deleted file", "similarity",
+                              "rename ")):
+            self.setFormat(0, len(text), self.meta)
+        elif text[:1] in ("+", "-", " "):
+            base = self.add if text[0] == "+" else self.dele if text[0] == "-" else None
+            if base is not None:
+                self.setFormat(0, len(text), base)
+            if lang:
+                self._tokens(text, lang, base)
+        self.setCurrentBlockState(_LANGS.index(lang) if lang in _LANGS else -1)
+
+    def _apply(self, start: int, length: int, name: str, base) -> None:
+        f = QTextCharFormat(self.tok[name])
+        if base is not None:
+            f.setBackground(base.background())
+        self.setFormat(start, length, f)
+
+    def _tokens(self, text: str, lang: str, base) -> None:
+        body, off = text[1:], 1
+        if lang in self._kw_re:
+            for m in self._kw_re[lang].finditer(body):
+                self._apply(off + m.start(), m.end() - m.start(), "kw", base)
+        if lang in ("html",):
+            for m in _TAG.finditer(body):
+                self._apply(off + m.start(), m.end() - m.start(), "tag", base)
+            for m in _ATTR.finditer(body):
+                self._apply(off + m.start(), m.end() - m.start(), "key", base)
+        if lang in ("json", "yaml", "css"):
+            m = _KEY.match(body)
+            if m:
+                self._apply(off + m.start(), m.end() - m.start(), "key", base)
+        if lang == "md" and body.lstrip().startswith("#"):
+            self._apply(off, len(body), "kw", base)
+        for m in _NUM.finditer(body):
+            self._apply(off + m.start(), m.end() - m.start(), "num", base)
+        for m in _STR.finditer(body):
+            self._apply(off + m.start(), m.end() - m.start(), "str", base)
+        com = None
+        if lang in _HASH_COMMENT:
+            com = self._comment_start(body, "#")
+        if com is None and lang in _SLASH_COMMENT:
+            com = self._comment_start(body, "//")
+            if com is None:
+                i = body.find("/*")
+                com = i if i >= 0 else None
+        if com is None and lang == "html":
+            i = body.find("<!--")
+            com = i if i >= 0 else None
+        if com is not None:
+            self._apply(off + com, len(body) - com, "com", base)
+
+    @staticmethod
+    def _comment_start(body: str, marker: str) -> int | None:
+        """First comment marker that isn't inside a string."""
+        in_str = None
+        i = 0
+        while i < len(body):
+            ch = body[i]
+            if in_str:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == in_str:
+                    in_str = None
+            elif ch in "\"'":
+                in_str = ch
+            elif body.startswith(marker, i):
+                return i
+            i += 1
+        return None
 
 
 class DiffView(QWidget):
@@ -142,6 +286,7 @@ class DiffView(QWidget):
         lay.addLayout(head)
         lay.addWidget(self.stack, 1)
         self._diff = ""
+        self.patchable = False
         # File headers (diff --git, index, ---/+++) mean nothing to beginners;
         # pages switch them on from Climber level.
         self.show_headers = True
@@ -151,11 +296,14 @@ class DiffView(QWidget):
 
     def show_message(self, text: str, title: str = "") -> None:
         self._diff = ""
+        self.patchable = False
         self.title.setText(title)
         self.message.setText(text)
         self.stack.setCurrentWidget(self.message)
 
-    def show_diff(self, diff: str, title: str) -> None:
+    def show_diff(self, diff: str, title: str, path: str | None = None) -> None:
+        self.patchable = True
+        self._hl.set_default_language(language_for(path or title.split(" (")[0].split(" in ")[0]))
         self.title.setText(f"<b>{html.escape(title)}</b>")
         if not diff.strip():
             self.show_message("No differences to show.", f"<b>{html.escape(title)}</b>")
@@ -190,7 +338,13 @@ class DiffView(QWidget):
             return
         lines = data.decode("utf-8", errors="replace").splitlines()
         diff = f"@@ -0,0 +1,{len(lines)} @@\n" + "\n".join("+" + ln for ln in lines)
-        self.show_diff(diff, title)
+        self.show_diff(diff, title, rel)
+        self.patchable = False  # synthetic: not a patch git can apply
+
+    @property
+    def raw(self) -> str:
+        """The full diff text, as shown inline when headers are on."""
+        return self._diff
 
     @property
     def side_by_side_mode(self) -> bool:

@@ -26,15 +26,16 @@ def _plural(n: int, word: str) -> str:
 
 
 def guidance(status: Status | None, operation: str | None, level: Level,
-             subject: str = "") -> Prompt | None:
+             subject: str = "", bisecting: bool = False) -> Prompt | None:
     if status is None:
         return None
     simple = level <= Level.TREKKER
     b = status.branch
     n_conf = len(status.conflicted)
 
-    if operation in ("merge", "revert"):
-        what = "combining work" if operation == "merge" else "reversing a snapshot"
+    if operation in ("merge", "revert", "cherry-pick", "rebase"):
+        what = {"merge": "combining work", "revert": "reversing a snapshot",
+                "cherry-pick": "copying a snapshot", "rebase": "rebasing"}[operation]
         # The subject ("Merge branch 'main' of https://...") is shown on the step 7
         # page. In the banner it's only noise, unless it's short.
         detail = f" ({subject})" if subject and simple and len(subject) <= 40 else ""
@@ -52,10 +53,12 @@ def guidance(status: Status | None, operation: str | None, level: Level,
                        ("Cancel and go back", "ui.banner_abort", "abort")]
         return Prompt("operation", text, buttons)
 
-    if operation == "rebase":
-        return Prompt("rebase", "<b>A rebase is in progress</b> (started outside GitSherpa). "
-                      "Finish or abort it in a terminal: <code>git rebase --continue</code> / "
-                      "<code>--abort</code>.", [])
+    if bisecting:
+        text = ("<b>Bisect in progress.</b> Test the checked-out snapshot, then mark it Good or "
+                "Bad in Advanced → Bisect. End bisect when you're done." if simple else
+                "<b>Bisecting</b>: mark good/bad in Advanced → Bisect.")
+        return Prompt("bisect", text, [("Go to Bisect", "ui.guide_bisect", "goto_advanced")],
+                      severity="info")
 
     if b.detached:
         text = ("<b>You're looking at an old snapshot, not working on a branch.</b> Anything you "

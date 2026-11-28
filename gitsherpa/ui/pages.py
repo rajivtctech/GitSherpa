@@ -423,9 +423,21 @@ class StagePage(StepPage):
         tl.addLayout(right, 1)
         self.diff = DiffView()
         self.diff.show_headers = self.win.level >= Level.CLIMBER
+        self._diff_staged = False
+        bottom = QWidget()
+        bl = QVBoxLayout(bottom)
+        bl.setContentsMargins(0, 0, 0, 0)
+        bl.addWidget(self.diff, 1)
+        hr = QHBoxLayout()
+        self.hunk_btn = self.button("stage.hunk", lambda: self.stage_lines(False))
+        self.unhunk_btn = self.button("stage.unstage_hunk", lambda: self.stage_lines(True))
+        hr.addWidget(self.hunk_btn)
+        hr.addWidget(self.unhunk_btn)
+        hr.addStretch(1)
+        bl.addLayout(hr)
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(top)
-        split.addWidget(self.diff)
+        split.addWidget(bottom)
         split.setSizes([260, 340])
         lay = QVBoxLayout(content)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -442,7 +454,44 @@ class StagePage(StepPage):
             other.blockSignals(True)
             other.clearSelection()
             other.blockSignals(False)
+        self._diff_staged = staged
         self.show_diff_for(self.diff, sel[0] if len(sel) == 1 else None, staged)
+
+    def selected_diff_lines(self) -> set[int]:
+        """Lines selected in the diff, or the whole hunk under the cursor."""
+        from ..git.parsers import hunk_line_range
+
+        view = self.diff.inline
+        cur = view.textCursor()
+        doc = view.document()
+        if cur.hasSelection():
+            a = doc.findBlock(cur.selectionStart()).blockNumber()
+            end = cur.selectionEnd()
+            b = doc.findBlock(end).blockNumber()
+            if b > a and doc.findBlock(end).position() == end:
+                b -= 1  # selection ends at the very start of a line: exclude that line
+            return set(range(a, b + 1))
+        return hunk_line_range(self.diff.raw, cur.blockNumber())
+
+    def stage_lines(self, unstage: bool) -> None:
+        """F-20: stage (or unstage) just the selected lines."""
+        from ..git.parsers import partial_patch
+
+        if not self.diff.patchable or self.diff.side_by_side_mode:
+            self.win.notify("Select one changed (not new) file and use the inline diff view to "
+                            "pick lines.")
+            return
+        if unstage != self._diff_staged:
+            self.win.notify("Select the file in \"Ready to save\" to unstage lines, or in "
+                            "\"Changed, not picked yet\" to stage them.")
+            return
+        patch = partial_patch(self.diff.raw, self.selected_diff_lines(), reverse=unstage)
+        if patch is None:
+            self.win.notify("Select some added (+) or removed (−) lines first, or put the cursor "
+                            "inside a hunk.")
+            return
+        self.run("stage.unstage_hunk" if unstage else "stage.hunk", {},
+                 input_bytes=patch.encode("utf-8", errors="surrogateescape"))
 
     def add(self) -> None:
         paths = self.unstaged.selected_paths()
@@ -623,6 +672,23 @@ class SyncPage(StepPage):
         grid.addWidget(self.push_btn, 2, 0)
         grid.addWidget(self.publish_btn, 2, 1)
         lay.addLayout(grid)
+        # F-23: remote management (Climber+).
+        self.remotes_box = QWidget()
+        rb = QVBoxLayout(self.remotes_box)
+        rb.setContentsMargins(0, 8, 0, 0)
+        rb.addWidget(QLabel("<b>Remotes</b>"))
+        self.remote_list = set_help(QListWidget(), "ui.remote_list")
+        self.remote_list.setMaximumHeight(120)
+        rb.addWidget(self.remote_list)
+        rr = QHBoxLayout()
+        rr.addWidget(self.button("remote.add", self.remote_add))
+        rr.addWidget(self.button("remote.rename", self.remote_rename))
+        rr.addWidget(self.button("remote.set_url", self.remote_set_url))
+        rr.addWidget(self.button("remote.remove", self.remote_remove))
+        rr.addStretch(1)
+        rb.addLayout(rr)
+        self.remotes_box.setVisible(self.win.level >= Level.CLIMBER)
+        lay.addWidget(self.remotes_box)
         lay.addStretch(1)
 
     # ------------------------------------------------------------ state
@@ -660,6 +726,11 @@ class SyncPage(StepPage):
                                  "updates\" to look again.")
         self.summary.setText("<br>".join(lines))
         self.hint.setText(self._credential_hint(remotes))
+        self.remote_list.clear()
+        for name, url in remotes.items():
+            it = QListWidgetItem(f"{name}    {url}")
+            it.setData(Qt.ItemDataRole.UserRole, name)
+            self.remote_list.addItem(it)
         has_remote = bool(remotes)
         can_share = has_remote and bool(b.head) and not b.unborn
         self.connect_btn.setVisible(not has_remote)
@@ -707,6 +778,40 @@ class SyncPage(StepPage):
     def fetch(self) -> None:
         self.run("sync.fetch", {},
                  lambda r: r.ok and self.win.notify("Checked for updates.", success=True))
+
+    def _selected_remote(self) -> str | None:
+        it = self.remote_list.currentItem()
+        return it.data(Qt.ItemDataRole.UserRole) if it else None
+
+    def _ask_text(self, title: str, label: str, text: str = "") -> str | None:
+        value, ok = QInputDialog.getText(self, title, label, text=text)
+        return value.strip() if ok and value.strip() else None
+
+    def remote_add(self) -> None:
+        name = self._ask_text("Add remote", "Name (e.g. upstream):")
+        url = name and self._ask_text("Add remote", f"URL for '{name}':")
+        if name and url:
+            self.run("remote.add", {"name": name, "url": url})
+
+    def remote_rename(self) -> None:
+        old = self._selected_remote()
+        new = old and self._ask_text("Rename remote", f"New name for '{old}':", old)
+        if old and new and new != old:
+            self.run("remote.rename", {"old": old, "new": new})
+
+    def remote_set_url(self) -> None:
+        name = self._selected_remote()
+        url = name and self._ask_text("Change URL", f"New URL for '{name}':",
+                                      self.win.model.remotes().get(name, ""))
+        if name and url:
+            self.run("remote.set_url", {"name": name, "url": url})
+
+    def remote_remove(self) -> None:
+        name = self._selected_remote()
+        if not name:
+            self.win.notify("Select a remote first.")
+            return
+        self.run("remote.remove", {"name": name})
 
     def get_updates(self, then=None, remote: str | None = None, branch: str | None = None,
                     confirm: bool = True) -> None:
@@ -798,6 +903,14 @@ class HistoryPage(StepPage):
         row.addStretch(1)
         self.revert_btn = self.button("history.revert", self.revert)
         row.addWidget(self.revert_btn)
+        self.cherry_btn = self.button("history.cherry_pick", self.cherry_pick)
+        row.addWidget(self.cherry_btn)
+        self.reset_btn = set_help(QPushButton("Move branch here…"), "ui.reset_button")
+        self.reset_btn.clicked.connect(self.reset_here)
+        self.reset_btn.setVisible(self.win.level >= Level.CLIMBER)
+        row.addWidget(self.reset_btn)
+        self.rewrite_btn = self.button("rebase.interactive", self.rewrite)
+        row.addWidget(self.rewrite_btn)
         lay.addLayout(row)
 
         self.tree = set_help(QTreeWidget(), "ui.history_list")
@@ -951,6 +1064,89 @@ class HistoryPage(StepPage):
                               lambda r: self.diff.show_diff(r.out, f"{path} in {c.short}"),
                               label="Show diff", quiet=True)
 
+    def cherry_pick(self) -> None:
+        c = self.selected_commit()
+        if c is None:
+            self.win.notify("Select a snapshot first.")
+            return
+
+        def done(r):
+            if r.ok:
+                self.win.notify(f"Copied \"{c.subject}\" onto this branch.", success=True)
+            elif self.win.model.operation:
+                self.win.model.refresh()
+            else:
+                self.win.executor.show_error(self.win.registry.get("history.cherry_pick"), r)
+
+        self.run("history.cherry_pick", {"commit": c.oid}, done, show_errors=False)
+
+    def reset_here(self) -> None:
+        from .dialogs import ResetDialog
+
+        c = self.selected_commit()
+        if c is None:
+            self.win.notify("Select a snapshot first.")
+            return
+        dlg = self.win.make_dialog(ResetDialog, self.win.catalog, self.win.level,
+                                   f"{c.short} {c.subject}")
+        if dlg.exec() == ResetDialog.DialogCode.Accepted:
+            self.run(dlg.action_id, {"commit": c.oid})
+
+    def rewrite(self) -> None:
+        """F-21: interactive rebase of the snapshots after the selected one."""
+        import tempfile
+
+        from ..git.parsers import TodoItem, build_todo
+        from .dialogs import InteractiveRebaseDialog
+
+        c = self.selected_commit()
+        if c is None:
+            self.win.notify("Select the snapshot to rewrite after.")
+            return
+        r = run_git(["log", "--reverse", "--format=%H%x1f%s%x1f%P", f"{c.oid}..HEAD"], self.repo)
+        rows = [line.split("\x1f") for line in r.out.splitlines() if line]
+        if not rows:
+            self.win.notify("There are no snapshots after this one on the current branch.")
+            return
+        if any(len(f[2].split()) > 1 for f in rows):
+            self.win.executor.inform("Combining snapshots in range",
+                                     "This range contains combining (merge) snapshots. A plain "
+                                     "rewrite flattens them. Choose a later starting point, or "
+                                     "use the command box with --rebase-merges.")
+            return
+        items = [TodoItem("pick", f[0], f[1]) for f in rows]
+        dlg = self.win.make_dialog(InteractiveRebaseDialog, items)
+        if dlg.exec() != InteractiveRebaseDialog.DialogCode.Accepted:
+            return
+        work = Path(tempfile.mkdtemp(prefix="gitsherpa-rebase-"))
+        counter = iter(range(10_000))
+
+        def message_file(item):
+            f = work / f"msg-{next(counter)}.txt"
+            f.write_text(item.message + "\n", encoding="utf-8")
+            return f.as_posix()
+
+        try:
+            todo = build_todo(dlg.result_items(), message_file)
+        except ValueError as e:
+            self.win.executor.inform("Can't rewrite like that", str(e))
+            return
+        todo_file = work / "todo"
+        todo_file.write_text(todo, encoding="utf-8")
+        import shlex
+        # git runs "$GIT_SEQUENCE_EDITOR <todo>" through its shell: cp puts our list in place.
+        env = {"GIT_SEQUENCE_EDITOR": f"cp {shlex.quote(todo_file.as_posix())}"}
+
+        def done(r):
+            if r.ok:
+                self.win.notify("History rewritten.", success=True)
+            elif self.win.model.operation:
+                self.win.model.refresh()
+            else:
+                self.win.executor.show_error(self.win.registry.get("rebase.interactive"), r)
+
+        self.run("rebase.interactive", {"base": c.oid}, done, show_errors=False, env=env)
+
     def revert(self) -> None:
         c = self.selected_commit()
         if c is None:
@@ -999,6 +1195,7 @@ class CombinePage(StepPage):
         self.pick.setMinimumWidth(240)
         ml.addWidget(self.pick)
         ml.addWidget(self.button("merge.branch", self.merge))
+        ml.addWidget(self.button("rebase.onto", self.rebase))
         ml.addStretch(1)
         self.merge_box.setVisible(self.win.registry.get("merge.branch").visible_at(self.win.level))
         lay.addWidget(self.merge_box)
@@ -1038,8 +1235,8 @@ class CombinePage(StepPage):
         self.result.setFont(mono_font())
         rr.addWidget(self.result, 1)
         btns = QHBoxLayout()
-        self.mine_btn = self.button("conflict.keep_mine", lambda: self.keep("conflict.keep_mine", 2))
-        self.theirs_btn = self.button("conflict.keep_theirs", lambda: self.keep("conflict.keep_theirs", 3))
+        self.mine_btn = self.button("conflict.keep_mine", lambda: self.keep_side("mine"))
+        self.theirs_btn = self.button("conflict.keep_theirs", lambda: self.keep_side("theirs"))
         self.save_btn = self.button("conflict.mark_resolved", self.save_result)
         self.save_btn.setText("Save result and mark as fixed")
         for b in (self.mine_btn, self.theirs_btn, self.save_btn):
@@ -1054,8 +1251,20 @@ class CombinePage(StepPage):
         self.finish_revert = self.button("history.revert_continue", self.finish)
         self.abort_merge = self.button("merge.abort", lambda: self.run("merge.abort"))
         self.abort_revert = self.button("history.revert_abort", lambda: self.run("history.revert_abort"))
-        for b in (self.finish_merge, self.finish_revert, self.abort_merge, self.abort_revert):
-            fin.addWidget(b)
+        self.finish_cherry = self.button("cherry.continue", self.finish)
+        self.abort_cherry = self.button("cherry.abort", lambda: self.run("cherry.abort"))
+        self.finish_rebase = self.button("rebase.continue", self.finish)
+        self.skip_rebase = self.button("rebase.skip", lambda: self.run("rebase.skip"))
+        self.abort_rebase = self.button("rebase.abort", lambda: self.run("rebase.abort"))
+        self.op_buttons = {
+            "merge": (self.finish_merge, self.abort_merge),
+            "revert": (self.finish_revert, self.abort_revert),
+            "cherry-pick": (self.finish_cherry, self.abort_cherry),
+            "rebase": (self.finish_rebase, self.abort_rebase, self.skip_rebase),
+        }
+        for group in self.op_buttons.values():
+            for b in group:
+                fin.addWidget(b)
         fin.addStretch(1)
         rl.addLayout(fin)
         lay.addWidget(self.resolver, 1)
@@ -1065,8 +1274,10 @@ class CombinePage(StepPage):
     def _pane(self, title: str, key: str, row: QHBoxLayout) -> QPlainTextEdit:
         from .widgets import mono_font
         box = QVBoxLayout()
-        box.addWidget(QLabel(f"<b>{title}</b>"))
+        label = QLabel(f"<b>{title}</b>")
+        box.addWidget(label)
         pane = set_help(QPlainTextEdit(), key)
+        pane.title_label = label
         pane.setReadOnly(True)
         pane.setFont(mono_font())
         box.addWidget(pane)
@@ -1092,7 +1303,7 @@ class CombinePage(StepPage):
 
     def on_status(self, status: Status) -> None:
         op = self.win.model.operation
-        in_op = op in ("merge", "revert")
+        in_op = op in ("merge", "revert", "cherry-pick", "rebase")
         self.resolver.setVisible(in_op)
         self.idle.setVisible(not in_op)
         self.merge_box.setEnabled(not in_op and not status.branch.unborn)
@@ -1108,7 +1319,7 @@ class CombinePage(StepPage):
         subject = self.win.model.operation_subject()
         n = len(conflicted)
         self.op_label.setText(
-            (f"<b>{subject or ('Combining work' if op == 'merge' else 'Reversing a snapshot')}</b><br>")
+            (f"<b>{subject or {'merge': 'Combining work', 'revert': 'Reversing a snapshot', 'cherry-pick': 'Copying a snapshot', 'rebase': 'Rebasing'}[op]}</b><br>")
             + (f"{n} file{'s' if n != 1 else ''} still clash{'' if n != 1 else 'es'}. Pick one, then "
                "keep your version, keep theirs, or edit the result." if n else
                "All clashes are sorted out. Click Finish to save the result."))
@@ -1129,13 +1340,22 @@ class CombinePage(StepPage):
                           if not self.files.item(i).data(Qt.ItemDataRole.UserRole + 1)), None)
             if first is not None:
                 self.files.setCurrentRow(first)
+        # During a rebase git's "ours" (stage 2) is the branch being rebased onto
+        # and "theirs" (stage 3) is your own snapshot being replayed.
+        self.mine_stage, self.their_stage = (3, 2) if op == "rebase" else (2, 3)
+        if op == "rebase":
+            self.yours.title_label.setText("<b>Yours (your snapshot being replayed)</b>")
+            self.theirs.title_label.setText("<b>Theirs (the branch you're rebasing onto)</b>")
+        else:
+            self.yours.title_label.setText("<b>Yours (this branch)</b>")
+            self.theirs.title_label.setText("<b>Theirs (coming in)</b>")
         self._show(self.files.currentItem())
-        self.finish_merge.setVisible(op == "merge")
-        self.abort_merge.setVisible(op == "merge")
-        self.finish_revert.setVisible(op == "revert")
-        self.abort_revert.setVisible(op == "revert")
-        for b in (self.finish_merge, self.finish_revert):
-            b.setEnabled(n == 0)
+        # Whatever started the operation, its finish/cancel buttons must be
+        # reachable at every level, or a beginner could be stuck mid-rebase.
+        for name, group in self.op_buttons.items():
+            for b in group:
+                b.setVisible(name == op)
+            group[0].setEnabled(n == 0)
 
     def selected_path(self) -> str | None:
         it = self.files.currentItem()
@@ -1155,7 +1375,8 @@ class CombinePage(StepPage):
             self.yours.setPlainText("(fixed)")
             self.theirs.setPlainText("(fixed)")
         else:
-            ours, theirs = _decode(m.conflict_version(path, 2)), _decode(m.conflict_version(path, 3))
+            ms, ts = getattr(self, "mine_stage", 2), getattr(self, "their_stage", 3)
+            ours, theirs = _decode(m.conflict_version(path, ms)), _decode(m.conflict_version(path, ts))
             self.yours.setPlainText(ours if ours is not None else "(this file was deleted on your side)")
             self.theirs.setPlainText(theirs if theirs is not None else "(this file was deleted on their side)")
         f = self.repo / path
@@ -1182,6 +1403,26 @@ class CombinePage(StepPage):
                 self.win.executor.show_error(self.win.registry.get("merge.branch"), r)
 
         self.run("merge.branch", {"branch": branch}, done, show_errors=False)
+
+    def keep_side(self, side: str) -> None:
+        """Keep "mine" or "theirs", mapping to git's stages (swapped during a rebase)."""
+        stage = self.mine_stage if side == "mine" else self.their_stage
+        self.keep("conflict.keep_mine" if stage == 2 else "conflict.keep_theirs", stage)
+
+    def rebase(self) -> None:
+        branch = self.pick.currentText()
+        if not branch:
+            return
+
+        def done(r):
+            if r.ok:
+                self.win.notify(f"Rebased onto '{branch}'.", success=True)
+            elif self.win.model.operation == "rebase":
+                self.win.model.refresh()
+            else:
+                self.win.executor.show_error(self.win.registry.get("rebase.onto"), r)
+
+        self.run("rebase.onto", {"upstream": branch}, done, show_errors=False)
 
     def keep(self, action_id: str, stage: int) -> None:
         path = self.selected_path()
@@ -1212,15 +1453,42 @@ class CombinePage(StepPage):
 
     def finish(self) -> None:
         op = self.win.model.operation
-        aid = "merge.continue" if op == "merge" else "history.revert_continue"
-        self.run(aid, {}, lambda r: r.ok and self.win.notify("Combined and saved.", success=True))
+        aid = {"merge": "merge.continue", "revert": "history.revert_continue",
+               "cherry-pick": "cherry.continue", "rebase": "rebase.continue"}[op]
+
+        def done(r):
+            if r.ok:
+                self.win.notify("Done and saved.", success=True)
+            elif self.win.model.operation:
+                self.win.model.refresh()  # e.g. the next rebased snapshot clashes too
+            else:
+                self.win.executor.show_error(self.win.registry.get(aid), r)
+
+        self.run(aid, {}, done, show_errors=False)
 
 
 # ─────────────────────────────── Advanced drawer ───────────────────────────────
 
 class AdvancedPage(StepPage):
     def build(self, content: QWidget) -> None:
-        lay = QVBoxLayout(content)
+        from PySide6.QtWidgets import QTabWidget
+
+        from .advanced_tabs import TABS
+
+        outer = QVBoxLayout(content)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.tabs = set_help(QTabWidget(), "ui.advanced_tabs")
+        outer.addWidget(self.tabs)
+        stash_tab = set_help(QWidget(), "step.9")
+        self.tabs.addTab(stash_tab, "Stash && labels")  # && = literal & (single & is a mnemonic)
+        self.tab_names = {"stash": 0}
+        self.extra_tabs = []
+        for name, title, min_level, cls in TABS:
+            if self.win.level >= min_level:
+                tab = cls(self)
+                self.tab_names[name] = self.tabs.addTab(tab, title.replace("&", "&&"))
+                self.extra_tabs.append(tab)
+        lay = QVBoxLayout(stash_tab)
         lay.setContentsMargins(0, 0, 0, 0)
         cols = QHBoxLayout()
 
@@ -1268,6 +1536,12 @@ class AdvancedPage(StepPage):
 
     def on_status(self, status: Status) -> None:
         self.refresh_lists()
+        for tab in getattr(self, "extra_tabs", []):
+            tab.on_status(status)
+
+    def show_tab(self, name: str) -> None:
+        if name in self.tab_names:
+            self.tabs.setCurrentIndex(self.tab_names[name])
 
     def refresh_lists(self) -> None:
         m = self.win.model

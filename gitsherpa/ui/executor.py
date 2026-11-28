@@ -103,7 +103,8 @@ class Executor(QObject):
 
     def run(self, action_id: str, params: dict | None = None, on_done: Done = None, *,
             confirm: bool = True, cwd: str | None = None, refresh: bool = True,
-            show_errors: bool = True) -> bool:
+            show_errors: bool = True, input_bytes: bytes | None = None,
+            env: dict[str, str] | None = None) -> bool:
         """Run a git action. Returns False if it didn't start (cancelled or no backup)."""
         action = self._action(action_id)
         params = dict(params or {})
@@ -134,7 +135,8 @@ class Executor(QObject):
                 on_done(result)
 
         self.in_flight += 1
-        proc = self.win.runner.start(action.argv(**params), done, label=action.label, cwd=cwd)
+        proc = self.win.runner.start(action.argv(**params), done, label=action.label, cwd=cwd,
+                                     input_bytes=input_bytes, env=env)
         if action.id in LONG_RUNNING:
             progress = ProgressDialog(action.label, self.win)
             proc.progress.connect(progress.add_line)
@@ -205,6 +207,12 @@ class Executor(QObject):
         elif action.id == "tag.delete":
             r = self._quiet_run(["rev-parse", "-q", "--verify", f"refs/tags/{params['name']}"])
             entry.extra["oid"] = r.out.strip() if r.ok else None
+        elif action.id in ("remote.remove", "remote.set_url"):
+            r = self._quiet_run(["remote", "get-url", params["name"]])
+            entry.extra["url"] = r.out.strip() if r.ok else None
+        elif action.id in ("config.set", "config.unset"):
+            r = self._quiet_run(["config", params["scope"], "--get", params["key"]])
+            entry.extra["old"] = r.out.rstrip("\n") if r.ok else None
         elif action.id == "stash.drop":
             r = self._quiet_run(["rev-parse", "-q", "--verify", params["ref"]])
             entry.extra["oid"] = r.out.strip() if r.ok else None

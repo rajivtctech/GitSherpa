@@ -199,7 +199,7 @@ class MainWindow(QMainWindow):
         prompt = None
         if self.model.is_open:
             prompt = guidance(self.model.status, self.model.operation, self.level,
-                              self.model.operation_subject())
+                              self.model.operation_subject(), self.model.bisecting)
         self.banner_prompt = prompt
         if prompt is None:
             self.banner.hide()
@@ -227,16 +227,20 @@ class MainWindow(QMainWindow):
             self.goto_step(Step.COMBINE)
         elif intent == "goto_branch":
             self.goto_step(Step.BRANCH)
+        elif intent == "goto_advanced":
+            if Step.ADVANCED in self.pages:
+                self.goto_step(Step.ADVANCED)
+                self.pages[Step.ADVANCED].show_tab("bisect")
         elif intent == "get_updates":
             self.goto_step(Step.SYNC)
             self.pages[Step.SYNC].get_updates()
 
     def _abort_operation(self) -> None:
         op = self.model.operation
-        if op == "merge":
-            self.executor.run("merge.abort")
-        elif op == "revert":
-            self.executor.run("history.revert_abort")
+        abort = {"merge": "merge.abort", "revert": "history.revert_abort",
+                 "cherry-pick": "cherry.abort", "rebase": "rebase.abort"}.get(op)
+        if abort:
+            self.executor.run(abort)
 
     def _update_undo(self) -> None:
         label = self.executor.undo_label
@@ -409,6 +413,10 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------------- services for pages
     # (small methods so tests can replace the interactive parts)
+
+    def make_dialog(self, cls, *args, **kwargs):
+        """Create a dialog parented to the window (tests replace this to script dialogs)."""
+        return cls(*args, parent=self, **kwargs)
 
     def pick_folder(self, title: str) -> str:
         return QFileDialog.getExistingDirectory(self, title, str(self.default_parent_dir()))

@@ -6,6 +6,11 @@ import sys
 
 
 def main(argv: list[str] | None = None) -> int:
+    args_in = sys.argv[1:] if argv is None else argv[1:]
+    if args_in[:1] == ["--askpass"]:  # frozen builds: the wrapper calls the app itself
+        from .askpass import main as askpass_main
+        return askpass_main(args_in[1:])
+
     from PySide6.QtWidgets import QApplication
 
     from . import APP_ID, DISPLAY_NAME, ORG_NAME, __version__
@@ -18,6 +23,18 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationDisplayName(DISPLAY_NAME)
     app.setApplicationVersion(__version__)
     app.setDesktopFileName(APP_ID)
+
+    from pathlib import Path
+
+    from PySide6.QtCore import QStandardPaths
+
+    from .askpass import ensure_wrapper
+    from .git import runner
+    try:
+        data = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
+        runner.ASKPASS = str(ensure_wrapper(Path(data)))
+    except OSError:
+        runner.ASKPASS = None  # fall back to credential helpers only
 
     args = app.arguments()[1:]
     win = MainWindow(open_last=not args)

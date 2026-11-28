@@ -124,3 +124,25 @@ def test_builders_run_against_real_git(repo):
     run("history.revert", commit="HEAD")
     st = parse_status(run_git(STATUS_ARGS, repo).stdout)
     assert st.clean
+
+
+def test_async_runner_passes_extra_env(qapp, tmp_path):
+    """Regression: GitProcess once shadowed its `env` argument and dropped it."""
+    import time
+
+    from gitsherpa.git.qrunner import CommandLog, GitRunner
+
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    log = CommandLog()
+    runner = GitRunner(log, parent=log)  # one owner, deleted below
+    got = []
+    runner.start(["var", "GIT_EDITOR"], got.append, cwd=str(tmp_path),
+                 env={"GIT_EDITOR": "my-editor"})
+    deadline = time.monotonic() + 10
+    while not got and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.01)
+    assert got and got[0].out.strip() == "my-editor"
+    log.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)

@@ -188,7 +188,7 @@ class RepoModel(QObject):
 
     @property
     def operation(self) -> str | None:
-        """A half-finished multi-step operation: "merge", "revert", "rebase" or None."""
+        """A half-finished operation: "merge", "revert", "cherry-pick", "rebase" or None."""
         if self.git_dir is None:
             return None
         g = self.git_dir
@@ -196,9 +196,15 @@ class RepoModel(QObject):
             return "rebase"
         if (g / "MERGE_HEAD").is_file():
             return "merge"
+        if (g / "CHERRY_PICK_HEAD").is_file():
+            return "cherry-pick"
         if (g / "REVERT_HEAD").is_file():
             return "revert"
         return None
+
+    @property
+    def bisecting(self) -> bool:
+        return self.git_dir is not None and (self.git_dir / "BISECT_LOG").is_file()
 
     def remotes(self) -> dict[str, str]:
         """Remote name -> fetch URL."""
